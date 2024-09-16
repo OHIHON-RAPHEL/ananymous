@@ -1,0 +1,42 @@
+{
+  "expo": {
+    "name": "fitnessSpaceApp",
+    "slug": "fitnessSpaceApp",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "scheme": [
+      "fitnessspaceapp"
+    ],
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#ffffff"
+      },
+      "package": "com.jweboss.fitnessSpaceApp"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "70dab61a-0440-4d26-8580-af4741ec5942"
+      }
+    },
+    "plugins": [
+      "expo-font"
+    ],
+    "ios": {
+      "bundleIdentifier": "com.jweboss.fitnessSpaceApp"
+    }
+  }
+}

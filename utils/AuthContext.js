@@ -1,0 +1,297 @@
+// import { View, Text } from 'react-native';
+import React, { createContext, useEffect, useState } from 'react';
+import { BASE_URL } from './config';
+import Axios from 'axios';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { jwtDecode } from 'jwt-decode';
+import 'core-js/stable/atob';
+
+export const AuthContext = createContext();
+
+export const AuthProvider = ({ children }) => {
+  const [index, setIndex] = useState(0);
+  const [userToken, setUserToken] = useState(null);
+  const [loading, setIsLoading] = useState(false);
+  // const [data, setData] = useState([]);
+
+  const signUp = async userInput => {
+    try {
+      const {
+        fullName: name,
+        email,
+        phoneNumber,
+        password,
+        passwordConfirm,
+      } = userInput;
+      setIsLoading(true);
+      const { data } = await Axios.post(`${BASE_URL}/users/signup`, {
+        name,
+        email,
+        phoneNumber,
+        password,
+        passwordConfirm,
+      });
+      console.log(data)
+      AsyncStorage.setItem("temporaryUserData", JSON.stringify(data));
+      // const decoded = jwtDecode(data.token);
+      // AsyncStorage.setItem('userID', decoded._id);
+      // setUserToken(data.token);
+      // await AsyncStorage.setItem('user', data.token);
+      // await AsyncStorage.setItem('userData', data)
+      setIsLoading(false);
+      return data
+    } catch (err) {
+      setIsLoading(false);
+      console.log(err.response.data.message);
+      throw new Error(err.response.data.message);
+    }
+  };
+
+  const confirmOtpCode = async userData => {
+    try {
+      const {name, phoneNumber,email,password,otpCode} = userData
+      setIsLoading(true)
+      const {data} = await Axios.post(`${BASE_URL}/users/otpVerify`, {
+        name,
+        phoneNumber,
+        email,
+        password,
+        otpCode
+      })
+      console.log(data)
+      const decoded = jwtDecode(data.token);
+      AsyncStorage.setItem('userID', decoded._id);
+      // setUserToken(data.token);
+      await AsyncStorage.setItem('user', data.token);
+      await AsyncStorage.setItem('userData', JSON.stringify(data))
+      setIsLoading(false);
+    } catch (err) {
+      setIsLoading(false);
+      console.log(err.response.data.message);
+      throw new Error(err.response.data.message);
+    }
+  }
+
+  const registerUser = async () => {
+    const dataToken = await AsyncStorage.getItem('user')
+    setUserToken(dataToken)
+  }
+  const signIn = async userInput => {
+    try {
+      const { email, password } = userInput;
+      setIsLoading(true);
+      const { data } = await Axios.post(
+        `${BASE_URL}/users/login`,
+        {
+          email,
+          password,
+        },
+        { headers: { 'Content-type': 'application/json' } }
+      );
+      const decoded = jwtDecode(data.token);
+      AsyncStorage.setItem('userID', decoded._id);
+      setUserToken(data.token);
+      await AsyncStorage.setItem('user', data.token);
+      setIsLoading(false);
+    } catch (err) {
+      setIsLoading(false);
+      // console.log(err.response.data.message);
+      throw new Error(err.response.data.message);
+    }
+  };
+
+  const logout = async () => {
+    try {
+      setIsLoading(true);
+      setTimeout(async () => {
+        const {
+          data: { status },
+        } = await Axios.get(`${BASE_URL}/users/logout`);
+        if (status === 'success') {
+          setUserToken(null);
+
+          await AsyncStorage.removeItem('user');
+          await AsyncStorage.removeItem('userID');
+        }
+        setIsLoading(false);
+      }, 2000);
+    } catch (err) {
+      setIsLoading(false);
+      console.log(err);
+      throw new Error(err);
+    }
+  };
+  const forgotPassword = async userInput => {
+    try {
+      const { email } = userInput;
+      setIsLoading(true);
+      const { data } = await Axios.post(`${BASE_URL}/users/forgotPassword`, {
+        email,
+      });
+      console.log(data);
+      setIsLoading(false);
+    } catch (err) {
+      setIsLoading(false);
+      console.log(err);
+      throw new Error(err);
+    }
+  };
+
+  const getMealPlan = async ID => {
+    try {
+      setIsLoading(true);
+      const { data } = await Axios.get(`${BASE_URL}/meals/getUserMeals/${ID}`);
+
+      setIsLoading(false);
+      return data.data[0];
+    } catch (err) {
+      setIsLoading(false);
+      console.log(err);
+      throw new Error(err);
+    }
+  };
+  const getSmoothies = async ID => {
+    try {
+      setIsLoading(true);
+      const { data } = await Axios.get(
+        `${BASE_URL}/smoothies/getUserSmoothies/${ID}`
+      );
+
+      setIsLoading(false);
+      return data.data[0];
+    } catch (err) {
+      setIsLoading(false);
+      console.log(err);
+      throw new Error(err);
+    }
+  };
+
+  const initiatePlan = async data => {
+    const {ID,amount} = data
+    try{
+    setIsLoading(true);
+    const {data} = await Axios.post(`${BASE_URL}/plans/initiatetransaction/${ID}`, {amount})
+    setIsLoading(false);
+    console.log(data);
+    return data
+    } catch(err){
+      setIsLoading(false);
+      console.log(err);
+      throw new Error(err);
+    }
+  }
+
+  const verifyPlan = async ID => {
+    try {
+      setIsLoading(true)
+      const {data} = await Axios.post(`${BASE_URL}/plans/verifytransaction/${ID}`)
+      setIsLoading(false)
+      console.log(data)
+      return data
+    } catch (err) {
+      setIsLoading(false)
+      console.log(err)
+      throw new Error(err)
+    }
+  }
+
+  const getFastingPlan = async ID => {
+    const token = "fkwuf28f23fhjjds"
+    try {
+      setIsLoading(true)
+      const {data} = await Axios.get(`${BASE_URL}/fastingplan/getfastingplan/${ID}`,{
+        token
+      })
+      setIsLoading(false)
+      console.log(data)
+      return data
+    } catch (err) {
+      setIsLoading(false)
+      console.log(err)
+      throw new Error(err)
+    }
+  }
+
+  const hoursIntoFast = async ({hoursUsed, ID}) => {
+    try {
+      const {data} = await Axios.post(`${BASE_URL}/fastingplan/hoursIntoFast`, {
+        hoursUsed: hoursUsed,
+        userId: ID
+      })
+      return data
+    } catch (err) {
+      console.log(err)
+      throw new Error(err)
+    }
+  }
+
+  const getMealByDate = async ({selectedDay,id}) => {
+    try {
+      const {data} = await Axios.post(`${BASE_URL}/meals/getDateMeal`,{
+        date: selectedDay,
+        id
+      })
+      return data
+    } catch (err) {
+      console.log(err)
+      throw new Error(err)
+    }
+  }
+
+  const getSmoothieByDate = async ({selectedDay,id}) => {
+    try {
+      const {data} = await Axios.post(`${BASE_URL}/smoothies/getDateSmoothie`,{
+        date: selectedDay,
+        id
+      })
+      return data
+    } catch (err) {
+      console.log(err)
+      throw new Error(err)
+    }
+  }
+
+  useEffect(() => {
+    const isLoggedIn = async () => {
+      try {
+        setIsLoading(true);
+        let userToken = await AsyncStorage.getItem('user');
+
+        setUserToken(userToken);
+        setIsLoading(false);
+      } catch (err) {
+        console.warn(err);
+        setIsLoading(false);
+      }
+    };
+
+    isLoggedIn();
+  }, [setIsLoading, setUserToken, AsyncStorage]);
+
+  return (
+    <AuthContext.Provider
+      value={{
+        index,
+        setIndex,
+        signUp,
+        logout,
+        userToken,
+        loading,
+        signIn,
+        forgotPassword,
+        getMealPlan,
+        getSmoothies,
+        initiatePlan,
+        verifyPlan,
+        getFastingPlan,
+        confirmOtpCode,
+        registerUser,
+        hoursIntoFast,
+        getMealByDate,
+        getSmoothieByDate
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
+};

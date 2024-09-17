@@ -1,0 +1,80 @@
+import { useNavigation } from '@react-navigation/native';
+import { useContext } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  Pressable,
+  ActivityIndicator,
+} from 'react-native';
+import { AuthContext } from '../../../../utils/AuthContext';
+
+const FinishedButton = ({ setIsSignUp, currentInput, setCurrentInput }) => {
+  const navigation = useNavigation();
+
+  const { loading } = useContext(AuthContext);
+
+  // const register = async () => {
+  //   try {
+  //     // await signUp(currentInput);
+  //     // userToken && navigation.navigate('Home');
+  //     // setCurrentInput({
+  //     //   fullName: '',
+  //     //   phoneNumber: '',
+  //     //   email: '',
+  //     //   password: '',
+  //     // });
+  //     await registerUser()
+  //   } catch (err) {
+  //     console.log(err.message);
+  //     setIsSignUp(true);
+  //   }
+  // };
+
+  return (
+    <View style={styles.container}>
+      <Pressable
+        style={styles.button}
+        onPress={() => navigation.navigate('generatingPlan')}
+        android_ripple={styles.ripple}
+      >
+        <Text style={styles.buttonTitle}>
+          {loading ? (
+            <ActivityIndicator size="small" color="black" />
+          ) : (
+            'Finish'
+          )}
+        </Text>
+      </Pressable>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    marginTop: 20,
+  },
+  button: {
+    backgroundColor: 'white',
+    width: '45%',
+    height: '25%',
+    borderRadius: 50,
+    marginLeft: '48%',
+    justifyContent: 'center',
+  },
+  ripple: {
+    color: 'black',
+    borderless: false,
+  },
+  buttonTitle: {
+    color: 'black',
+    textTransform: 'uppercase',
+    textAlign: 'center',
+    fontSize: 13,
+    fontFamily: 'Poppins',
+    fontWeight: "500",
+    // marginTop: 12,
+  },
+});
+
+export default FinishedButton;

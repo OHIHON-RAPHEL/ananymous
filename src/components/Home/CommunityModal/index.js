@@ -7,7 +7,6 @@ import {
   Image,
 } from "react-native";
 import Content from "./Content";
-import coach from "../../../../assets/images/coach.jpg";
 import FitnessTeam from "../../../../assets/images/fitnessTeam2.jpeg";
 
 const CommunityModal = ({

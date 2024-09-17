@@ -230,9 +230,9 @@ const HomeScreen = () => {
   const onRefresh = () => {
     setRefreshing(true);
     setTimeout(() => {
-      setRefreshing(false);
+      setRefreshing(false)
     }, 2000);
-  };
+  }
 
   return (
     <View style={{ height: "100%", position: "relative" }}>

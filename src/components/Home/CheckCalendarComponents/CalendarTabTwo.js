@@ -1,6 +1,5 @@
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import React from "react";
-import checkCalendarImg from "../../../../assets/images/checkCalendarImg.png";
 
 const CalendarTabTwo = ({
   isCalendarModalVisible,
@@ -20,7 +19,7 @@ const CalendarTabTwo = ({
         <View style={styles.imgContainer}>
           <Image
             style={{width: '100%', height: '100%', tintColor: innerTextColor}}
-            source={checkCalendarImg}
+            source={{ uri: "https://res.cloudinary.com/duuzix1zh/image/upload/v1726515707/checkCalendarImg_jf1l9a.png" }}
             alt="check calendar image"
           />
         </View>

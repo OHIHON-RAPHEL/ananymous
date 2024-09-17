@@ -1,9 +1,5 @@
 import { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, Image, Pressable } from 'react-native';
-import pcos from '../../../../../assets/images/pcos.png';
-import stomachUlcer from '../../../../../assets/images/stomachUlcer.png';
-import endometritis from '../../../../../assets/images/endometritis.png';
-import asthma from '../../../../../assets/images/asthma.png';
 
 const Tab = ({ src, title, active, setIsActive, name }) => {
   return (
@@ -64,7 +60,7 @@ const Tab = ({ src, title, active, setIsActive, name }) => {
         });
       }}
     >
-      <Image style={styles.image} source={src} />
+      <Image style={styles.image} source={{ uri: src }} />
       <Text style={styles.tabTitle}>{title}</Text>
     </Pressable>
   );
@@ -109,28 +105,28 @@ const Input = ({ setQuestionAnswers }) => {
         <Tab
           title={'PCOS'}
           name={'PCOS'}
-          src={pcos}
+          src={"https://res.cloudinary.com/duuzix1zh/image/upload/v1726515711/pcos_q5twva.png"}
           active={isActive.PCOS}
           setIsActive={setIsActive}
         />
         <Tab
           title={'Stomach Ulcer'}
           name={'stomachUlcer'}
-          src={stomachUlcer}
+          src={"https://res.cloudinary.com/duuzix1zh/image/upload/v1726515712/stomachUlcer_rfzdpa.png"}
           active={isActive.stomachUlcer}
           setIsActive={setIsActive}
         />
         <Tab
           title={'Endometritis'}
           name={'endometritis'}
-          src={endometritis}
+          src={"https://res.cloudinary.com/duuzix1zh/image/upload/v1726515708/endometritis_sywtej.png"}
           active={isActive.endometritis}
           setIsActive={setIsActive}
         />
         <Tab
           title={'Asthma'}
           name={'asthma'}
-          src={asthma}
+          src={"https://res.cloudinary.com/duuzix1zh/image/upload/v1726515703/asthma_kxtvnf.png"}
           active={isActive.asthma}
           setIsActive={setIsActive}
         />

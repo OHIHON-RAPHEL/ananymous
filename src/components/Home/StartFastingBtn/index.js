@@ -1,5 +1,6 @@
 import { View, Text, StyleSheet, Pressable } from 'react-native';
 import React, { useCallback, useState } from 'react';
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const Btn = ({
   paused,
@@ -49,15 +50,16 @@ const StartFastingBtn = ({
     setFasting(true);
   });
 
-  const restartTimer = useCallback(() => {
+  const restartTimer = useCallback(async () => {
     if (countDown === 0) return;
 
     setPaused(true);
+    const storedCountDown = await AsyncStorage.getItem("countDown");
     ////////
     ///////////
     ///////
     // Don't forgot to return this to 288000
-    setCountDown(288000);
+    setCountDown(JSON.parse(storedCountDown));
     setIsRunning(false);
     setFasting(false);
     setDoneFasting(false);

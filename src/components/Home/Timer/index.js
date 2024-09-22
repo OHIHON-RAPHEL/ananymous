@@ -1,12 +1,28 @@
-import { View, Text } from "react-native";
-import React, { useCallback, useContext, useEffect, useState } from "react";
+import { View, Text, Button } from "react-native";
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+  useRef,
+} from "react";
 import { StyleSheet, Alert } from "react-native";
 import { AuthContext } from "../../../../utils/AuthContext";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import * as BackgroundTask from "expo-task-manager";
-import { Notifications } from "expo";
+import * as Notifications from "expo-notifications";
+import { usePushNotifications } from "../../../../utils/UsePushNotification";
+import registerForPushNotificationsAsync from "../../../../utils/notifications";
+// import { Notifications } from "expo";
 
 const TASK_NAME = "background-timer-task";
+
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldShowAlert: true,
+    shouldPlaySound: false,
+    shouldSetBadge: false,
+  }),
+});
 
 const Timer = ({
   textColor,
@@ -28,6 +44,14 @@ const Timer = ({
   const [fiveSecUsed, setFiveSecUsed] = useState(0);
   const [nineHoursUsed, setNineHoursUsed] = useState(0);
   const [oneHourRemaining, setOneHourRemaining] = useState(0);
+  const [expoPushToken, setExpoPushToken] = useState("");
+  const [notification, setNotification] = useState(undefined); // Remove the type annotation
+
+  const notificationListener = useRef(); // Remove the type declaration
+  const responseListener = useRef(); // Remove the type declaration
+  // const {expoPushToken, notification} = usePushNotifications()
+
+  // const data = JSON.stringify(notification,undefined,2)
 
   // let [countDown, setCountDown] = useState(3);
 
@@ -37,6 +61,51 @@ const Timer = ({
   // const [fasting, setFasting] = useState(false);
   // const [doneFasting, setDoneFasting] = useState(false);
 
+  async function sendPushNotification(expoPushToken, fastingMessage) {
+    const message = {
+      to: expoPushToken,
+      sound: "default",
+      title: "Fasting plan notification",
+      body: fastingMessage,
+      data: { someData: "goes here" },
+    };
+
+    await fetch("https://exp.host/--/api/v2/push/send", {
+      method: "POST",
+      headers: {
+        Accept: "application/json",
+        "Accept-encoding": "gzip, deflate",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(message),
+    });
+  }
+
+  useEffect(() => {
+    registerForPushNotificationsAsync()
+      .then((token) => setExpoPushToken(token ?? ""))
+      .catch((error) => setExpoPushToken(`${error}`));
+
+    notificationListener.current =
+      Notifications.addNotificationReceivedListener((notification) => {
+        setNotification(notification);
+      });
+
+    responseListener.current =
+      Notifications.addNotificationResponseReceivedListener((response) => {
+        console.log(response);
+      });
+
+    return () => {
+      notificationListener.current &&
+        Notifications.removeNotificationSubscription(
+          notificationListener.current
+        );
+      responseListener.current &&
+        Notifications.removeNotificationSubscription(responseListener.current);
+    };
+  }, []);
+
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -44,7 +113,9 @@ const Timer = ({
         const planData = await getFastingPlan(ID);
         setHours(planData.data.fastingHours);
         setHoursMins(planData.data.fastingHours * 3600);
-        setCountDown(planData.data.fastingHours * 3600);
+        const countDownValue = planData.data.fastingHours * 3600;
+        setCountDown(countDownValue);
+        await AsyncStorage.setItem("countDown", JSON.stringify(countDownValue));
         setFastingHours(planData.data.fastingHours);
         setFiveSecUsed(5 / 3600);
         setNineHoursUsed(fastingHours - 9);
@@ -75,17 +146,27 @@ const Timer = ({
       const ID = await AsyncStorage.getItem("userID");
       const hoursPlanData = await hoursIntoFast({ hoursUsed, ID });
       console.log(hoursPlanData.message);
-      Alert.alert(
-        "Fasting plan Notification",
-        hoursPlanData.message,
-        [
-          {
-            text: "OK",
-            onPress: () => console.log("OK Pressed"),
-          },
-        ],
-        { cancelable: false }
-      );
+      const fastingMessage = hoursPlanData.message
+      await sendPushNotification(expoPushToken,fastingMessage);
+      // await Notifications.scheduleNotificationAsync({
+      //   content: {
+      //     title: "Fasting Plan Notification",
+      //     body: hoursPlanData.message,
+      //     data: { hoursUsed },
+      //   },
+      //   trigger: { seconds: 1 }, // Trigger after 1 second
+      // });
+      // Alert.alert(
+      //   "Fasting plan Notification",
+      //   hoursPlanData.message,
+      //   [
+      //     {
+      //       text: "OK",
+      //       onPress: () => console.log("OK Pressed"),
+      //     },
+      //   ],
+      //   { cancelable: false }
+      // );
     } catch (error) {
       console.log(error);
     }

@@ -11,6 +11,8 @@ const BottomNav = ({
   setIsCommunityModalVisible,
   setIsHealthScoreModalVisible,
   isHealthScoreModalVisible,
+  isMeModalVisible,
+  setIsMeModalVisible
 }) => {
   const navigation = useNavigation();
   return (
@@ -47,7 +49,9 @@ const BottomNav = ({
         <FontAwesome6 name="people-group" size={20} color="white" />
         <Text style={styles.navText}>Coaches</Text>
       </Pressable>
-      <Pressable android_ripple={styles.ripple} style={styles.navItem}>
+      <Pressable
+      onPress={() => setIsMeModalVisible(!isMeModalVisible)}
+      android_ripple={styles.ripple} style={styles.navItem}>
         <Ionicons name="person" size={20} color="white" />
         <Text style={styles.navText}>Me</Text>
       </Pressable>

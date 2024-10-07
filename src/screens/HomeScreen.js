@@ -28,6 +28,7 @@ import SettingsModal from "../components/Home/SettingsModal";
 import HealthScoreModal from "../components/Home/HealthScoreModal";
 import CommunityModal from "../components/Home/CommunityModal";
 import CalendarModal from "../components/Home/CalendarModal";
+import MeModal from "../components/Home/MeModal";
 import YoutubeComponent from "../components/Home/YoutubeComponent";
 import { Platform } from "react-native";
 import BottomNav from "../components/Home/BottomNav";
@@ -121,6 +122,7 @@ const HomeScreen = () => {
   const [isHealthScoreModalVisible, setIsHealthScoreModalVisible] =
     useState(false);
   const [isCommunityModalVisible, setIsCommunityModalVisible] = useState(false);
+  const [isMeModalVisible, setIsMeModalVisible] = useState(false);
 
   // DropDown
   const [dropDownIsActive, setDropDownIsActive] = useState({
@@ -230,9 +232,9 @@ const HomeScreen = () => {
   const onRefresh = () => {
     setRefreshing(true);
     setTimeout(() => {
-      setRefreshing(false)
+      setRefreshing(false);
     }, 2000);
-  }
+  };
 
   return (
     <View style={{ height: "100%", position: "relative" }}>
@@ -341,7 +343,9 @@ const HomeScreen = () => {
           />
         </Pressable> */}
         <View style={styles.checkCalendarContainer}>
-          <Text style={[styles.checkCalendarText, {color: textColor}]}>Check your calendar</Text>
+          <Text style={[styles.checkCalendarText, { color: textColor }]}>
+            Check your calendar
+          </Text>
         </View>
         {/* <ScrollView horizontal={true} contentContainerStyle={styles.scrollContainer}>
           <View style={styles.HomeTabs}>
@@ -418,6 +422,15 @@ const HomeScreen = () => {
         isCommunityModalVisible={isCommunityModalVisible}
         setIsCommunityModalVisible={setIsCommunityModalVisible}
       />
+      <MeModal 
+      textColor={textColor}
+      innerTextColor={innerTextColor}
+      backgroundColoring={backgroundColoring}
+      innerBackgroundColoring={innerBackgroundColoring}
+      isLight={isLight}
+      isMeModalVisible={isMeModalVisible}
+      setIsMeModalVisible={setIsMeModalVisible}
+      />
       <StatusBar
         animated={true}
         backgroundColor={
@@ -435,6 +448,8 @@ const HomeScreen = () => {
         isCommunityModalVisible={isCommunityModalVisible}
         setIsHealthScoreModalVisible={setIsHealthScoreModalVisible}
         isHealthScoreModalVisible={isHealthScoreModalVisible}
+        isMeModalVisible={isMeModalVisible}
+        setIsMeModalVisible={setIsMeModalVisible}
       />
     </View>
   );

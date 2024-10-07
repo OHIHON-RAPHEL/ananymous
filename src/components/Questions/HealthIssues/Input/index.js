@@ -151,7 +151,7 @@ const styles = StyleSheet.create({
     fontSize: 18,
     color: 'white',
     marginBottom: 10,
-    marginLeft: 40,
+    marginLeft: 30,
     marginRight: 20,
   },
   tabsContainer: {
@@ -159,8 +159,8 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: 30,
     marginTop: 20,
-    marginBottom: 40,
-    justifyContent: 'center'
+    marginBottom: 35,
+    justifyContent: 'center',
   },
   tabContainer: {
     // backgroundColor: 'white',

@@ -305,12 +305,13 @@ const styles = StyleSheet.create({
     fontSize: 18,
     color: "white",
     marginBottom: 10,
-    marginLeft: 40,
+    marginLeft: 30,
   },
   tabsContainer: {
     flexDirection: "row",
     flexWrap: "wrap",
     gap: 30,
+    marginHorizontal: 30,
     marginTop: 20,
     marginBottom: 20,
     justifyContent: "center",
@@ -343,6 +344,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontFamily: "Poppins",
     marginHorizontal: 30,
+    marginTop: 20
   },
 });
 

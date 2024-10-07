@@ -55,7 +55,7 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
     textAlign: 'center',
     fontSize: 12,
-    fontWeight: "500",
+    fontWeight: "700",
     fontFamily: 'Poppins',
   },
 });

@@ -65,7 +65,7 @@ const Input = ({ questionAnswers, setQuestionAnswers }) => {
               onSubmitEditing={returnAction}
             />
             <Pressable style={styles.rightArrow} onPress={returnAction}>
-              <FontAwesomeIcon icon={faArrowRight} size={25} />
+              <FontAwesomeIcon icon={faArrowRight} size={22} />
             </Pressable>
           </View>
           <View style={[styles.mealTabsContainer]}>
@@ -139,7 +139,7 @@ const styles = StyleSheet.create({
   rightArrow: {
     // paddingRight: 10,
     paddingLeft: 10,
-    paddingTop: 14,
+    paddingTop: 18,
     paddingRight: 15,
     borderTopRightRadius: 10,
     borderBottomEndRadius: 10,

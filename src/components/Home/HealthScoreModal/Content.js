@@ -1,7 +1,10 @@
 import { View, Text, StyleSheet, Image } from "react-native";
 import GradeTabs from "./GradeTabs";
-import { useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import healthScore from "../../../../assets/images/healthScore.png";
+import { AuthContext } from "../../../../utils/AuthContext";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+
 
 const Content = ({
   innerTextColor,
@@ -9,13 +12,33 @@ const Content = ({
   backgroundColoring,
   innerBackgroundColoring,
 }) => {
+
+  const { getHealthScore } = useContext(AuthContext);
+
   const [grades, setGrades] = useState({
-    a: false,
-    b: false,
-    c: false,
-    d: false,
-    e: true,
+    A: false,
+    B: false,
+    C: false,
+    D: false,
+    E: false,
   });
+
+  useEffect(() => {
+    const getHealthData = async() => {
+      try {
+        let id = await AsyncStorage.getItem("userID");
+        const healthScoreData = await getHealthScore(id)
+        console.log(healthScoreData.grade)
+        setGrades((prevGrades) => ({
+          ...prevGrades,
+          [healthScoreData.grade]: true,
+        }));
+      } catch (error) {
+        console.log(error)
+      }
+    }
+    getHealthData()
+  },[])
   return (
     <View
       style={[styles.container, { backgroundColor: innerBackgroundColoring }]}
@@ -39,7 +62,6 @@ const Content = ({
           <GradeTabs
             innerTextColor={innerTextColor}
             grades={grades}
-            setGrades={setGrades}
           />
         </View>
       </View>

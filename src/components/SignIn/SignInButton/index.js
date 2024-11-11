@@ -60,7 +60,7 @@ const SignInButton = ({ currentInput, setCurrentInput, setIsInputEmpty }) => {
         password: '',
       });
     } catch (err) {
-      // console.log(err.message);
+      console.log(err.message);
       Toast.show({
         type: 'error',
         text1: err.message

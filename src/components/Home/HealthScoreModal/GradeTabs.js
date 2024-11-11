@@ -9,36 +9,31 @@ const GradeTabs = ({ grades, setGrades }) => {
         tabBackground={'#49F190'}
         title={'a'}
         name={'a'}
-        active={grades.a}
-        setGrades={setGrades}
+        active={grades.A}
       />
       <Tab
         tabBackground={'#8BFDBB'}
         title={'b'}
         name={'b'}
-        active={grades.b}
-        setGrades={setGrades}
+        active={grades.B}
       />
       <Tab
         tabBackground={'#E8FFB1'}
         title={'c'}
         name={'c'}
-        active={grades.c}
-        setGrades={setGrades}
+        active={grades.C}
       />
       <Tab
         tabBackground={'#FFCFB1'}
         title={'d'}
         name={'d'}
-        active={grades.d}
-        setGrades={setGrades}
+        active={grades.D}
       />
       <Tab
         tabBackground={'#F67373'}
         title={'e'}
         name={'e'}
-        active={grades.e}
-        setGrades={setGrades}
+        active={grades.E}
       />
     </View>
   );

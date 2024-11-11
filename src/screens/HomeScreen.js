@@ -43,23 +43,6 @@ if (
 }
 const HomeScreen = () => {
   // Temporary Values
-  const videoIds = [
-    {
-      id: 1,
-      title: "Arms",
-      videoId: "UItWltVZZmE",
-    },
-    {
-      id: 2,
-      title: "Belly",
-      videoId: "IT94xC35u6k",
-    },
-    {
-      id: 3,
-      title: "Waist",
-      videoId: "rbD7ou4NPBg",
-    },
-  ];
   const opacityAnimation = new Animated.Value(0);
 
   //General Values
@@ -134,26 +117,26 @@ const HomeScreen = () => {
 
   // Youtube
   const [playing, setPlaying] = useState(false);
-  const [videoId, setVideoId] = useState();
-  const [previewIsActive, setPreviewIsActive] = useState({
-    1: true,
-    2: false,
-    3: false,
-  });
+  // const [videoId, setVideoId] = useState();
+  // const [previewIsActive, setPreviewIsActive] = useState({
+  //   1: true,
+  //   2: false,
+  //   3: false,
+  // });
 
-  const onPreviewClick = useCallback((videoID, ID) => {
-    LayoutAnimation.configureNext(LayoutAnimation.Presets.spring);
-    const defaultPreviewIsActiveValues = {
-      1: false,
-      2: false,
-      3: false,
-    };
-    setPreviewIsActive({
-      ...defaultPreviewIsActiveValues,
-      [ID]: true,
-    });
-    setVideoId(videoID);
-  }, []);
+  // const onPreviewClick = useCallback((videoID, ID) => {
+  //   LayoutAnimation.configureNext(LayoutAnimation.Presets.spring);
+  //   const defaultPreviewIsActiveValues = {
+  //     1: false,
+  //     2: false,
+  //     3: false,
+  //   };
+  //   setPreviewIsActive({
+  //     ...defaultPreviewIsActiveValues,
+  //     [ID]: true,
+  //   });
+  //   setVideoId(videoID);
+  // }, []);
 
   const onStateChanged = useCallback((state) => {
     if (state === "ended") {
@@ -302,12 +285,11 @@ const HomeScreen = () => {
             />
           ) : activeFeature === "workoutplan" ? (
             <YoutubeComponent
-              previewIsActive={previewIsActive}
-              videoIds={videoIds}
-              videoId={videoId}
+              // previewIsActive={previewIsActive}
+              // videoId={videoId}
               playing={playing}
               onStateChanged={onStateChanged}
-              onPreviewClick={onPreviewClick}
+              // onPreviewClick={onPreviewClick}
             />
           ) : (
             <View></View>

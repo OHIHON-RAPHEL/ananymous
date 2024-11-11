@@ -93,6 +93,7 @@ export const AuthProvider = ({ children }) => {
     const dataToken = await AsyncStorage.getItem("user");
     setUserToken(dataToken);
   };
+
   const signIn = async (userInput) => {
     try {
       const { email, password } = userInput;
@@ -112,7 +113,7 @@ export const AuthProvider = ({ children }) => {
       setIsLoading(false);
     } catch (err) {
       setIsLoading(false);
-      // console.log(err.response.data.message);
+      console.log(err.response.data.message);
       throw new Error(err.response.data.message);
     }
   };
@@ -282,6 +283,24 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  const getSuggestedWorkouts = async () => {
+    try {
+      const {data} = await Axios.get(`${BASE_URL}/workouts/sugested-workouts`)
+      return data
+    } catch (error) {
+      throw new Error(error);
+    }
+  }
+
+  const getHealthScore = async (id) => {
+    try {
+      const {data} = await Axios.get(`${BASE_URL}/healthscore/calculateHealthScore/${id}`)
+      return data
+    } catch (error) {
+      throw new Error(error)
+    }
+  }
+
   useEffect(() => {
     const isLoggedIn = async () => {
       try {
@@ -320,7 +339,9 @@ export const AuthProvider = ({ children }) => {
         hoursIntoFast,
         getMealByDate,
         getSmoothieByDate,
-        editProfile
+        editProfile,
+        getSuggestedWorkouts,
+        getHealthScore
       }}
     >
       {children}

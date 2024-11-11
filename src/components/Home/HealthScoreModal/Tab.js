@@ -17,7 +17,7 @@ if (
   UIManager.setLayoutAnimationEnabledExperimental(true);
 }
 
-const Tab = ({ title, tabBackground, active, setGrades, name }) => {
+const Tab = ({ title, tabBackground, active }) => {
   return (
     <Pressable
       style={[
@@ -28,31 +28,31 @@ const Tab = ({ title, tabBackground, active, setGrades, name }) => {
           height: active ? 83 : 70,
         },
       ]}
-      onPress={() => {
-        LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+      // onPress={() => {
+      //   LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
 
-        const setReturnValue = returnKey => {
-          const defaultValue = {
-            a: false,
-            b: false,
-            c: false,
-            d: false,
-            e: false,
-          };
-          return {
-            ...defaultValue,
-            [returnKey]: true,
-          };
-        };
+      //   const setReturnValue = returnKey => {
+      //     const defaultValue = {
+      //       a: false,
+      //       b: false,
+      //       c: false,
+      //       d: false,
+      //       e: false,
+      //     };
+      //     return {
+      //       ...defaultValue,
+      //       [returnKey]: true,
+      //     };
+      //   };
 
-        setGrades(() => {
-          if (name === 'a') return setReturnValue('a');
-          if (name === 'b') return setReturnValue('b');
-          if (name === 'c') return setReturnValue('c');
-          if (name === 'd') return setReturnValue('d');
-          if (name === 'e') return setReturnValue('e');
-        });
-      }}
+      //   setGrades(() => {
+      //     if (name === 'a') return setReturnValue('a');
+      //     if (name === 'b') return setReturnValue('b');
+      //     if (name === 'c') return setReturnValue('c');
+      //     if (name === 'd') return setReturnValue('d');
+      //     if (name === 'e') return setReturnValue('e');
+      //   });
+      // }}
     >
       {active ? (
         <View style={styles.iconContainer}>

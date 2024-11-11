@@ -5,67 +5,126 @@ import {
   FlatList,
   Image,
   Pressable,
+  LayoutAnimation,
 } from 'react-native';
-import React, { useEffect } from 'react';
+import React, { useCallback, useContext, useEffect, useState } from 'react';
 import YoutubeIframe from 'react-native-youtube-iframe';
+import { AuthContext } from '../../../../utils/AuthContext';
 
-const YoutubeComponent = ({
-  videoIds,
-  videoId,
-  playing,
-  onStateChanged,
-  onPreviewClick,
-  previewIsActive,
-}) => {
+const YoutubeComponent = () => {
+
+  const { getSuggestedWorkouts } = useContext(AuthContext);
+  const [videoIds,setVideoIds] = useState([])
+
+  // const videoIds = [
+  //   {
+  //     id: 1,
+  //     title: "Arms",
+  //     videoId: "https://m.youtube.com/watch?v=zXyfhoK-oKQ&pp=ygUuMzAgbWluIGJlbGx5IGZhdCB3b3Jrb3V0IGZvciBiZWdpbm5lcnMgIGZlbWFsZQ%3D%3D",
+  //   },
+  //   {
+  //     id: 2,
+  //     title: "Belly",
+  //     videoId: "https://m.youtube.com/watch?v=09UN3UCv3ds&pp=ygUuMjAgbWludXRlcyBnbHV0ZXMgd29ya291dCBmb3IgYmVnaW5lZXJzIHdvbWVuIA%3D%3D",
+  //   },
+  //   {
+  //     id: 3,
+  //     title: "Waist",
+  //     videoId: "https://m.youtube.com/watch?v=zXyfhoK-oKQ&pp=ygUuMzAgbWluIGJlbGx5IGZhdCB3b3Jrb3V0IGZvciBiZWdpbm5lcnMgIGZlbWFsZQ%3D%3D",
+  //   },
+  // ];
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const workOutData = await getSuggestedWorkouts();
+        setVideoIds(workOutData.suggestedWorkouts)
+        console.log(workOutData.suggestedWorkouts);
+      } catch (error) {
+        console.log(error);
+      }
+    };
+    fetchData();
+  }, []);
+
+  const extractVideoId = (url) => {
+    const urlParams = new URL(url).searchParams;
+    return urlParams.get("v");
+  };
+
+  const [videoId, setVideoId] = useState();
+  const [playing, setPlaying] = useState(false);
+  const [previewIsActive, setPreviewIsActive] = useState({
+    1: true,
+    2: false,
+    3: false,
+  });
+
+  const onPreviewClick = useCallback((videoUrl, ID) => {
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.spring);
+    setPreviewIsActive({
+      1: false,
+      2: false,
+      3: false,
+      [ID]: true,
+    });
+    setVideoId(extractVideoId(videoUrl));
+    setPlaying(false); // Stop any currently playing video
+  }, []);
+
+  const onStateChanged = useCallback((state) => {
+    if (state === "ended") {
+      setPlaying(false);
+    }
+    if (state === "playing") {
+      setPlaying(true);
+    }
+  }, []);
 
   return (
     <View>
-      <View>
-        <FlatList
-          data={videoIds}
-          scrollEnabled={false}
-          contentContainerStyle={{
-            flexDirection: 'row',
-            marginTop: 10,
-            marginLeft: 15,
-          }}
-          numColumns={3}
-          renderItem={({ item }) => {
-            const { videoId, title, id: ID } = item;
-            return (
-              <Pressable
-                style={[
-                  styles.youtubePreviewBackground,
-                  previewIsActive[ID] ? styles.youtubePreviewIsActive : '',
-                ]}
-                onPress={() => {
-                  onPreviewClick(videoId, ID);
-                }}
-                key={ID}
-              >
-                <Image
-                  source={{
-                    uri: `https://img.youtube.com/vi/${videoId}/sddefault.jpg`,
-                  }}
-                  style={styles.youtubePreviewImage}
-                />
-                <Text style={styles.youtubePreviewTitle}>{title}</Text>
-              </Pressable>
-            );
-          }}
-          keyExtractor={item => item.id}
-        />
-      </View>
+      <FlatList
+        data={videoIds}
+        scrollEnabled={false}
+        contentContainerStyle={{
+          flexDirection: 'row',
+          marginTop: 10,
+          marginLeft: 15,
+        }}
+        numColumns={3}
+        renderItem={({ item }) => {
+          const { videoId, title, id: ID } = item;
+          const thumbnailUrl = `https://img.youtube.com/vi/${extractVideoId(videoId)}/hqdefault.jpg`;
+
+          return (
+            <Pressable
+              style={[
+                styles.youtubePreviewBackground,
+                previewIsActive[ID] ? styles.youtubePreviewIsActive : '',
+              ]}
+              onPress={() => onPreviewClick(videoId, ID)}
+              key={ID}
+            >
+              <Image
+                source={{ uri: thumbnailUrl }}
+                style={styles.youtubePreviewImage}
+              />
+              <Text style={styles.youtubePreviewTitle}>{title}</Text>
+            </Pressable>
+          );
+        }}
+        keyExtractor={item => item.id.toString()}
+      />
 
       <View style={styles.youtubeBackground}>
         <YoutubeIframe
-          width={340}
-          height={510}
+          width='100%'
+          height="100%"
           play={playing}
-          videoId={!videoId ? videoIds[0].videoId : videoId}
+          videoId={videoId}
           onChangeState={onStateChanged}
         />
-      </View>   
+      </View>
     </View>
   );
 };
@@ -74,7 +133,7 @@ const styles = StyleSheet.create({
   youtubeBackground: {
     borderRadius: 12,
     backgroundColor: 'gray',
-    height: 190,
+    height: 200,
     width: '92.5%',
     overflow: 'hidden',
     marginTop: 25,
@@ -98,7 +157,6 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
   },
-
   youtubePreviewTitle: {
     fontFamily: 'PoppinsHeader',
     fontSize: 12.6,

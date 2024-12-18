@@ -1,6 +1,7 @@
 import { View, Text, StyleSheet, Pressable } from 'react-native';
-import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
-import { faAngleLeft } from '@fortawesome/free-solid-svg-icons';
+// import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
+// import { faAngleLeft } from '@fortawesome/free-solid-svg-icons';
+import FontAwesome from '@expo/vector-icons/FontAwesome';
 import { useNavigation } from '@react-navigation/native';
 
 const SignInHeader = () => {
@@ -13,7 +14,8 @@ const SignInHeader = () => {
         style={styles.leftAngleContainer}
         onPress={() => navigation.navigate('Start')}
       >
-      <FontAwesomeIcon icon={faAngleLeft} size={22} style={styles.leftAngle} />
+      {/* <FontAwesomeIcon icon={faAngleLeft} size={22} style={styles.leftAngle} /> */}
+      <FontAwesome name="angle-left" size={22} style={styles.leftAngle} />
       </Pressable>
       <Text style={styles.title}> Sign In</Text>
     </View>

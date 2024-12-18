@@ -1,9 +1,10 @@
-import { View, Text, Image, StyleSheet, Pressable } from 'react-native';
-import blackLogo from '../../../../assets/images/LOGO_1.png';
-import whiteLogo from '../../../../assets/images/LOGO_2.png';
-import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
-import { faGear } from '@fortawesome/free-solid-svg-icons';
-import StepCounter from './StepCounter';
+import { View, Text, Image, StyleSheet, Pressable } from "react-native";
+import blackLogo from "../../../../assets/images/LOGO_1.png";
+import whiteLogo from "../../../../assets/images/LOGO_2.png";
+// import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
+// import { faGear } from '@fortawesome/free-solid-svg-icons';
+import FontAwesome from "@expo/vector-icons/FontAwesome";
+import StepCounter from "./StepCounter";
 // import { useEffect } from 'react';
 
 const HomeHeader = ({
@@ -33,7 +34,7 @@ const HomeHeader = ({
           // paddingTop: 20,
           // marginRight: 10,
           // backgroundColor: 'green',
-          justifyContent: 'center',
+          justifyContent: "center",
         }}
       >
         <Image source={isLight ? blackLogo : whiteLogo} style={styles.image} />
@@ -45,10 +46,15 @@ const HomeHeader = ({
             setIsSettingsModalVisible(!isSettingsModalVisible);
           }}
         >
-          <FontAwesomeIcon
+          {/* <FontAwesomeIcon
             style={{ color: textColor, marginRight: 30, marginTop: 10 }}
             icon={faGear}
             size={20}
+          /> */}
+          <FontAwesome
+            name="gear"
+            size={20}
+            style={{ color: textColor, marginRight: 30, marginTop: 10 }}
           />
         </Pressable>
       </View>
@@ -60,14 +66,14 @@ const styles = StyleSheet.create({
   container: {
     // backgroundColor: 'yellow',
     paddingTop: 10,
-    width: '100%',
-    height: '10%',
+    width: "100%",
+    height: "10%",
     // paddingLeft: 20,
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     // gap:15,
-    justifyContent: 'space-between',
-    position: 'absolute',
+    justifyContent: "space-between",
+    position: "absolute",
     zIndex: 3,
   },
   image: {
@@ -80,9 +86,9 @@ const styles = StyleSheet.create({
     bottom: 0,
   },
   headerRight: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: 25,
-    alignItems: 'center',
+    alignItems: "center",
     // backgroundColor: 'yellow'
     // marginRight: 10,
   },

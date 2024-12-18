@@ -1,10 +1,11 @@
-import {
-  faArrowDown,
-  faArrowLeft,
-  faChevronDown,
-  faChevronUp,
-} from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-native-fontawesome";
+// import {
+//   faArrowDown,
+//   faArrowLeft,
+//   faChevronDown,
+//   faChevronUp,
+// } from "@fortawesome/free-solid-svg-icons";
+// import { FontAwesomeIcon } from "@fortawesome/react-native-fontawesome";
+import FontAwesome6 from "@expo/vector-icons/FontAwesome6";
 import { useEffect, useRef, useState } from "react";
 import {
   View,
@@ -19,7 +20,7 @@ import {
 import Meals from "./Meals";
 import Smoothie from "./Smoothie";
 import { CheckBox } from "react-native-elements";
-import { Platform } from "react-native"
+import { Platform } from "react-native";
 
 if (
   Platform.OS === "android" &&
@@ -100,8 +101,13 @@ const DropDown = ({
               transform: [{ rotateZ: arrowTransform }, { perspective: 1000 }],
             }}
           >
-            <FontAwesomeIcon
+            {/* <FontAwesomeIcon
               icon={faChevronDown}
+              size={20}
+              style={[{ color: innerTextColor }]}
+            /> */}
+            <FontAwesome6
+              name="chevron-down"
               size={20}
               style={[{ color: innerTextColor }]}
             />

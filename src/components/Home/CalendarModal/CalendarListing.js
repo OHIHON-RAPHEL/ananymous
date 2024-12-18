@@ -58,7 +58,7 @@ const CalendarListing = ({ textColor, backgroundColoring, isLight,meal,setMeal, 
   const [maxDate, setMaxDate] = useState("");
 
   const getMealForDay = async (day) => {
-    console.log(day)
+    // console.log(day)
     setSelectedDay(day.dateString)
     let selectedDay = day.dateString
     try {

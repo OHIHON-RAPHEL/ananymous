@@ -1,5 +1,6 @@
-import { faArrowRight } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-native-fontawesome";
+// import { faArrowRight } from "@fortawesome/free-solid-svg-icons";
+// import { FontAwesomeIcon } from "@fortawesome/react-native-fontawesome";
+import FontAwesome from '@expo/vector-icons/FontAwesome';
 import { useState } from "react";
 import {
   View,
@@ -65,7 +66,8 @@ const Input = ({ questionAnswers, setQuestionAnswers }) => {
               onSubmitEditing={returnAction}
             />
             <Pressable style={styles.rightArrow} onPress={returnAction}>
-              <FontAwesomeIcon icon={faArrowRight} size={22} />
+              {/* <FontAwesomeIcon icon={faArrowRight} size={22} /> */}
+              <FontAwesome name="arrow-right" size={22} />
             </Pressable>
           </View>
           <View style={[styles.mealTabsContainer]}>

@@ -1,5 +1,6 @@
-import { faChevronDown } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-native-fontawesome";
+// import { faChevronDown } from "@fortawesome/free-solid-svg-icons";
+// import { FontAwesomeIcon } from "@fortawesome/react-native-fontawesome";
+import FontAwesome5 from '@expo/vector-icons/FontAwesome5';
 import { useEffect, useRef } from "react";
 import {
   View,
@@ -91,11 +92,12 @@ const CalendarDropDown = ({
               transform: [{ rotateZ: arrowTransform }, { perspective: 1000 }],
             }}
           >
-            <FontAwesomeIcon
+            {/* <FontAwesomeIcon
               icon={faChevronDown}
               size={20}
               style={[{ color: innerTextColor }]}
-            />
+            /> */}
+            <FontAwesome5 style={[{ color: innerTextColor }]} name="chevron-down" size={20} />
           </Animated.View>
         </Pressable>
       </View>

@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "fitnessSpaceApp",
+    "name": "Fitness Space",
     "slug": "fitnessSpaceApp",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -12,14 +12,14 @@
     "splash": {
       "image": "./assets/splash.png",
       "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
+      "backgroundColor": "#000000"
     },
     "assetBundlePatterns": [
       "**/*"
     ],
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/adaptive-icon.png",
+        "foregroundImage": "./assets/foregroundIcon.png",
         "backgroundColor": "#ffffff"
       },
       "package": "com.jweboss.fitnessSpaceApp"

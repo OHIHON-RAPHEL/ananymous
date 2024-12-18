@@ -1,7 +1,8 @@
 import { View, Text, StyleSheet, TextInput, Pressable } from 'react-native';
 import { useState } from 'react';
-import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
-import { faEye, faEyeSlash } from '@fortawesome/free-solid-svg-icons';
+// import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
+// import { faEye, faEyeSlash } from '@fortawesome/free-solid-svg-icons';
+import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
 
 const Input = ({ currentInput, setCurrentInput, isInputEmpty }) => {
   const [seePassword, setSeePassword] = useState(false);
@@ -73,8 +74,8 @@ const Input = ({ currentInput, setCurrentInput, isInputEmpty }) => {
           ]}
           onPress={() => setSeePassword(!seePassword)}
         >
-          <FontAwesomeIcon
-            icon={seePassword ? faEye : faEyeSlash}
+          <FontAwesome6
+            icon={seePassword ? "eye" : "eye-slash"}
             size={28}
             style={styles.seePassword}
           />

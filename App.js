@@ -1,5 +1,4 @@
-import { Sty
-  leSheet, View, Button, Text } from "react-native";
+import { StyleSheet, View, Button, Text } from "react-native";
 import Navigator from "./src/navigation";
 import { useFonts } from "expo-font";
 import { useCallback, useEffect, useState } from "react";

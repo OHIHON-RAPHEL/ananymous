@@ -1,7 +1,8 @@
 import { View, Text, StyleSheet, Pressable, ScrollView } from "react-native";
-import { useState } from "react";
-import { FontAwesomeIcon } from "@fortawesome/react-native-fontawesome";
-import { faXmark } from "@fortawesome/free-solid-svg-icons";
+// import { useState } from "react";
+// import { FontAwesomeIcon } from "@fortawesome/react-native-fontawesome";
+// import { faXmark } from "@fortawesome/free-solid-svg-icons";
+import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
 import CalendarListing from "./CalendarListing";
 
 const Content = ({
@@ -36,11 +37,13 @@ const Content = ({
             setIsCalendarModalVisible(!isCalendarModalVisible);
           }}
         >
-          <FontAwesomeIcon
+          {/* <FontAwesomeIcon
             icon={faXmark}
             size={25}
             style={[{ color: "gray" }]}
-          />
+          /> */}
+          <FontAwesome6 name="xmark" size={25}
+            style={[{ color: "gray" }]} />
         </Pressable>
       </View>
 

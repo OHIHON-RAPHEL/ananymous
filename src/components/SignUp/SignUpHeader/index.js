@@ -1,7 +1,8 @@
-import { View, Text, StyleSheet, Pressable } from 'react-native';
-import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
-import { faAngleLeft } from '@fortawesome/free-solid-svg-icons';
-import { useNavigation } from '@react-navigation/native';
+import { View, Text, StyleSheet, Pressable } from "react-native";
+// import { FontAwesomeIcon } from "@fortawesome/react-native-fontawesome";
+// import { faAngleLeft } from "@fortawesome/free-solid-svg-icons";
+import FontAwesome from "@expo/vector-icons/FontAwesome";
+import { useNavigation } from "@react-navigation/native";
 
 const SignUpHeader = () => {
   const navigation = useNavigation();
@@ -10,13 +11,14 @@ const SignUpHeader = () => {
       {/* //FontAwesome */}
       <Pressable
         style={styles.leftAngleContainer}
-        onPress={() => navigation.navigate('SignIn')}
+        onPress={() => navigation.navigate("SignIn")}
       >
-        <FontAwesomeIcon
+        {/* <FontAwesomeIcon
           icon={faAngleLeft}
           size={25}
           style={styles.leftAngle}
-        />
+        /> */}
+        <FontAwesome name="angle-left" size={25} style={styles.leftAngle} />
       </Pressable>
       <Text style={styles.title}>Sign Up</Text>
     </View>
@@ -25,11 +27,11 @@ const SignUpHeader = () => {
 
 const styles = StyleSheet.create({
   container: {
-    flexDirection: 'row',
-    backgroundColor: 'black',
+    flexDirection: "row",
+    backgroundColor: "black",
     paddingTop: 40,
     paddingLeft: 20,
-    alignItems: 'center',
+    alignItems: "center",
     gap: 10,
   },
   // leftAngleContainer: {
@@ -42,14 +44,14 @@ const styles = StyleSheet.create({
   // },
   leftAngle: {
     // marginTop: '7%',
-    color: 'white',
+    color: "white",
   },
   title: {
-    color: 'white',
+    color: "white",
     fontSize: 18,
     fontWeight: "600",
-    marginTop: '1%',
-    fontFamily: 'PoppinsHeader',
+    marginTop: "1%",
+    fontFamily: "PoppinsHeader",
   },
 });
 

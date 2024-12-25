@@ -1,7 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 import React, { Component } from "react";
-import { FontAwesomeIcon } from "@fortawesome/react-native-fontawesome";
-import { faCheck } from "@fortawesome/free-solid-svg-icons";
+import FontAwesome from '@expo/vector-icons/FontAwesome';
 
 const Dropdown = () => {
   return (
@@ -10,28 +9,28 @@ const Dropdown = () => {
         <Text style={[styles.dropDownTitle]}>Goal:</Text>
         <Text>Lose 30kg</Text>
         <View>
-          <FontAwesomeIcon icon={faCheck} size={20} color="green" />
+          <FontAwesome name="check" size={20} color="green" />
         </View>
       </View>
       <View style={styles.clickable}>
         <Text style={[styles.dropDownTitle]}>Health condition:</Text>
         <Text>PCOS</Text>
         <View>
-          <FontAwesomeIcon icon={faCheck} size={20} color="green" />
+        <FontAwesome name="check" size={20} color="green" />
         </View>
       </View>
       <View style={styles.clickable}>
         <Text style={[styles.dropDownTitle]}>Current weight:</Text>
         <Text>150kg</Text>
         <View>
-          <FontAwesomeIcon icon={faCheck} size={20} color="green" />
+        <FontAwesome name="check" size={20} color="green" />
         </View>
       </View>
       <View style={styles.clickable}>
         <Text style={[styles.dropDownTitle]}>Portion guide:</Text>
         <Text>1</Text>
         <View>
-          <FontAwesomeIcon icon={faCheck} size={20} color="green" />
+        <FontAwesome name="check" size={20} color="green" />
         </View>
       </View>
     </View>

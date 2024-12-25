@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
 // import { Pedometer } from 'expo-sensors';
 import { Text, View } from 'react-native';
-import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
-import { faShoePrints } from '@fortawesome/free-solid-svg-icons';
-import GoogleFit, { Scopes } from 'react-native-google-fit';
+// import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
+// import { faShoePrints } from '@fortawesome/free-solid-svg-icons';
+// import GoogleFit, { Scopes } from 'react-native-google-fit';
+import FontAwesome5 from '@expo/vector-icons/FontAwesome5';
 import { Accelerometer } from 'expo-sensors';
 import Constants from 'expo-constants';
 
@@ -153,11 +154,12 @@ export default function StepCounter({ textColor }) {
 
   return (
     <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
-      <FontAwesomeIcon
+      {/* <FontAwesomeIcon
         style={{ color: textColor, marginTop: 8 }}
         icon={faShoePrints}
         size={20}
-      />
+      /> */}
+      <FontAwesome5 style={{ color: textColor, marginTop: 8 }} name="shoe-prints" size={18} color="black" />
       <Text
         style={{
           color: textColor,

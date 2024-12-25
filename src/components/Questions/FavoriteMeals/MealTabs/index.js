@@ -1,5 +1,6 @@
-import { faTimes } from '@fortawesome/free-solid-svg-icons';
-import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
+// import { faTimes } from '@fortawesome/free-solid-svg-icons';
+// import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
+import FontAwesome from '@expo/vector-icons/FontAwesome';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
 
 const MealTab = ({ meal, setQuestionAnswers, questionAnswers }) => {
@@ -34,7 +35,8 @@ const MealTab = ({ meal, setQuestionAnswers, questionAnswers }) => {
         {meal}
       </Text>
       <Pressable onPress={deleteMeal}>
-        <FontAwesomeIcon icon={faTimes} size={20} />
+        {/* <FontAwesomeIcon icon={faTimes} size={20} /> */}
+        <FontAwesome name="times" size={20}/>
       </Pressable>
     </View>
   );

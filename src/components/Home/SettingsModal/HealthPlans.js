@@ -1,5 +1,6 @@
-import { faCheck } from '@fortawesome/free-solid-svg-icons';
-import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
+// import { faCheck } from '@fortawesome/free-solid-svg-icons';
+// import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
+import FontAwesome from '@expo/vector-icons/FontAwesome';
 import { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
 
@@ -31,11 +32,12 @@ const Tab = ({ title, innerTextColor, active, setIsActive, name }) => {
     >
       {active ? (
         <View style={styles.iconContainer}>
-          <FontAwesomeIcon
+          {/* <FontAwesomeIcon
             style={{ color: 'white', marginLeft: 1.5 }}
             icon={faCheck}
             size={13}
-          />
+          /> */}
+          <FontAwesome name="check" size={13} style={{ color: 'white', marginLeft: 1.5 }} />
         </View>
       ) : (
         ''

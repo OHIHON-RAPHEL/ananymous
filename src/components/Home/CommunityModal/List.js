@@ -7,7 +7,7 @@ import {
   Linking,
   Image,
 } from 'react-native';
-import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
+// import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
 import { UIManager } from 'react-native';
 import { Platform } from "react-native"
 import { useState } from 'react';

@@ -5,13 +5,14 @@ import {
   StyleSheet,
   LayoutAnimation,
   UIManager,
-} from 'react-native';
-import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
-import { faCheck } from '@fortawesome/free-solid-svg-icons';
-import { Platform } from "react-native"
+} from "react-native";
+// import { FontAwesomeIcon } from "@fortawesome/react-native-fontawesome";
+// import { faCheck } from "@fortawesome/free-solid-svg-icons";
+import FontAwesome from "@expo/vector-icons/FontAwesome";
+import { Platform } from "react-native";
 
 if (
-  Platform.OS === 'android' &&
+  Platform.OS === "android" &&
   UIManager.setLayoutAnimationEnabledExperimental
 ) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
@@ -24,7 +25,7 @@ const Tab = ({ title, tabBackground, active }) => {
         styles.tabContainer,
         {
           backgroundColor: tabBackground,
-          width: active ? '24%' : '20%',
+          width: active ? "24%" : "20%",
           height: active ? 83 : 70,
         },
       ]}
@@ -56,23 +57,28 @@ const Tab = ({ title, tabBackground, active }) => {
     >
       {active ? (
         <View style={styles.iconContainer}>
-          <FontAwesomeIcon
+          {/* <FontAwesomeIcon
             style={{ color: tabBackground, marginLeft: 1.5 }}
             icon={faCheck}
             size={13}
+          /> */}
+          <FontAwesome
+            name="check"
+            size={13}
+            style={{ color: tabBackground, marginLeft: 1.5 }}
           />
         </View>
       ) : (
-        ''
+        ""
       )}
       <Text
         style={[
           styles.tabTitle,
           {
-            color: 'black',
+            color: "black",
 
-            fontFamily: active ? 'PoppinsHeader' : 'Poppins',
-            textTransform: 'capitalize',
+            fontFamily: active ? "PoppinsHeader" : "Poppins",
+            textTransform: "capitalize",
           },
         ]}
       >
@@ -85,21 +91,21 @@ const Tab = ({ title, tabBackground, active }) => {
 const styles = StyleSheet.create({
   tabContainer: {
     borderRadius: 10,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
   },
   iconContainer: {
-    position: 'absolute',
+    position: "absolute",
     top: 7,
     right: 9,
-    backgroundColor: 'black',
+    backgroundColor: "black",
     width: 15,
     height: 15,
     borderRadius: 30,
   },
   tabTitle: {
     fontSize: 25,
-    textAlign: 'left',
+    textAlign: "left",
     // marginLeft: 15,
     // marginBottom: 10,
   },

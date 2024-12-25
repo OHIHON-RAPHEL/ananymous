@@ -1,6 +1,5 @@
 import { View, Text, Button } from "react-native";
 import React, {
-  useCallback,
   useContext,
   useEffect,
   useState,
@@ -9,20 +8,18 @@ import React, {
 import { StyleSheet, Alert } from "react-native";
 import { AuthContext } from "../../../../utils/AuthContext";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import * as Notifications from "expo-notifications";
-import { usePushNotifications } from "../../../../utils/UsePushNotification";
-import registerForPushNotificationsAsync from "../../../../utils/notifications";
+// import * as Notifications from "expo-notifications";
 // import { Notifications } from "expo";
 
-const TASK_NAME = "background-timer-task";
+// const TASK_NAME = "background-timer-task";
 
-Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldShowAlert: true,
-    shouldPlaySound: false,
-    shouldSetBadge: false,
-  }),
-});
+// Notifications.setNotificationHandler({
+//   handleNotification: async () => ({
+//     shouldShowAlert: true,
+//     shouldPlaySound: false,
+//     shouldSetBadge: false,
+//   }),
+// });
 
 const Timer = ({
   textColor,
@@ -44,67 +41,56 @@ const Timer = ({
   const [fiveSecUsed, setFiveSecUsed] = useState(0);
   const [nineHoursUsed, setNineHoursUsed] = useState(0);
   const [oneHourRemaining, setOneHourRemaining] = useState(0);
-  const [expoPushToken, setExpoPushToken] = useState("");
-  const [notification, setNotification] = useState(undefined); // Remove the type annotation
+  // const [expoPushToken, setExpoPushToken] = useState("");
+  // const [notification, setNotification] = useState(undefined);
 
-  const notificationListener = useRef(); // Remove the type declaration
-  const responseListener = useRef(); // Remove the type declaration
-  // const {expoPushToken, notification} = usePushNotifications()
+  // const notificationListener = useRef();
+  // const responseListener = useRef();
 
-  // const data = JSON.stringify(notification,undefined,2)
+  // async function sendPushNotification(expoPushToken, fastingMessage) {
+  //   const message = {
+  //     to: expoPushToken,
+  //     sound: "default",
+  //     title: "Fasting plan notification",
+  //     body: fastingMessage,
+  //     data: { someData: "goes here" },
+  //   };
 
-  // let [countDown, setCountDown] = useState(3);
+  //   await fetch("https://exp.host/--/api/v2/push/send", {
+  //     method: "POST",
+  //     headers: {
+  //       Accept: "application/json",
+  //       "Accept-encoding": "gzip, deflate",
+  //       "Content-Type": "application/json",
+  //     },
+  //     body: JSON.stringify(message),
+  //   });
+  // }
 
-  // // Task checkers
-  // const [paused, setPaused] = useState(true);
-  // const [isRunning, setIsRunning] = useState(false);
-  // const [fasting, setFasting] = useState(false);
-  // const [doneFasting, setDoneFasting] = useState(false);
+  // useEffect(() => {
+  //   registerForPushNotificationsAsync()
+  //     .then((token) => setExpoPushToken(token ?? ""))
+  //     .catch((error) => setExpoPushToken(`${error}`));
 
-  async function sendPushNotification(expoPushToken, fastingMessage) {
-    const message = {
-      to: expoPushToken,
-      sound: "default",
-      title: "Fasting plan notification",
-      body: fastingMessage,
-      data: { someData: "goes here" },
-    };
+  //   notificationListener.current =
+  //     Notifications.addNotificationReceivedListener((notification) => {
+  //       setNotification(notification);
+  //     });
 
-    await fetch("https://exp.host/--/api/v2/push/send", {
-      method: "POST",
-      headers: {
-        Accept: "application/json",
-        "Accept-encoding": "gzip, deflate",
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(message),
-    });
-  }
+  //   responseListener.current =
+  //     Notifications.addNotificationResponseReceivedListener((response) => {
+  //       console.log(response);
+  //     });
 
-  useEffect(() => {
-    registerForPushNotificationsAsync()
-      .then((token) => setExpoPushToken(token ?? ""))
-      .catch((error) => setExpoPushToken(`${error}`));
-
-    notificationListener.current =
-      Notifications.addNotificationReceivedListener((notification) => {
-        setNotification(notification);
-      });
-
-    responseListener.current =
-      Notifications.addNotificationResponseReceivedListener((response) => {
-        console.log(response);
-      });
-
-    return () => {
-      notificationListener.current &&
-        Notifications.removeNotificationSubscription(
-          notificationListener.current
-        );
-      responseListener.current &&
-        Notifications.removeNotificationSubscription(responseListener.current);
-    };
-  }, []);
+  //   return () => {
+  //     notificationListener.current &&
+  //       Notifications.removeNotificationSubscription(
+  //         notificationListener.current
+  //       );
+  //     responseListener.current &&
+  //       Notifications.removeNotificationSubscription(responseListener.current);
+  //   };
+  // }, []);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -147,26 +133,8 @@ const Timer = ({
       const hoursPlanData = await hoursIntoFast({ hoursUsed, ID });
       console.log(hoursPlanData.message);
       const fastingMessage = hoursPlanData.message
-      await sendPushNotification(expoPushToken,fastingMessage);
-      // await Notifications.scheduleNotificationAsync({
-      //   content: {
-      //     title: "Fasting Plan Notification",
-      //     body: hoursPlanData.message,
-      //     data: { hoursUsed },
-      //   },
-      //   trigger: { seconds: 1 }, // Trigger after 1 second
-      // });
-      // Alert.alert(
-      //   "Fasting plan Notification",
-      //   hoursPlanData.message,
-      //   [
-      //     {
-      //       text: "OK",
-      //       onPress: () => console.log("OK Pressed"),
-      //     },
-      //   ],
-      //   { cancelable: false }
-      // );
+      // await sendPushNotification(expoPushToken,fastingMessage);
+      await console.log(fastingMessage)
     } catch (error) {
       console.log(error);
     }

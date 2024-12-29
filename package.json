@@ -50,7 +50,8 @@
     "react-native-webview": "13.8.6",
     "react-native-youtube-iframe": "2.3.0",
     "swiper": "10.0.4",
-    "uuid": "9.0.1"
+    "uuid": "9.0.1",
+    "expo-notifications": "~0.28.19"
   },
   "devDependencies": {
     "@babel/core": "^7.20.0"

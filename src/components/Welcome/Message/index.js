@@ -18,7 +18,7 @@ const Message = () => {
 const styles = StyleSheet.create({
   container: {
     backgroundColor: "black",
-    marginTop: "20%",
+    marginTop: "10%",
     // backgroundColor:'red'
   },
   messageContainer: {

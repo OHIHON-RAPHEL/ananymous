@@ -60,7 +60,7 @@ const SignUpScreen = () => {
                 navigation.navigate('SignIn');
               }}
             >
-              <Text style={styles.signIn}>Already Have a Account? Sign In</Text>
+              <Text style={styles.signIn}>Already Have a Account? <Text style={{color:"#f2a412"}}>Sign In</Text></Text>
             </Pressable>
             <StatusBar style="light" />
           </View>

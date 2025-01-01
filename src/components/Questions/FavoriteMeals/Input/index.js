@@ -1,7 +1,7 @@
 // import { faArrowRight } from "@fortawesome/free-solid-svg-icons";
 // import { FontAwesomeIcon } from "@fortawesome/react-native-fontawesome";
 import FontAwesome from '@expo/vector-icons/FontAwesome';
-import { useState } from "react";
+import { useState } from 'react';
 import {
   View,
   Text,
@@ -13,16 +13,16 @@ import {
   ScrollView,
   KeyboardAvoidingView,
   SafeAreaView,
-} from "react-native";
-import MealTab from "../MealTabs";
-import { Platform } from "react-native";
+} from 'react-native';
+import MealTab from '../MealTabs';
+import { Platform } from 'react-native';
 
 const Input = ({ questionAnswers, setQuestionAnswers }) => {
-  const [event, setEvent] = useState("");
+  const [event, setEvent] = useState('');
 
   const returnAction = () => {
-    if (event === "" || questionAnswers.favoriteMeals.length === 7) {
-      setEvent("");
+    if (event === '' || questionAnswers.favoriteMeals.length === 7) {
+      setEvent('');
       Keyboard.dismiss();
       return;
     }
@@ -41,13 +41,13 @@ const Input = ({ questionAnswers, setQuestionAnswers }) => {
         favoriteMeals: [...questionAnswers.favoriteMeals, newEvent],
       };
     });
-    setEvent("");
+    setEvent('');
     Keyboard.dismiss();
   };
 
   return (
     <KeyboardAvoidingView
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       style={styles.container}
     >
       <View style={styles.container}>
@@ -55,9 +55,9 @@ const Input = ({ questionAnswers, setQuestionAnswers }) => {
           If you are to select your 5 favorite foods, what would they be?
         </Text>
         <View style={styles.mealsInputAndOutput}>
-          <View style={styles.inputContainer}>
+          {/* <View style={styles.inputContainer}>
             <TextInput
-              placeholder="eg. Yam"
+              placeholder='eg. Yam'
               style={styles.inputBox}
               value={event}
               onChangeText={(e) => {
@@ -66,8 +66,40 @@ const Input = ({ questionAnswers, setQuestionAnswers }) => {
               onSubmitEditing={returnAction}
             />
             <Pressable style={styles.rightArrow} onPress={returnAction}>
-              {/* <FontAwesomeIcon icon={faArrowRight} size={22} /> */}
-              <FontAwesome name="arrow-right" size={22} />
+              <FontAwesome name='arrow-right' size={22} />
+            </Pressable>
+          </View> */}
+          <View style={{flexDirection: 'row'}}>
+            <TextInput
+              placeholder='eg. Yam'
+              style={styles.inputBox}
+              value={event}
+              onChangeText={(e) => {
+                setEvent(e);
+              }}
+              onSubmitEditing={returnAction}
+            />
+            <Pressable
+              style={[
+                {
+                  backgroundColor: 'white',
+                  height: '100%',
+                  position: 'absolute',
+                  right: 0,
+                  paddingVertical: 13,
+                  paddingHorizontal: 16,
+                  borderTopRightRadius: 10,
+                  justifyContent: 'center',
+                  borderBottomRightRadius: 10,
+                }
+              ]}
+              onPress={returnAction}
+            >
+              <FontAwesome
+                name="arrow-right"
+                size={20}
+                color={'black'}
+              />
             </Pressable>
           </View>
           <View style={[styles.mealTabsContainer]}>
@@ -96,7 +128,7 @@ const Input = ({ questionAnswers, setQuestionAnswers }) => {
           /> */}
           </View>
           <Text style={styles.reason}>
-            <Text style={{ fontFamily: "PoppinsHeader" }}>Why do we ask? </Text>
+            <Text style={{ fontFamily: 'PoppinsHeader' }}>Why do we ask? </Text>
             We will try to include as many of your favorite meals as possible
             into your meal plan.
           </Text>
@@ -108,35 +140,35 @@ const Input = ({ questionAnswers, setQuestionAnswers }) => {
 
 const styles = StyleSheet.create({
   container: {
-    height: "97%",
+    height: '97%',
     paddingTop: 10,
   },
   title: {
-    fontFamily: "PoppinsHeader",
-    fontSize: 18,
-    color: "white",
+    fontFamily: 'PoppinsHeader',
+    fontSize: 16,
+    color: 'white',
     marginLeft: 30,
     marginRight: 10,
     marginBottom: 25,
   },
   inputContainer: {
-    flexDirection: "row",
+    flexDirection: 'row',
   },
   inputBox: {
-    backgroundColor: "white",
-    width: "73%",
-    height: 60,
+    backgroundColor: 'white',
+    width: '100%',
+    height: 50,
     paddingLeft: 20,
     paddingRight: 50,
-    marginLeft: "7%",
+    marginLeft: '7%',
     // borderRadius: 10,
     borderTopRightRadius: 0,
     borderBottomEndRadius: 0,
     borderTopLeftRadius: 10,
     borderBottomLeftRadius: 10,
-    fontSize: 13,
-
-    fontFamily: "Poppins",
+    fontSize: 15,
+    fontFamily: 'Poppins',
+    boxSizing: 'border-box',
   },
   rightArrow: {
     // paddingRight: 10,
@@ -145,24 +177,24 @@ const styles = StyleSheet.create({
     paddingRight: 15,
     borderTopRightRadius: 10,
     borderBottomEndRadius: 10,
-    backgroundColor: "white",
+    backgroundColor: 'white',
   },
   mealTabsContainer: {
-    flexDirection: "row",
-    flexWrap: "wrap",
+    flexDirection: 'row',
+    flexWrap: 'wrap',
     marginLeft: 30,
     marginRight: 30,
     marginTop: 25,
     // marginBottom: 40,
-    overflow: "hidden",
+    overflow: 'hidden',
     gap: 10,
   },
   reason: {
-    color: "#A6A6A6",
+    color: '#A6A6A6',
     fontSize: 14,
-    fontFamily: "Poppins",
+    fontFamily: 'Poppins',
     marginHorizontal: 30,
-    marginTop: 20
+    marginTop: 20,
   },
 });
 

@@ -2,7 +2,7 @@ import { View, StyleSheet, TextInput, Pressable } from 'react-native';
 import { useState } from 'react';
 // import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
 // import { faEye, faEyeSlash } from '@fortawesome/free-solid-svg-icons';
-import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
+import FontAwesome5 from '@expo/vector-icons/FontAwesome5';
 
 const SignUpInput = ({ currentInput, setCurrentInput, isInputEmpty }) => {
   const [seePassword, setSeePassword] = useState({
@@ -13,7 +13,7 @@ const SignUpInput = ({ currentInput, setCurrentInput, isInputEmpty }) => {
   return (
     <View style={styles.container}>
       <TextInput
-        placeholder="Full Name"
+        placeholder="Username"
         style={[
           styles.inputBox,
           isInputEmpty.fullName
@@ -131,9 +131,9 @@ const SignUpInput = ({ currentInput, setCurrentInput, isInputEmpty }) => {
             })
           }
         >
-          <FontAwesome6
-            icon={seePassword.password ? "eye" : "eye-slash"}
-            size={28}
+          <FontAwesome5
+            name={seePassword.password ? "eye" : "eye-slash"}
+            size={24}
             style={styles.seePassword}
           />
         </Pressable>
@@ -193,9 +193,9 @@ const SignUpInput = ({ currentInput, setCurrentInput, isInputEmpty }) => {
             })
           }
         >
-          <FontAwesome6
-            icon={seePassword.confirmPassword ? "eye" : "eye-slash"}
-            size={28}
+          <FontAwesome5
+            name={seePassword.confirmPassword ? "eye" : "eye-slash"}
+            size={24}
             style={styles.seePassword}
           />
         </Pressable>
@@ -214,13 +214,13 @@ const styles = StyleSheet.create({
   inputBox: {
     backgroundColor: 'white',
     width: '100%',
-    height: 60,
+    height: 50,
     paddingLeft: 20,
     paddingRight: 50,
     borderRadius: 10,
     fontSize: 15,
     fontFamily: 'Poppins',
-    boxSizing: 'border-box',
+    boxSizing: 'border-box'
   },
   passwordInput: {
     width: '100%',

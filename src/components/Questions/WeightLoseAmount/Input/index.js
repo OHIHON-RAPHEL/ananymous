@@ -34,7 +34,7 @@ const Input = ({ questionAnswers, setQuestionAnswers }) => {
           style={{
             color: "#a6a6a6",
             fontFamily: "PoppinsHeader",
-            fontSize: 18,
+            fontSize: 16,
           }}
         >
           KG
@@ -55,7 +55,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontFamily: "PoppinsHeader",
-    fontSize: 18,
+    fontSize: 16,
     color: "white",
     marginBottom: 10,
     marginLeft: 30,
@@ -63,7 +63,7 @@ const styles = StyleSheet.create({
   },
   title2: {
     fontFamily: "PoppinsHeader",
-    fontSize: 18,
+    fontSize: 16,
     color: "white",
     marginTop: 10,
     marginBottom: 30,
@@ -80,7 +80,7 @@ const styles = StyleSheet.create({
   inputBox: {
     backgroundColor: "white",
     width: "25%",
-    height: 55,
+    height: 45,
     textAlign: "center",
     borderRadius: 10,
     fontSize: 15,

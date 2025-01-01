@@ -35,8 +35,9 @@ const styles = StyleSheet.create({
   },
   inputBox: {
     backgroundColor: 'white',
+    marginTop: 10,
     width: '85%',
-    height: 60,
+    height: 50,
     paddingLeft: 20,
     paddingRight: 50,
     marginLeft: '7%',

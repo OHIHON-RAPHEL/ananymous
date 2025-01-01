@@ -27,7 +27,7 @@ const styles = StyleSheet.create({
     height: 50,
     flexDirection: 'row',
     justifyContent: 'center',
-    marginTop: 120
+    marginTop: 100
     // marginLeft: '6%',
   },
   continueButton: {
@@ -54,7 +54,7 @@ const styles = StyleSheet.create({
     color: 'black',
     textTransform: 'uppercase',
     textAlign: 'center',
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: "700",
     fontFamily: 'Poppins',
   },

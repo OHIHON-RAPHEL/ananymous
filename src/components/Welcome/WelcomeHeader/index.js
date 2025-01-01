@@ -35,14 +35,14 @@ useEffect(() => {
 const styles = StyleSheet.create({
   container: {
     backgroundColor: 'black',
-    paddingTop: 50,
+    paddingTop: 120,
     paddingLeft: 25,
     flexDirection: 'row',
     // gap:15,
   },
   title: {
     color: 'white',
-    fontSize: 21,
+    fontSize: 23,
     fontFamily: 'PoppinsHeader',
   },
 });

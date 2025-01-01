@@ -58,7 +58,7 @@ const SignInScreen = () => {
                 }}
               >
                 <Text style={styles.signUp}>
-                  Don't Have a Account? Sign Up{' '}
+                  Don't Have a Account? <Text style={{color:"#f2a412"}}>Sign Up</Text>{' '}
                 </Text>
               </Pressable>
               <Pressable

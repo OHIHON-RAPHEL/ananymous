@@ -21,14 +21,17 @@ const FinishedButton = ({ counter, setCounter }) => {
 
 const styles = StyleSheet.create({
   container: {
-    marginTop: 20,
+    marginTop: 15,
+    flexDirection: "row",
+    justifyContent: "flex-end"
   },
   button: {
     backgroundColor: 'white',
-    width: '45%',
-    height: '25%',
+    width: '40%',
+    height: 40,
     borderRadius: 50,
-    marginLeft: '48%',
+    // marginLeft: '48%',
+    marginRight: 5,
     justifyContent: 'center',
   },
   ripple: {
@@ -41,7 +44,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontSize: 13,
     fontFamily: 'Poppins',
-    fontWeight: "500",
+    fontWeight: "700",
     // marginTop: 12,
   },
 });

@@ -9,7 +9,8 @@ import { StyleSheet, Alert } from "react-native";
 import { AuthContext } from "../../../../utils/AuthContext";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Notifications from "expo-notifications";
-import { Notifications } from "expo";
+import registerForPushNotificationsAsync from "../../../../utils/notifications";
+// import { Notifications } from "expo";
 
 // const TASK_NAME = "background-timer-task";
 

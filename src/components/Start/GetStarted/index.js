@@ -21,7 +21,7 @@ import { View, Text, StyleSheet, Pressable } from 'react-native';
 
 const styles = StyleSheet.create({
   container: {
-    top: 60,
+    top: 30,
     // backgroundColor:'red'
   },
   button: {
@@ -40,9 +40,9 @@ const styles = StyleSheet.create({
     color: 'white',
     textTransform: 'uppercase',
     textAlign: 'center',
-    fontSize: 12,
+    fontSize: 13,
     fontFamily:'Poppins',
-    fontWeight: "500",
+    fontWeight: "700",
     // marginTop: '6%',
   },
 });

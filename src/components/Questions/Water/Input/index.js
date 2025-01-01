@@ -113,7 +113,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontFamily: 'PoppinsHeader',
-    fontSize: 18,
+    fontSize: 16,
     color: 'white',
     marginBottom: 10,
     marginLeft: 22,
@@ -126,7 +126,7 @@ const styles = StyleSheet.create({
   },
   tabContainer: {
     // backgroundColor: 'white',
-    height: 70,
+    height: 50,
     width: '93%',
     borderRadius: 15,
     overflow: 'hidden',
@@ -140,7 +140,7 @@ const styles = StyleSheet.create({
     fontFamily: 'Poppins',
     marginTop: 2,
     marginLeft: 21,
-    fontSize: 16,
+    fontSize: 14,
   },
 });
 

@@ -104,7 +104,6 @@ const SignUpButton = ({ currentInput, setIsInputEmpty, setIsSignUp }) => {
     </View>
   );
 };
-
 const styles = StyleSheet.create({
   container: {
     marginTop: 60,
@@ -113,9 +112,9 @@ const styles = StyleSheet.create({
     backgroundColor: 'white',
     width: '50%',
     // height: '25%',
-    paddingTop: 15,
+    paddingTop: 12,
     paddingRight: 10,
-    paddingBottom: 15,
+    paddingBottom: 12,
     paddingLeft: 10,
     borderRadius: 50,
     justifyContent: 'center',
@@ -130,7 +129,7 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
     textAlign: 'center',
     fontSize: 13,
-    fontWeight: "600",
+    fontWeight: "700",
     // marginTop: 12,
     fontFamily: 'Poppins',
   },

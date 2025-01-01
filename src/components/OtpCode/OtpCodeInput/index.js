@@ -42,7 +42,7 @@ const styles = StyleSheet.create({
   inputBox: {
     backgroundColor: 'white',
     width: '90%',
-    height: 60,
+    height: 50,
     paddingLeft: 20,
     paddingRight: 50,
     marginLeft: '5%',

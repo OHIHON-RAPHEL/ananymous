@@ -40,7 +40,7 @@ const WelcomeMessage = ({ setIndex }) => {
 const styles = StyleSheet.create({
   wrapper: {
     // backgroundColor:'red',
-    marginTop: 150,
+    marginTop: 100,
     // top:100,
   },
   container: {
@@ -50,15 +50,16 @@ const styles = StyleSheet.create({
   },
   header: {
     // marginHorizontal:'20%',
-    fontSize: 15,
+    fontSize: 18,
     fontWeight: "700",
     marginBottom: 5,
     textAlign: "center",
     fontFamily: "PoppinsHeader",
   },
   message: {
-    fontSize: 12,
+    fontSize: 14,
     fontFamily: "Poppins",
+    color: 'grey',
     // marginTop: 13,
     // paddingTop: 5,
     textAlign: "center",

@@ -187,7 +187,7 @@ const styles = StyleSheet.create({
     color: '#A6A6A6',
     fontSize: 14,
     fontFamily: 'Poppins',
-    marginHorizontal: 30,
+    marginHorizontal: 38,
   },
 });
 

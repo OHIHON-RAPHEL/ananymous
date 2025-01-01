@@ -81,6 +81,7 @@ const styles = StyleSheet.create({
   getFitText2: {
     textAlign: 'center',
     fontFamily: "PoppinsHeader",
+    color: "#A6A6A6",
   },
   dotContainer: {
     display: 'flex',

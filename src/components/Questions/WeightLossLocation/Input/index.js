@@ -302,7 +302,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontFamily: "PoppinsHeader",
-    fontSize: 18,
+    fontSize: 16,
     color: "white",
     marginBottom: 10,
     marginLeft: 30,
@@ -343,7 +343,7 @@ const styles = StyleSheet.create({
     color: "#A6A6A6",
     fontSize: 14,
     fontFamily: "Poppins",
-    marginHorizontal: 30,
+    marginHorizontal: 38,
     marginTop: 20
   },
 });

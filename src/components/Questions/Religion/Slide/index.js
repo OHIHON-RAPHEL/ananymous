@@ -28,7 +28,7 @@ const styles = StyleSheet.create({
   tabs: {
     backgroundColor: '#a6a6a6',
     width: '8%',
-    height: 9,
+    height: 4,
     marginTop: 5,
   },
 });

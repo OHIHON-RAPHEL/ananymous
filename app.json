@@ -20,7 +20,7 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/foregroundIcon.png",
-        "backgroundColor": "#ffffff"
+        "backgroundColor": "#FFFFFF"
       },
       "package": "com.jweboss.fitnessSpaceApp"
     },
@@ -29,7 +29,7 @@
     },
     "extra": {
       "eas": {
-        "projectId": "70dab61a-0440-4d26-8580-af4741ec5942"
+        "projectId": "b81650fa-30fe-4fcf-8774-c01402793273"
       }
     },
     "plugins": [

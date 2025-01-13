@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, Image, Pressable } from 'react-native';
 
@@ -52,7 +53,7 @@ const Tab = ({ title, active, setIsActive, name }) => {
   );
 };
 
-const Input = ({ setQuestionAnswers }) => {
+const Input = ({ questionAnswers,setQuestionAnswers }) => {
   const [isActive, setIsActive] = useState({
     zeroToOne: false,
     oneToTwo: false,
@@ -70,12 +71,21 @@ const Input = ({ setQuestionAnswers }) => {
       isActive.threePlus === false
     )
       active = '';
-    setQuestionAnswers(prev => {
+    setQuestionAnswers((prev) => {
       return {
         ...prev,
         waterAmount: active,
       };
     });
+    const saveQuestionAnswers = async () => {
+      try {
+        const jsonValue = JSON.stringify(questionAnswers);
+        await AsyncStorage.setItem('questionAnswers', jsonValue);
+      } catch (e) {
+        console.error('Error saving data:', e);
+      }
+    }
+    saveQuestionAnswers();
   }, [isActive]);
 
   return (

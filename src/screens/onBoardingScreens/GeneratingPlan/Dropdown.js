@@ -1,27 +1,47 @@
 import { StyleSheet, Text, View } from "react-native";
-import React, { Component } from "react";
+import React, { Component, useEffect, useState } from "react";
 import FontAwesome from '@expo/vector-icons/FontAwesome';
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const Dropdown = () => {
+  const [questionsData,setQuestionsData] = useState({});
+  const loadQuestionAnswers = async () => {
+    try {
+      const jsonValue = await AsyncStorage.getItem('questionAnswers');
+      return jsonValue != null ? JSON.parse(jsonValue) : null;
+    } catch (e) {
+      console.error('Error loading data:', e);
+    }
+  };
+
+  useEffect(() => {
+  const fetchData = async () => {
+    const savedData = await loadQuestionAnswers();
+    if (savedData) {
+      setQuestionsData(savedData);
+    }
+  };
+  fetchData();
+}, []);
   return (
     <View style={[styles.container]}>
       <View style={styles.clickable}>
         <Text style={[styles.dropDownTitle]}>Goal:</Text>
-        <Text>Lose 30kg</Text>
+        <Text>Lose {questionsData?.loseKG}kg</Text>
         <View>
           <FontAwesome name="check" size={20} color="green" />
         </View>
       </View>
       <View style={styles.clickable}>
         <Text style={[styles.dropDownTitle]}>Health condition:</Text>
-        <Text>PCOS</Text>
+        <Text>{questionsData?.healthIssues}</Text>
         <View>
         <FontAwesome name="check" size={20} color="green" />
         </View>
       </View>
       <View style={styles.clickable}>
         <Text style={[styles.dropDownTitle]}>Current weight:</Text>
-        <Text>150kg</Text>
+        <Text>{questionsData?.currentKG}</Text>
         <View>
         <FontAwesome name="check" size={20} color="green" />
         </View>

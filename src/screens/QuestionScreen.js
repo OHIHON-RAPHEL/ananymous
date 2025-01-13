@@ -7,7 +7,7 @@ import {
   KeyboardAvoidingView,
   Keyboard,
 } from 'react-native';
-import { useState } from 'react';
+import { useState,useEffect } from 'react';
 import NextButton from '../components/Questions/NextButton';
 import FinishedButton from '../components/Questions/FinishedButton';
 import QuestionOne from '../components/Questions/Occupation/QuestionOne';
@@ -21,6 +21,8 @@ import QuestionSevem from '../components/Questions/FavoriteMeals/QuestionSeven';
 import QuestionNine from '../components/Questions/Exercise/QuestionNine';
 import QuestionTen from '../components/Questions/Water/QuestionTen';
 import { Platform } from "react-native"
+import { BackHandler } from "react-native";
+import { useFocusEffect } from "@react-navigation/native";
 
 const QuestionScreen = ({ setIsSignUp, currentInput }) => {
   let [counter, setCounter] = useState(1);
@@ -37,6 +39,19 @@ const QuestionScreen = ({ setIsSignUp, currentInput }) => {
     waterAmount: '',
   });
   console.log(questionAnswers);
+
+  useFocusEffect(() => {
+    const handleBackPress = () => {
+      // Prevent going back
+      return true;
+    };
+
+    BackHandler.addEventListener("hardwareBackPress", handleBackPress);
+
+    return () => {
+      BackHandler.removeEventListener("hardwareBackPress", handleBackPress);
+    };
+  });
 
   return (
     <KeyboardAvoidingView

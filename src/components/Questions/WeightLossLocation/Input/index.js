@@ -264,7 +264,7 @@ const Input = ({ setQuestionAnswers }) => {
           setIsActive={setIsActive}
         />
         <Tab
-          title={"Glutes"}
+          title={"Glutes+"}
           name={"glutes"}
           src={glutes}
           active={isActive.glutes}

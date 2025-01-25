@@ -15,7 +15,7 @@ const WelcomeMessage = ({ setIndex }) => {
       style={[styles.wrapper]}
       loop={true}
       showsPagination={false}
-      autoplayTimeout={4}
+      autoplayTimeout={6}
       bounces={true}
       loadMinimalLoader={<ActivityIndicator />}
     >

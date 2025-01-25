@@ -1,5 +1,3 @@
-// import { faArrowRight } from "@fortawesome/free-solid-svg-icons";
-// import { FontAwesomeIcon } from "@fortawesome/react-native-fontawesome";
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 import { useState } from 'react';
 import {
@@ -55,27 +53,18 @@ const Input = ({ questionAnswers, setQuestionAnswers }) => {
           If you are to select your 5 favorite foods, what would they be?
         </Text>
         <View style={styles.mealsInputAndOutput}>
-          {/* <View style={styles.inputContainer}>
-            <TextInput
-              placeholder='eg. Yam'
-              style={styles.inputBox}
-              value={event}
-              onChangeText={(e) => {
-                setEvent(e);
-              }}
-              onSubmitEditing={returnAction}
-            />
-            <Pressable style={styles.rightArrow} onPress={returnAction}>
-              <FontAwesome name='arrow-right' size={22} />
-            </Pressable>
-          </View> */}
           <View style={{flexDirection: 'row'}}>
             <TextInput
               placeholder='eg. Yam'
               style={styles.inputBox}
               value={event}
               onChangeText={(e) => {
-                setEvent(e);
+                if (e.endsWith(' ')) {
+                  setEvent(e.trim());
+                  returnAction();
+                } else {
+                  setEvent(e);
+                }
               }}
               onSubmitEditing={returnAction}
             />
@@ -85,7 +74,7 @@ const Input = ({ questionAnswers, setQuestionAnswers }) => {
                   backgroundColor: 'white',
                   height: '100%',
                   position: 'absolute',
-                  right: 0,
+                  right: 20,
                   paddingVertical: 13,
                   paddingHorizontal: 16,
                   borderTopRightRadius: 10,
@@ -114,18 +103,6 @@ const Input = ({ questionAnswers, setQuestionAnswers }) => {
                 />
               );
             })}
-            {/* <FlatList
-            // horizontal 
-            contentContainerStyle={{
-              flexDirection: 'row',
-              flexWrap: 'wrap',
-              gap: 10,
-            }}
-            data={questionAnswers.favoriteMeals}
-            renderItem={({ item, index }) => (
-              <MealTab meal={item} index={index} />
-            )}
-          /> */}
           </View>
           <Text style={styles.reason}>
             <Text style={{ fontFamily: 'PoppinsHeader' }}>Why do we ask? </Text>
@@ -156,7 +133,7 @@ const styles = StyleSheet.create({
   },
   inputBox: {
     backgroundColor: 'white',
-    width: '100%',
+    width: '80%',
     height: 50,
     paddingLeft: 20,
     paddingRight: 50,

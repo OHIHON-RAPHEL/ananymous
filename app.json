@@ -12,7 +12,7 @@
     "splash": {
       "image": "./assets/splash.png",
       "resizeMode": "contain",
-      "backgroundColor": "#000000"
+      "backgroundColor": "#FFFFFF"
     },
     "assetBundlePatterns": [
       "**/*"
@@ -29,7 +29,7 @@
     },
     "extra": {
       "eas": {
-        "projectId": "b81650fa-30fe-4fcf-8774-c01402793273"
+        "projectId": "2038852b-f251-4a4b-87b8-d0324c3028e1"
       }
     },
     "plugins": [

@@ -40,7 +40,7 @@ const OtpCodeButton = ({ otpCode, setOtpCode, setIsInputEmpty }) => {
       await confirmOtpCode(userData);
       Toast.show({
         type: 'success',
-        text1: "you have successfully been registered"
+        text1: "You have successfully been registered"
       })
       navigation.navigate('Welcome');
       setOtpCode("");
@@ -60,7 +60,7 @@ const OtpCodeButton = ({ otpCode, setOtpCode, setIsInputEmpty }) => {
         android_ripple={styles.ripple}
       >
         <Text style={styles.buttonTitle}>
-          {loading ? <ActivityIndicator color="black" /> : "Enter Otp Code"}
+          {loading ? <ActivityIndicator color="black" /> : "Enter Otp"}
         </Text>
       </Pressable>
     </View>

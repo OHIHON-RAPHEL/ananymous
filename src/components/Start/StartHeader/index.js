@@ -23,7 +23,7 @@ const styles = StyleSheet.create({
   container: {
     backgroundColor: 'white',
     // marginVertical: 20,5555555555555555555555
-    marginTop: 20,
+    paddingTop: 20,
     width: '100%',
     display: 'flex',
     alignItems: 'center'

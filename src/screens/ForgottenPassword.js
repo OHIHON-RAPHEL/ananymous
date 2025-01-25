@@ -44,7 +44,7 @@ const ForgottenPassword = () => {
                 navigation.navigate('SignIn');
               }}
             >
-              <Text style={styles.signIn}>Remember your password? Sign In</Text>
+              <Text style={styles.signIn}>Remember your password? <Text style={{color:"#f2a412"}}>Sign In</Text></Text>
             </Pressable>
           </View>
         </TouchableWithoutFeedback>

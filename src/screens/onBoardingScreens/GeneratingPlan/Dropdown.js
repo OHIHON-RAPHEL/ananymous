@@ -41,7 +41,7 @@ const Dropdown = () => {
       </View>
       <View style={styles.clickable}>
         <Text style={[styles.dropDownTitle]}>Current weight:</Text>
-        <Text>{questionsData?.currentKG}</Text>
+        <Text>{questionsData?.currentKG}kg</Text>
         <View>
         <FontAwesome name="check" size={20} color="green" />
         </View>

@@ -110,6 +110,7 @@ export const AuthProvider = ({ children }) => {
       AsyncStorage.setItem("userID", decoded._id);
       setUserToken(data.token);
       await AsyncStorage.setItem("user", data.token);
+      await AsyncStorage.setItem("userData", JSON.stringify(data))
       setIsLoading(false);
     } catch (err) {
       setIsLoading(false);

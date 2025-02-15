@@ -1,5 +1,13 @@
 import { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, Image, Pressable } from 'react-native';
+import highBloodSugar from '../../../../../assets/images/highBloodSugar.png';
+import highBloodPressure from '../../../../../assets/images/highBloodPressure.png';
+import diabetes from '../../../../../assets/images/diabetes.png';
+import PCOS from '../../../../../assets/images/pcos.png';
+import stomachUlcer from '../../../../../assets/images/stomachulcer.png';
+import endometritis from '../../../../../assets/images/endometritis.png';
+import fibroid from '../../../../../assets/images/fibroid.png';
+import kneePains from '../../../../../assets/images/jointKnee.png';
 
 const Tab = ({ src, title, active, setIsActive, name }) => {
   return (
@@ -9,22 +17,29 @@ const Tab = ({ src, title, active, setIsActive, name }) => {
         { backgroundColor: active ? '#f2a412' : 'white' },
       ]}
       onPress={() => {
-        setIsActive(prev => {
+        setIsActive((prev) => {
           const defaultValue = {
             PCOS: false,
             stomachUlcer: false,
             endometritis: false,
-            asthma: false,
+            highBloodSugar: false,
+            highBloodPressure: false,
+            diabetes: false,
+            fibroid: false,
+            kneePains: false,
           };
 
           if (name === 'PCOS') {
             if (active) return defaultValue;
-
             return {
               PCOS: true,
               stomachUlcer: false,
               endometritis: false,
-              asthma: false,
+              highBloodSugar: false,
+              highBloodPressure: false,
+              diabetes: false,
+              fibroid: false,
+              kneePains: false,
             };
           }
           if (name === 'stomachUlcer') {
@@ -34,7 +49,11 @@ const Tab = ({ src, title, active, setIsActive, name }) => {
               PCOS: false,
               stomachUlcer: true,
               endometritis: false,
-              asthma: false,
+              highBloodSugar: false,
+              highBloodPressure: false,
+              diabetes: false,
+              fibroid: false,
+              kneePains: false,
             };
           }
           if (name === 'endometritis') {
@@ -44,23 +63,87 @@ const Tab = ({ src, title, active, setIsActive, name }) => {
               PCOS: false,
               stomachUlcer: false,
               endometritis: true,
-              asthma: false,
+              highBloodSugar: false,
+              highBloodPressure: false,
+              diabetes: false,
+              fibroid: false,
+              kneePains: false,
             };
           }
-          if (name === 'asthma') {
+          if (name === 'highBloodSugar') {
             if (active) return defaultValue;
 
             return {
               PCOS: false,
               stomachUlcer: false,
               endometritis: false,
-              asthma: true,
+              highBloodSugar: true,
+              highBloodPressure: false,
+              diabetes: false,
+              fibroid: false,
+              kneePains: false,
+            };
+          }
+          if (name === 'highBloodPressure') {
+            if (active) return defaultValue;
+
+            return {
+              PCOS: false,
+              stomachUlcer: false,
+              endometritis: false,
+              highBloodSugar: false,
+              highBloodPressure: true,
+              diabetes: false,
+              fibroid: false,
+              kneePains: false,
+            };
+          }
+          if (name === 'diabetes') {
+            if (active) return defaultValue;
+
+            return {
+              PCOS: false,
+              stomachUlcer: false,
+              endometritis: false,
+              highBloodSugar: false,
+              highBloodPressure: false,
+              diabetes: true,
+              fibroid: false,
+              kneePains: false,
+            };
+          }
+          if (name === 'fibroid') {
+            if (active) return defaultValue;
+
+            return {
+              PCOS: false,
+              stomachUlcer: false,
+              endometritis: false,
+              highBloodSugar: false,
+              highBloodPressure: false,
+              diabetes: false,
+              fibroid: true,
+              kneePains: false,
+            };
+          }
+          if (name === 'kneePains') {
+            if (active) return defaultValue;
+
+            return {
+              PCOS: false,
+              stomachUlcer: false,
+              endometritis: false,
+              highBloodSugar: false,
+              highBloodPressure: false,
+              diabetes: false,
+              fibroid: false,
+              kneePains: true,
             };
           }
         });
       }}
     >
-      <Image style={styles.image} source={{ uri: src }} />
+      <Image style={styles.image} source={src} />
       <Text style={styles.tabTitle}>{title}</Text>
     </Pressable>
   );
@@ -71,7 +154,11 @@ const Input = ({ setQuestionAnswers }) => {
     PCOS: false,
     stomachUlcer: false,
     endometritis: false,
-    asthma: false,
+    highBloodSugar: false,
+    highBloodPressure: false,
+    diabetes: false,
+    fibroid: false,
+    kneePains: false,
   });
 
   useEffect(() => {
@@ -79,16 +166,24 @@ const Input = ({ setQuestionAnswers }) => {
     if (isActive.PCOS) active = 'PCOS';
     if (isActive.stomachUlcer) active = 'stomach ulcer';
     if (isActive.endometritis) active = 'endometritis';
-    if (isActive.asthma) active = 'asthma';
+    if (isActive.highBloodSugar) active = 'high blood sugar';
+    if (isActive.highBloodPressure) active = 'high blood pressure';
+    if (isActive.diabetes) active = 'diabetes';
+    if (isActive.fibroid) active = 'fibroid';
+    if (isActive.kneePains) active = 'knee pains';
     if (
-      isActive.asthma === false &&
       isActive.PCOS === false &&
       isActive.stomachUlcer === false &&
-      isActive.endometritis === false
+      isActive.endometritis === false &&
+      isActive.highBloodSugar === false &&
+      isActive.highBloodPressure === false &&
+      isActive.diabetes === false &&
+      isActive.fibroid === false &&
+      isActive.kneePains === false
     )
       active = '';
 
-    setQuestionAnswers(prev => {
+    setQuestionAnswers((prev) => {
       return {
         ...prev,
         healthIssues: active,
@@ -105,29 +200,57 @@ const Input = ({ setQuestionAnswers }) => {
         <Tab
           title={'PCOS'}
           name={'PCOS'}
-          src={"https://res.cloudinary.com/duuzix1zh/image/upload/v1726515711/pcos_q5twva.png"}
+          src={PCOS}
           active={isActive.PCOS}
           setIsActive={setIsActive}
         />
         <Tab
           title={'Stomach Ulcer'}
           name={'stomachUlcer'}
-          src={"https://res.cloudinary.com/duuzix1zh/image/upload/v1726515712/stomachUlcer_rfzdpa.png"}
+          src={stomachUlcer}
           active={isActive.stomachUlcer}
           setIsActive={setIsActive}
         />
         <Tab
           title={'Endometritis'}
           name={'endometritis'}
-          src={"https://res.cloudinary.com/duuzix1zh/image/upload/v1726515708/endometritis_sywtej.png"}
+          src={endometritis}
           active={isActive.endometritis}
           setIsActive={setIsActive}
         />
         <Tab
-          title={'Asthma'}
-          name={'asthma'}
-          src={"https://res.cloudinary.com/duuzix1zh/image/upload/v1726515703/asthma_kxtvnf.png"}
-          active={isActive.asthma}
+          title={'High Blood Sugar'}
+          name={'highBloodSugar'}
+          src={highBloodSugar}
+          active={isActive.highBloodSugar}
+          setIsActive={setIsActive}
+        />
+        <Tab
+          title={'Pressure'}
+          name={'highBloodPressure'}
+          src={highBloodPressure}
+          active={isActive.highBloodPressure}
+          setIsActive={setIsActive}
+        />
+        <Tab
+          title={'Diabetes'}
+          name={'diabetes'}
+          src={diabetes}
+          active={isActive.diabetes}
+          setIsActive={setIsActive}
+        />
+        <Tab
+          title={'Fibroid'}
+          name={'fibroid'}
+          src={fibroid}
+          active={isActive.fibroid}
+          setIsActive={setIsActive}
+        />
+        <Tab
+          title={'Knee/Joints Pains'}
+          name={'kneePains'}
+          src={kneePains}
+          active={isActive.kneePains}
           setIsActive={setIsActive}
         />
       </View>
@@ -158,24 +281,24 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 30,
+    marginHorizontal: 30,
     marginTop: 20,
-    marginBottom: 35,
-    marginLeft: 30
-    // justifyContent: 'center',
+    marginBottom: 20,
+    // justifyContent: "center",
   },
   tabContainer: {
-    // backgroundColor: 'white',
-    height: 130,
-    width: 135,
+    height: 80,
+    width: 80,
     borderRadius: 15,
     overflow: 'hidden',
+    display: 'flex',
     flexDirection: 'column',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   image: {
-    width: 393,
-    height: 105,
-    // position: 'absolute',
-    right: 128,
+    width: 60,
+    height: 60,
   },
   tabTitle: {
     color: 'black',
@@ -188,6 +311,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontFamily: 'Poppins',
     marginHorizontal: 30,
+    marginTop: 20,
   },
 });
 

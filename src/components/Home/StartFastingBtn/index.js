@@ -1,5 +1,5 @@
 import { View, Text, StyleSheet, Pressable } from 'react-native';
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const Btn = ({
@@ -8,7 +8,7 @@ const Btn = ({
   isLight,
   startTimer,
   breakTimer,
-  restartTimer
+  restartTimer,
 }) => {
   let btnStyle;
   if (name === 'Start Fasting') btnStyle = styles.startBtn;
@@ -41,6 +41,7 @@ const StartFastingBtn = ({
   setIsRunning,
   setFasting,
   setDoneFasting,
+  wasRunning
 }) => {
   // let paused = false;
   const startTimer = useCallback(() => {
@@ -72,7 +73,7 @@ const StartFastingBtn = ({
 
   return (
     <View style={styles.container}>
-      {!isRunning ? (
+      {!isRunning && !wasRunning ? (
         <Btn name="Start Fasting" startTimer={startTimer} isLight={isLight} />
       ) : (
         <View style={styles.breakAndRestart}>
@@ -81,12 +82,12 @@ const StartFastingBtn = ({
             breakTimer={breakTimer}
             isLight={isLight}
           />
-          <Btn
+          {/* <Btn
             name="Clear"
             restartTimer={restartTimer}
             isLight={isLight}
             paused={paused}
-          />
+          /> */}
         </View>
       )}
     </View>

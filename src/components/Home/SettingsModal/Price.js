@@ -13,7 +13,7 @@ const Price = ({ innerTextColor }) => {
   return (
     <View style={styles.container}>
       <Text style={[styles.priceTitle, { color: innerTextColor }]}>Price</Text>
-      <Text style={[styles.price, { color: innerTextColor }]}>₦10,000</Text>
+      <Text style={[styles.price, { color: innerTextColor }]}>₦1,500</Text>
     </View>
   );
 };

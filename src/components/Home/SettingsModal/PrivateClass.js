@@ -5,12 +5,12 @@ const PrivateClass = ({ verified, innerTextColor }) => {
   return (
     <View style={styles.container}>
       <Text style={[styles.privateClassTitle, { color: innerTextColor }]}>
-        Private Class
+      Subscription Plan
       </Text>
       <Text style={[styles.privateClass, { color: innerTextColor }]}>
         {verified
-          ? "You are currently subscribed to the private class plan"
-          : "Join a private class with a one-on-one coach to get the best coaching and follow-up"}
+          ? "You currently have an active subscription"
+          : "You currently do not have any active subscription"}
       </Text>
     </View>
   );

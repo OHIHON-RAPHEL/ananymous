@@ -94,6 +94,7 @@ const HomeScreen = () => {
   const [fasting, setFasting] = useState(false);
   const [doneFasting, setDoneFasting] = useState(false);
   const [videoEnded, setVideoEnded] = useState(false);
+  const [wasRunning, setWasRunning] = useState(false);
 
   const [message, setMessage] = useState(
     `200 other users have started the intermittent fasting challenge. Start your own challenge now to get a good health score tomorrow.`
@@ -262,6 +263,8 @@ const HomeScreen = () => {
                 setFasting={setFasting}
                 setDoneFasting={setDoneFasting}
                 setMessage={setMessage}
+                wasRunning={wasRunning}
+                setWasRunning={setWasRunning}
               />
               <StartFastingBtn
                 isLight={isLight}
@@ -273,6 +276,8 @@ const HomeScreen = () => {
                 setIsRunning={setIsRunning}
                 setFasting={setFasting}
                 setDoneFasting={setDoneFasting}
+                wasRunning={wasRunning}
+                setWasRunning={setWasRunning}
               />
             </View>
           ) : activeFeature === "mealplan" ? (

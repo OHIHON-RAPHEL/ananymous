@@ -5,8 +5,8 @@
 //   faChevronUp,
 // } from "@fortawesome/free-solid-svg-icons";
 // import { FontAwesomeIcon } from "@fortawesome/react-native-fontawesome";
-import FontAwesome6 from "@expo/vector-icons/FontAwesome6";
-import { useEffect, useRef, useState } from "react";
+import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
+import { useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -16,14 +16,15 @@ import {
   Animated,
   UIManager,
   LayoutAnimation,
-} from "react-native";
-import Meals from "./Meals";
-import Smoothie from "./Smoothie";
-import { CheckBox } from "react-native-elements";
-import { Platform } from "react-native";
+  ActivityIndicator,
+} from 'react-native';
+import Meals from './Meals';
+import Smoothie from './Smoothie';
+import { CheckBox } from 'react-native-elements';
+import { Platform } from 'react-native';
 
 if (
-  Platform.OS === "android" &&
+  Platform.OS === 'android' &&
   UIManager.setLayoutAnimationEnabledExperimental
 ) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
@@ -69,11 +70,11 @@ const DropDown = ({
       };
     };
     setDropDownIsActive(() => {
-      if (title === "Snacks") return finalReturnObject("snacks");
-      if (title === "First Meal") return finalReturnObject("firstMeal");
-      if (title === "Second Meal") return finalReturnObject("secondMeal");
-      if (title === "Weight Loss Drink")
-        return finalReturnObject("weightLossDrink");
+      if (title === 'Snacks') return finalReturnObject('snacks');
+      if (title === 'First Meal') return finalReturnObject('firstMeal');
+      if (title === 'Second Meal') return finalReturnObject('secondMeal');
+      if (title === 'Weight Loss Drink')
+        return finalReturnObject('weightLossDrink');
     });
   };
   useEffect(() => {
@@ -86,7 +87,7 @@ const DropDown = ({
 
   const arrowTransform = iconAnimationController.interpolate({
     inputRange: [0, 1],
-    outputRange: ["0deg", "180deg"],
+    outputRange: ['0deg', '180deg'],
   });
 
   return (
@@ -107,7 +108,7 @@ const DropDown = ({
               style={[{ color: innerTextColor }]}
             /> */}
             <FontAwesome6
-              name="chevron-down"
+              name='chevron-down'
               size={20}
               style={[{ color: innerTextColor }]}
             />
@@ -118,26 +119,35 @@ const DropDown = ({
         <ScrollView
           style={[
             styles.contentContainer,
-            title === "Weight Loss Drink" ||
-            title === "First Meal" ||
-            title === "Second Meal"
+            title === 'Weight Loss Drink' ||
+            title === 'First Meal' ||
+            title === 'Second Meal'
               ? { height: 200 }
               : {},
           ]}
           nestedScrollEnabled
           // showsVerticalScrollIndicator={false}
         >
-          {title === "Weight Loss Drink" ? (
-            <View style={{ gap: 15 }}>
-              <Smoothie innerTextColor={innerTextColor} smoothies={smoothies} />
-            </View>
+          {title === 'Weight Loss Drink' ? (
+            <>
+              {smoothies.length === 0 ? (
+                  <ActivityIndicator size='small' color={innerTextColor} />
+              ) : (
+                <View style={{ gap: 15 }}>
+                  <Smoothie
+                    innerTextColor={innerTextColor}
+                    smoothies={smoothies}
+                  />
+                </View>
+              )}
+            </>
           ) : (
             <>
               {meal ? (
                 <>
-                  {title === "Snacks" ? (
+                  {title === 'Snacks' ? (
                     meal.length === 0 ? (
-                      <ErrorMsg innerTextColor={innerTextColor} />
+                      <ActivityIndicator size='small' color={innerTextColor} />
                     ) : (
                       <>
                         <Text
@@ -146,11 +156,11 @@ const DropDown = ({
                           <Text
                             style={{
                               color: innerTextColor,
-                              fontFamily: "PoppinsHeader",
+                              fontFamily: 'PoppinsHeader',
                             }}
                           >
                             Snack 1:
-                          </Text>{" "}
+                          </Text>{' '}
                           {meal[0]?.snack1}
                         </Text>
                         <Text
@@ -162,11 +172,11 @@ const DropDown = ({
                           <Text
                             style={{
                               color: innerTextColor,
-                              fontFamily: "PoppinsHeader",
+                              fontFamily: 'PoppinsHeader',
                             }}
                           >
                             Snack 2:
-                          </Text>{" "}
+                          </Text>{' '}
                           {meal[1]?.snack2}
                         </Text>
                       </>
@@ -176,13 +186,13 @@ const DropDown = ({
                   )}
                 </>
               ) : (
-                <ErrorMsg innerTextColor={innerTextColor} />
+                <ActivityIndicator size='small' color={innerTextColor} />
               )}
             </>
           )}
         </ScrollView>
       ) : (
-        ""
+        ''
       )}
     </View>
   );
@@ -191,7 +201,7 @@ const DropDown = ({
 const ErrorMsg = ({ innerTextColor }) => {
   return (
     <Text style={{ color: innerTextColor }}>
-      <Text style={{ color: "red", fontSize: 17 }}>⚠</Text> No Meal Found{" "}
+      <Text style={{ color: 'red', fontSize: 17 }}>⚠</Text> No Meal Found{' '}
     </Text>
   );
 };
@@ -200,22 +210,22 @@ const styles = StyleSheet.create({
   container: {
     // backgroundColor:'red',
     // paddingHorizontal:10,
-    width: "100%",
+    width: '100%',
     // marginBottom:18
     padding: 10,
   },
   clickable: {
-    display: "flex",
-    flexDirection: "row",
-    justifyContent: "space-between",
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
     // // backgroundColor: 'red',
-    alignItems: "center",
+    alignItems: 'center',
     // marginLeft: -20,
     height: 30,
   },
   dropDownTitle: {
     // marginTop:1,
-    fontFamily: "PoppinsHeader",
+    fontFamily: 'PoppinsHeader',
     fontSize: 13,
     // marginLeft: -10,
   },
@@ -226,14 +236,14 @@ const styles = StyleSheet.create({
     // height: '55%',
   },
   content: {
-    fontFamily: "Poppins",
+    fontFamily: 'Poppins',
     fontSize: 11,
-    textAlign: "left",
+    textAlign: 'left',
   },
   checkContainer: {
-    display: "flex",
-    flexDirection: "row",
-    alignItems: "center",
+    display: 'flex',
+    flexDirection: 'row',
+    alignItems: 'center',
   },
 });
 

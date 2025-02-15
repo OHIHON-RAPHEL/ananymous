@@ -317,7 +317,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   tabContainer: {
-    // backgroundColor: 'white',
     height: 80,
     width: 80,
     borderRadius: 15,

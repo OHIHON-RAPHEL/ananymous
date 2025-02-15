@@ -1,7 +1,7 @@
 // import { faChevronDown } from "@fortawesome/free-solid-svg-icons";
 // import { FontAwesomeIcon } from "@fortawesome/react-native-fontawesome";
 import FontAwesome5 from '@expo/vector-icons/FontAwesome5';
-import { useEffect, useRef } from "react";
+import { useEffect, useRef } from 'react';
 import {
   View,
   Text,
@@ -11,13 +11,13 @@ import {
   Animated,
   UIManager,
   LayoutAnimation,
-} from "react-native";
-import Meals from "../DropDown/Meals";
-import Smoothie from "../DropDown/Smoothie";
-import { Platform } from "react-native"
+} from 'react-native';
+import Meals from '../DropDown/Meals';
+import Smoothie from '../DropDown/Smoothie';
+import { Platform } from 'react-native';
 
 if (
-  Platform.OS === "android" &&
+  Platform.OS === 'android' &&
   UIManager.setLayoutAnimationEnabledExperimental
 ) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
@@ -26,7 +26,7 @@ if (
 const ErrorMsg = ({ innerTextColor }) => {
   return (
     <Text style={{ color: innerTextColor }}>
-      <Text style={{ color: "red", fontSize: 17 }}>⚠</Text> No Meal Found{" "}
+      <Text style={{ color: 'red', fontSize: 17 }}>⚠</Text> No Meal Found{' '}
     </Text>
   );
 };
@@ -60,11 +60,11 @@ const CalendarDropDown = ({
     LayoutAnimation.configureNext(LayoutAnimation.Presets.spring);
 
     setDropDownIsActive(() => {
-      if (title === "First Meal") return finalReturnObject("firstMeal");
-      if (title === "Second Meal") return finalReturnObject("secondMeal");
-      if (title === "Weight Loss Drink")
-        return finalReturnObject("weightLossDrink");
-      if (title === "Snacks") return finalReturnObject("snacks");
+      if (title === 'First Meal') return finalReturnObject('firstMeal');
+      if (title === 'Second Meal') return finalReturnObject('secondMeal');
+      if (title === 'Weight Loss Drink')
+        return finalReturnObject('weightLossDrink');
+      if (title === 'Snacks') return finalReturnObject('snacks');
     });
   };
   useEffect(() => {
@@ -77,7 +77,7 @@ const CalendarDropDown = ({
 
   const arrowTransform = iconAnimationController.interpolate({
     inputRange: [0, 1],
-    outputRange: ["0deg", "180deg"],
+    outputRange: ['0deg', '180deg'],
   });
 
   return (
@@ -97,7 +97,11 @@ const CalendarDropDown = ({
               size={20}
               style={[{ color: innerTextColor }]}
             /> */}
-            <FontAwesome5 style={[{ color: innerTextColor }]} name="chevron-down" size={20} />
+            <FontAwesome5
+              style={[{ color: innerTextColor }]}
+              name='chevron-down'
+              size={20}
+            />
           </Animated.View>
         </Pressable>
       </View>
@@ -106,24 +110,36 @@ const CalendarDropDown = ({
         <ScrollView
           style={[
             styles.contentContainer,
-            title === "Weight Loss Drink" ||
-            title === "First Meal" ||
-            title === "Second Meal"
+            title === 'Weight Loss Drink' ||
+            title === 'First Meal' ||
+            title === 'Second Meal'
               ? { height: 200 }
               : {},
           ]}
           nestedScrollEnabled
           // showsVerticalScrollIndicator={false}
         >
-          {title === "Weight Loss Drink" ? (
-            <View style={{ gap: 15 }}>
-              <Smoothie innerTextColor={innerTextColor} smoothies={smoothie[0]} />
-            </View>
+          {title === 'Weight Loss Drink' ? (
+            <>
+              {smoothie[0].length === 0 ? (
+                <ActivityIndicator size='small' color={innerTextColor} />
+              ) : (
+                <View style={{ gap: 15 }}>
+                  <Smoothie
+                    innerTextColor={innerTextColor}
+                    smoothies={smoothie[0]}
+                  />
+                </View>
+              )}
+            </>
           ) : (
+            // <View style={{ gap: 15 }}>
+            //   <Smoothie innerTextColor={innerTextColor} smoothies={smoothie[0]} />
+            // </View>
             <>
               {meal ? (
                 <>
-                  {title === "Snacks" ? (
+                  {title === 'Snacks' ? (
                     meal.length === 0 ? (
                       <ErrorMsg innerTextColor={innerTextColor} />
                     ) : (
@@ -134,11 +150,11 @@ const CalendarDropDown = ({
                           <Text
                             style={{
                               color: innerTextColor,
-                              fontFamily: "PoppinsHeader",
+                              fontFamily: 'PoppinsHeader',
                             }}
                           >
                             Snack 1:
-                          </Text>{" "}
+                          </Text>{' '}
                           {meal[0]?.snack1}
                         </Text>
                         <Text
@@ -150,29 +166,29 @@ const CalendarDropDown = ({
                           <Text
                             style={{
                               color: innerTextColor,
-                              fontFamily: "PoppinsHeader",
+                              fontFamily: 'PoppinsHeader',
                             }}
                           >
                             Snack 2:
-                          </Text>{" "}
+                          </Text>{' '}
                           {meal[1]?.snack2}
                         </Text>
                       </>
                     )
-                  ) : title === "First Meal" ? (
+                  ) : title === 'First Meal' ? (
                     <Meals meal={meal[0]} innerTextColor={innerTextColor} />
                   ) : (
                     <Meals meal={meal[1]} innerTextColor={innerTextColor} />
                   )}
                 </>
               ) : (
-                <ErrorMsg innerTextColor={innerTextColor} />
+                <ActivityIndicator size='small' color={innerTextColor} />
               )}
             </>
           )}
         </ScrollView>
       ) : (
-        ""
+        ''
       )}
     </View>
   );
@@ -180,20 +196,20 @@ const CalendarDropDown = ({
 
 const styles = StyleSheet.create({
   container: {
-    width: "100%",
+    width: '100%',
     padding: 10,
   },
   clickable: {
-    display: "flex",
-    flexDirection: "row",
-    justifyContent: "space-between",
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
     // backgroundColor: 'red',
-    alignItems: "center",
+    alignItems: 'center',
     height: 30,
   },
   dropDownTitle: {
     // marginTop:1,
-    fontFamily: "PoppinsHeader",
+    fontFamily: 'PoppinsHeader',
     fontSize: 13,
   },
   contentContainer: {
@@ -203,7 +219,7 @@ const styles = StyleSheet.create({
     // height: 200,
   },
   content: {
-    fontFamily: "Poppins",
+    fontFamily: 'Poppins',
     fontSize: 12,
   },
 });

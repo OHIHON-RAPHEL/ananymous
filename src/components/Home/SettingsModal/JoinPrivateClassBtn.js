@@ -27,7 +27,7 @@ const JoinPrivateClassBtn = ({ verified, textColor, backgroundColoring }) => {
         android_ripple={styles.ripple}
       >
         <Text style={[styles.buttonTitle, { color: textColor }]}>
-          JOIN PRIVATE CLASS NOW (₦10,000)
+          SUBSCRIBE
         </Text>
       </Pressable>
     </View>

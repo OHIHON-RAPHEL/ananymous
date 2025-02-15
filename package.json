@@ -36,6 +36,7 @@
     "jwt-decode": "4.0.0",
     "react": "18.2.0",
     "react-native": "0.74.5",
+    "react-native-background-timer": "^2.4.1",
     "react-native-calendars": "1.1300.0",
     "react-native-circular-progress": "^1.4.0",
     "react-native-elements": "3.4.3",

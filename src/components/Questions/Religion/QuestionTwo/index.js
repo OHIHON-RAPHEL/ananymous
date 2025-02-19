@@ -2,11 +2,11 @@ import { View, Text } from 'react-native';
 import Input from '../Input';
 import Slide from '../Slide';
 
-const QuestionTwo = ({ counter, setQuestionAnswers }) => {
+const QuestionTwo = ({ counter,questionAnswers, setQuestionAnswers }) => {
   if (counter === 2)
     return (
       <View>
-        <Input setQuestionAnswers={setQuestionAnswers} />
+        <Input questionAnswers={questionAnswers} setQuestionAnswers={setQuestionAnswers} />
         <Slide />
       </View>
     );

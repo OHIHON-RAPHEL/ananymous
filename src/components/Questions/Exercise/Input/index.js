@@ -2,98 +2,73 @@ import { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, Image, Pressable } from 'react-native';
 
 const Tab = ({ title, active, setIsActive, name }) => {
-  const tabOperation = () => {
-    setIsActive(() => {
-      const defaultValue = {
-        onceDaily: false,
-        twiceDaily: false,
-        threeTimesDaily: false,
-        almostEveryDay: false,
-      };
-
-      if (name === 'onceDaily') {
-        if (active) return defaultValue;
-
-        return {
-          onceDaily: true,
-          twiceDaily: false,
-          threeTimesDaily: false,
-          almostEveryDay: false,
-        };
-      }
-      if (name === 'twiceDaily') {
-        if (active) return defaultValue;
-
-        return {
-          onceDaily: false,
-          twiceDaily: true,
-          threeTimesDaily: false,
-          almostEveryDay: false,
-        };
-      }
-      if (name === 'threeTimesDaily') {
-        if (active) return defaultValue;
-
-        return {
-          onceDaily: false,
-          twiceDaily: false,
-          threeTimesDaily: true,
-          almostEveryDay: false,
-        };
-      }
-      if (name === 'almostEveryDay') {
-        if (active) return defaultValue;
-
-        return {
-          onceDaily: false,
-          twiceDaily: false,
-          threeTimesDaily: false,
-          almostEveryDay: true,
-        };
-      }
-    });
-  };
+ 
   return (
     <Pressable
       style={[
         styles.tabContainer,
         { backgroundColor: active ? '#f2a412' : 'white' },
       ]}
-      onPress={tabOperation}
+      onPress={() => {
+        setIsActive((prev) => {
+          // Define a default value with no selection.
+          const defaultValue = {
+            oncedaily: false,
+            twicedaily: false,
+            threetimesdaily: false,
+            almosteveryday: false,
+          };
+
+          // If this tab is already active, clear the selection.
+          if (active) return defaultValue;
+
+          // Otherwise, set only this tab as active.
+          if (name === 'oncedaily') {
+            return { ...defaultValue, oncedaily: true };
+          }
+          if (name === 'twicedaily') {
+            return { ...defaultValue, twicedaily: true };
+          }
+          if (name === 'threetimesdaily') {
+            return { ...defaultValue, threetimesdaily: true };
+          }
+          if (name === 'almosteveryday') {
+            return { ...defaultValue, almosteveryday: true };
+          }
+          return defaultValue;
+        });
+      }}
     >
       <Text style={styles.tabTitle}>{title}</Text>
     </Pressable>
   );
 };
 
-const Input = ({ setQuestionAnswers }) => {
-  const [isActive, setIsActive] = useState({
-    onceDaily: false,
-    twiceDaily: false,
-    threeTimesDaily: false,
-    almostEveryDay: false,
+const Input = ({ questionAnswers,setQuestionAnswers }) => {
+  const [isActive, setIsActive] = useState(() => {
+    const selected = questionAnswers.exerciseAmount || '';
+    return {
+      oncedaily: selected === 'oncedaily',
+      twicedaily: selected === 'twicedaily',
+      threetimesdaily: selected === 'threetimesdaily',
+      almosteveryday: selected === 'almosteveryday',
+    };
   });
 
   useEffect(() => {
-    let active;
-    if (isActive.onceDaily) active = 'once weekly';
-    if (isActive.twiceDaily) active = 'twice weekly';
-    if (isActive.threeTimesDaily) active = 'three times weekly';
-    if (isActive.almostEveryDay) active = 'almost everyday';
-    if (
-      isActive.onceDaily === false &&
-      isActive.twiceDaily === false &&
-      isActive.threeTimesDaily === false &&
-      isActive.almostEveryDay === false
-    )
-      active = '';
-    setQuestionAnswers(prev => {
-      return {
+    let active = '';
+    if (isActive.oncedaily) active = 'oncedaily';
+    else if (isActive.twicedaily) active = 'twicedaily';
+    else if (isActive.threetimesdaily) active = 'threetimesdaily';
+    else if (isActive.almosteveryday) active = 'almosteveryday';
+    // Only update if there's a change.
+    if (active !== questionAnswers.exerciseAmount) {
+      setQuestionAnswers((prev) => ({
         ...prev,
         exerciseAmount: active,
-      };
-    });
-  }, [isActive]);
+      }));
+    }
+  }, [isActive, questionAnswers.exerciseAmount, setQuestionAnswers]);
 
   return (
     <View style={styles.container}>
@@ -101,26 +76,26 @@ const Input = ({ setQuestionAnswers }) => {
       <View style={styles.tabsContainer}>
         <Tab
           title={'Once weekly'}
-          name={'onceDaily'}
-          active={isActive.onceDaily}
+          name={'oncedaily'}
+          active={isActive.oncedaily}
           setIsActive={setIsActive}
         />
         <Tab
           title={'Twice weekly'}
-          name={'twiceDaily'}
-          active={isActive.twiceDaily}
+          name={'twicedaily'}
+          active={isActive.twicedaily}
           setIsActive={setIsActive}
         />
         <Tab
           title={'Three times weekly'}
-          name={'threeTimesDaily'}
-          active={isActive.threeTimesDaily}
+          name={'threetimesdaily'}
+          active={isActive.threetimesdaily}
           setIsActive={setIsActive}
         />
         <Tab
           title={'Almost every day'}
-          name={'almostEveryDay'}
-          active={isActive.almostEveryDay}
+          name={'almosteveryday'}
+          active={isActive.almosteveryday}
           setIsActive={setIsActive}
         />
       </View>

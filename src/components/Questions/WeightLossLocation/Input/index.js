@@ -1,167 +1,40 @@
-import { useEffect, useState } from "react";
-import { View, Text, StyleSheet, Image, Pressable } from "react-native";
+import { useEffect, useState } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  Image,
+  Pressable,
+  Keyboard,
+} from 'react-native';
 import belly from '../../../../../assets/images/belly.png';
 import waist from '../../../../../assets/images/waist.png';
 import thighs from '../../../../../assets/images/thighs.png';
 import arms from '../../../../../assets/images/arms.png';
-import face from '../../../../../assets/images/face.png'
-import shoulders from '../../../../../assets/images/shoulders.png'
-import glutes from '../../../../../assets/images/glutes.png'
-import loveAngles from '../../../../../assets/images/loveAngles.png'
-import general from '../../../../../assets/images/general.png'
+import face from '../../../../../assets/images/face.png';
+import shoulders from '../../../../../assets/images/shoulders.png';
+import glutes from '../../../../../assets/images/glutes.png';
+import loveAngles from '../../../../../assets/images/loveAngles.png';
+import general from '../../../../../assets/images/general.png';
 
-const Tab = ({ src, title, active, setIsActive, name }) => {
+const Tab = ({ src, title, active, setIsActive, name, questionAnswers }) => {
   return (
     <Pressable
       style={[
         styles.tabContainer,
-        { backgroundColor: active ? "#f2a412" : "white" },
+        {
+          backgroundColor: questionAnswers?.weightLossLocation.includes(name)
+            ? '#f2a412'
+            : 'white',
+        },
       ]}
+      
       onPress={() => {
-        setIsActive((prev) => {
-          const defaultValue = {
-            belly: false,
-            waist: false,
-            face: false,
-            thighs: false,
-            arms: false,
-            shoulders: false,
-            glutes: false,
-            loveAngles: false,
-            general: false,
-          };
-
-          if (name === "belly") {
-            if (active) return defaultValue;
-            return {
-              belly: true,
-              waist: false,
-              face: false,
-              thighs: false,
-              arms: false,
-              shoulders: false,
-              glutes: false,
-              loveAngles: false,
-              general: false,
-            };
-          }
-          if (name === "waist") {
-            if (active) return defaultValue;
-            return {
-              belly: false,
-              waist: true,
-              face: false,
-              thighs: false,
-              arms: false,
-              shoulders: false,
-              glutes: false,
-              loveAngles: false,
-              general: false,
-            };
-          }
-          if (name === "face") {
-            if (active) return defaultValue;
-
-            return {
-              belly: false,
-              waist: false,
-              face: true,
-              thighs: false,
-              arms: false,
-              shoulders: false,
-              glutes: false,
-              loveAngles: false,
-              general: false,
-            };
-          }
-          if (name === "thighs") {
-            if (active) return defaultValue;
-
-            return {
-              belly: false,
-              waist: false,
-              face: false,
-              thighs: true,
-              arms: false,
-              shoulders: false,
-              glutes: false,
-              loveAngles: false,
-              general: false,
-            };
-          }
-          if (name === "arms") {
-            if (active) return defaultValue;
-            return {
-              belly: false,
-              waist: false,
-              face: false,
-              thighs: false,
-              arms: true,
-              shoulders: false,
-              glutes: false,
-              loveAngles: false,
-              general: false,
-            };
-          }
-          if (name === "shoulders") {
-            if (active) return defaultValue;
-
-            return {
-              belly: false,
-              waist: false,
-              face: false,
-              thighs: false,
-              arms: false,
-              shoulders: true,
-              glutes: false,
-              loveAngles: false,
-              general: false,
-            };
-          }
-          if (name === "glutes") {
-            if (active) return defaultValue;
-            return {
-              belly: false,
-              waist: false,
-              face: false,
-              thighs: false,
-              arms: false,
-              shoulders: false,
-              glutes: true,
-              loveAngles: false,
-              general: false,
-            };
-          }
-          if (name === "loveAngles") {
-            if (active) return defaultValue;
-
-            return {
-              belly: false,
-              waist: false,
-              face: false,
-              thighs: false,
-              arms: false,
-              shoulders: false,
-              glutes: false,
-              loveAngles: true,
-              general: false,
-            };
-          }
-          if (name === "general") {
-            if (active) return defaultValue;
-            return {
-              belly: false,
-              waist: false,
-              face: false,
-              thighs: false,
-              arms: false,
-              shoulders: false,
-              glutes: false,
-              loveAngles: false,
-              general: true,
-            };
-          }
-        });
+        // Toggle the active state for this tab
+        setIsActive((prev) => ({
+          ...prev,
+          [name]: !prev[name],
+        }));
       }}
     >
       <Image style={styles.image} source={src} />
@@ -170,50 +43,31 @@ const Tab = ({ src, title, active, setIsActive, name }) => {
   );
 };
 
-const Input = ({ setQuestionAnswers }) => {
-  const [isActive, setIsActive] = useState({
-    belly: false,
-    waist: false,
-    face: false,
-    thighs: false,
-    arms: false,
-    shoulders: false,
-    glutes: false,
-    loveAngles: false,
-    general: false,
-  });
+const Input = ({ questionAnswers, setQuestionAnswers }) => {
+  const [isActive, setIsActive] = useState(() => ({
+    belly: questionAnswers.weightLossLocation?.includes('belly') || false,
+    waist: questionAnswers.weightLossLocation?.includes('waist') || false,
+    face: questionAnswers.weightLossLocation?.includes('face') || false,
+    thighs: questionAnswers.weightLossLocation?.includes('thighs') || false,
+    arms: questionAnswers.weightLossLocation?.includes('arms') || false,
+    shoulders: questionAnswers.weightLossLocation?.includes('shoulders') || false,
+    glutes: questionAnswers.weightLossLocation?.includes('glutes') || false,
+    loveAngles: questionAnswers.weightLossLocation?.includes('loveAngles') || false,
+    general: questionAnswers.weightLossLocation?.includes('general') || false,
+  }));
+  console.log(questionAnswers)
 
   useEffect(() => {
-    let active;
-    if (isActive.belly) active = "belly";
-    if (isActive.waist) active = "waist";
-    if (isActive.face) active = "face";
-    if (isActive.thighs) active = "thighs";
-    if (isActive.arms) active = "arms";
-    if (isActive.shoulders) active = "shoulders";
-    if (isActive.glutes) active = "glutes";
-    if (isActive.loveAngles) active = "loveAngles";
-    if (isActive.general) active = "general";
-    if (
-      isActive.belly === false &&
-      isActive.waist === false &&
-      isActive.face === false &&
-      isActive.thighs === false &&
-      isActive.arms === false &&
-      isActive.shoulders === false &&
-      isActive.glutes === false &&
-      isActive.loveAngles === false &&
-      isActive.general === false
-    )
-      active = "";
-
-    setQuestionAnswers((prev) => {
-      return {
+    const activeTabs = Object.keys(isActive).filter(key => isActive[key]);
+    
+    // Only update if there's a difference
+    if (JSON.stringify(activeTabs) !== JSON.stringify(questionAnswers.weightLossLocation)) {
+      setQuestionAnswers(prev => ({
         ...prev,
-        weightLossLocation: active,
-      };
-    });
-  }, [isActive]);
+        weightLossLocation: activeTabs,
+      }));
+    }
+  }, [isActive, questionAnswers.weightLossLocation, setQuestionAnswers]);
 
   return (
     <View style={styles.container}>
@@ -222,71 +76,80 @@ const Input = ({ setQuestionAnswers }) => {
       </Text>
       <View style={styles.tabsContainer}>
         <Tab
-          title={"Belly"}
-          name={"belly"}
+          title={'Belly'}
+          name={'belly'}
           src={belly}
           active={isActive.belly}
           setIsActive={setIsActive}
+          questionAnswers={questionAnswers}
         />
         <Tab
-          title={"Waist"}
-          name={"waist"}
+          title={'Waist'}
+          name={'waist'}
           src={waist}
           active={isActive.waist}
           setIsActive={setIsActive}
+          questionAnswers={questionAnswers}
         />
         <Tab
-          title={"Face"}
-          name={"face"}
+          title={'Face'}
+          name={'face'}
           src={face}
           active={isActive.face}
           setIsActive={setIsActive}
+          questionAnswers={questionAnswers}
         />
         <Tab
-          title={"Thighs"}
-          name={"thighs"}
+          title={'Thighs'}
+          name={'thighs'}
           src={thighs}
           active={isActive.thighs}
           setIsActive={setIsActive}
+          questionAnswers={questionAnswers}
         />
         <Tab
-          title={"Arms"}
-          name={"arms"}
+          title={'Arms'}
+          name={'arms'}
           src={arms}
           active={isActive.arms}
           setIsActive={setIsActive}
+          questionAnswers={questionAnswers}
         />
         <Tab
-          title={"Shoulders"}
-          name={"shoulders"}
+          title={'Shoulders'}
+          name={'shoulders'}
           src={shoulders}
           active={isActive.shoulders}
           setIsActive={setIsActive}
+          questionAnswers={questionAnswers}
         />
         <Tab
-          title={"Glutes+"}
-          name={"glutes"}
+          title={'Glutes+'}
+          name={'glutes'}
           src={glutes}
           active={isActive.glutes}
           setIsActive={setIsActive}
+          questionAnswers={questionAnswers}
         />
         <Tab
-          title={"Love Angles"}
-          name={"loveAngles"}
+          title={'Love Angles'}
+          name={'loveAngles'}
           src={loveAngles}
           active={isActive.loveAngles}
           setIsActive={setIsActive}
+          questionAnswers={questionAnswers}
         />
         <Tab
-          title={"General"}
-          name={"general"}
+          title={'General'}
+          name={'general'}
           src={general}
           active={isActive.general}
           setIsActive={setIsActive}
+          questionAnswers={questionAnswers}
         />
       </View>
       <Text style={styles.reason}>
-        <Text style={{ fontFamily: "PoppinsHeader" }}>Why do we ask? </Text>You
+        <Text style={{ fontFamily: 'PoppinsHeader' }}>Why do we ask? </Text>You
         will still see progress in other areas but we will streamline our plan
         to give you the most progress in these areas
       </Text>
@@ -296,35 +159,35 @@ const Input = ({ setQuestionAnswers }) => {
 
 const styles = StyleSheet.create({
   container: {
-    height: "97%",
+    height: '97%',
     // backgroundColor: 'blue',
     paddingTop: 10,
   },
   title: {
-    fontFamily: "PoppinsHeader",
+    fontFamily: 'PoppinsHeader',
     fontSize: 16,
-    color: "white",
+    color: 'white',
     marginBottom: 10,
     marginLeft: 30,
   },
   tabsContainer: {
-    flexDirection: "row",
-    flexWrap: "wrap",
+    flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: 30,
     marginHorizontal: 30,
     marginTop: 20,
     marginBottom: 20,
-    justifyContent: "center",
+    justifyContent: 'center',
   },
   tabContainer: {
     height: 80,
     width: 80,
     borderRadius: 15,
-    overflow: "hidden",
+    overflow: 'hidden',
     display: 'flex',
-    flexDirection: "column",
+    flexDirection: 'column',
     justifyContent: 'center',
-    alignItems: 'center'
+    alignItems: 'center',
   },
   image: {
     width: 60,
@@ -333,17 +196,17 @@ const styles = StyleSheet.create({
     // right: 128,
   },
   tabTitle: {
-    color: "black",
-    textAlign: "center",
-    fontFamily: "PoppinsHeader",
+    color: 'black',
+    textAlign: 'center',
+    fontFamily: 'PoppinsHeader',
     fontSize: 10.8,
   },
   reason: {
-    color: "#A6A6A6",
+    color: '#A6A6A6',
     fontSize: 14,
-    fontFamily: "Poppins",
+    fontFamily: 'Poppins',
     marginHorizontal: 38,
-    marginTop: 20
+    marginTop: 20,
   },
 });
 

@@ -13,7 +13,8 @@ const Tab = ({ src, title, active, setIsActive, name }) => {
         { backgroundColor: active ? '#f2a412' : 'white' },
       ]}
       onPress={() => {
-        setIsActive(prev => {
+        setIsActive((prev) => {
+          // Define a default value with no selection.
           const defaultValue = {
             christian: false,
             muslim: false,
@@ -21,46 +22,23 @@ const Tab = ({ src, title, active, setIsActive, name }) => {
             others: false,
           };
 
-          if (name === 'christian') {
-            if (active) return defaultValue;
+          // If this tab is already active, clear the selection.
+          if (active) return defaultValue;
 
-            return {
-              christian: true,
-              muslim: false,
-              nativeAfrican: false,
-              others: false,
-            };
+          // Otherwise, set only this tab as active.
+          if (name === 'christian') {
+            return { ...defaultValue, christian: true };
           }
           if (name === 'muslim') {
-            if (active) return defaultValue;
-
-            return {
-              christian: false,
-              muslim: true,
-              nativeAfrican: false,
-              others: false,
-            };
+            return { ...defaultValue, muslim: true };
           }
           if (name === 'nativeAfrican') {
-            if (active) return defaultValue;
-
-            return {
-              christian: false,
-              muslim: false,
-              nativeAfrican: true,
-              others: false,
-            };
+            return { ...defaultValue, nativeAfrican: true };
           }
           if (name === 'others') {
-            if (active) return defaultValue;
-
-            return {
-              christian: false,
-              muslim: false,
-              nativeAfrican: false,
-              others: true,
-            };
+            return { ...defaultValue, others: true };
           }
+          return defaultValue;
         });
       }}
     >
@@ -70,34 +48,33 @@ const Tab = ({ src, title, active, setIsActive, name }) => {
   );
 };
 
-const Input = ({ setQuestionAnswers }) => {
-  const [isActive, setIsActive] = useState({
-    christian: false,
-    muslim: false,
-    nativeAfrican: false,
-    others: false,
+const Input = ({ questionAnswers, setQuestionAnswers }) => {
+  // Initialize local state from parent's questionAnswers.religion.
+  // For "nativeAfrican" the parent's value is stored as 'african native'.
+  const [isActive, setIsActive] = useState(() => {
+    const selected = questionAnswers.religion || '';
+    return {
+      christian: selected === 'christian',
+      muslim: selected === 'muslim',
+      nativeAfrican: selected === 'african native',
+      others: selected === 'others',
+    };
   });
 
   useEffect(() => {
-    let active;
+    let active = '';
     if (isActive.christian) active = 'christian';
-    if (isActive.muslim) active = 'muslim';
-    if (isActive.nativeAfrican) active = 'african native';
-    if (isActive.others) active = 'others';
-    if (
-      isActive.christian === false &&
-      isActive.muslim === false &&
-      isActive.nativeAfrican === false &&
-      isActive.others === false
-    )
-      active = '';
-    setQuestionAnswers(prev => {
-      return {
+    else if (isActive.muslim) active = 'muslim';
+    else if (isActive.nativeAfrican) active = 'african native';
+    else if (isActive.others) active = 'others';
+    // Only update if there's a change.
+    if (active !== questionAnswers.religion) {
+      setQuestionAnswers((prev) => ({
         ...prev,
         religion: active,
-      };
-    });
-  }, [isActive]);
+      }));
+    }
+  }, [isActive, questionAnswers.religion, setQuestionAnswers]);
 
   return (
     <View style={styles.container}>
@@ -133,9 +110,9 @@ const Input = ({ setQuestionAnswers }) => {
         />
       </View>
       <Text style={styles.reason}>
-        <Text style={{ fontFamily: 'PoppinsHeader' }}>Why do we ask? </Text>Some
-        religions forbid some meals. We want to know which meals are safe to
-        recommend for you.
+        <Text style={{ fontFamily: 'PoppinsHeader' }}>Why do we ask? </Text>
+        Some religions forbid some meals. We want to know which meals are safe
+        to recommend for you.
       </Text>
     </View>
   );
@@ -144,7 +121,6 @@ const Input = ({ setQuestionAnswers }) => {
 const styles = StyleSheet.create({
   container: {
     height: '97%',
-    // backgroundColor: 'blue',
     paddingTop: 10,
   },
   title: {
@@ -160,11 +136,9 @@ const styles = StyleSheet.create({
     gap: 30,
     marginTop: 20,
     marginBottom: 40,
-    justifyContent: 'center'
-    // marginLeft: 60,
+    justifyContent: 'center',
   },
   tabContainer: {
-    // backgroundColor: 'white',
     height: 140,
     width: 135,
     borderRadius: 15,
@@ -174,7 +148,6 @@ const styles = StyleSheet.create({
   image: {
     width: 393,
     height: 105,
-    // position: 'absolute',
     right: 128,
   },
   tabTitle: {

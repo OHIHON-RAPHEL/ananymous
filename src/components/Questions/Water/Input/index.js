@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, Image, Pressable } from 'react-native';
+import { View, Text, StyleSheet, Pressable } from 'react-native';
 
 const Tab = ({ title, active, setIsActive, name }) => {
   const tabOperation = () => {
@@ -11,35 +11,23 @@ const Tab = ({ title, active, setIsActive, name }) => {
         threePlus: false,
       };
 
-      if (name === 'zeroToOne') {
-        if (active) return defaultValue;
+      // If this tab is already active, clear the selection.
+      if (active) return defaultValue;
 
-        return {
-          zeroToOne: true,
-          oneToTwo: false,
-          threePlus: false,
-        };
+      // Otherwise, set only this tab as active.
+      if (name === 'zeroToOne') {
+        return { ...defaultValue, zeroToOne: true };
       }
       if (name === 'oneToTwo') {
-        if (active) return defaultValue;
-
-        return {
-          zeroToOne: false,
-          oneToTwo: true,
-          threePlus: false,
-        };
+        return { ...defaultValue, oneToTwo: true };
       }
       if (name === 'threePlus') {
-        if (active) return defaultValue;
-
-        return {
-          zeroToOne: false,
-          oneToTwo: false,
-          threePlus: true,
-        };
+        return { ...defaultValue, threePlus: true };
       }
+      return defaultValue;
     });
   };
+
   return (
     <Pressable
       style={[
@@ -53,40 +41,49 @@ const Tab = ({ title, active, setIsActive, name }) => {
   );
 };
 
-const Input = ({ questionAnswers,setQuestionAnswers }) => {
-  const [isActive, setIsActive] = useState({
-    zeroToOne: false,
-    oneToTwo: false,
-    threePlus: false,
+const Input = ({ questionAnswers, setQuestionAnswers }) => {
+  // Initialize local state from parent's waterAmount.
+  // If questionAnswers.waterAmount is already set,
+  // mark the corresponding option as active.
+  const [isActive, setIsActive] = useState(() => {
+    const selected = questionAnswers.waterAmount || '';
+    return {
+      zeroToOne: selected === '0 - 1 liters',
+      oneToTwo: selected === '1 - 2 liters',
+      threePlus: selected === '3+ liters',
+    };
   });
 
   useEffect(() => {
-    let active;
+    // Determine which option is active.
+    let active = '';
     if (isActive.zeroToOne) active = '0 - 1 liters';
-    if (isActive.oneToTwo) active = '1 - 2 liters';
-    if (isActive.threePlus) active = '3+ liters';
-    if (
-      isActive.zeroToOne === false &&
-      isActive.oneToTwo === false &&
-      isActive.threePlus === false
-    )
-      active = '';
-    setQuestionAnswers((prev) => {
-      return {
+    else if (isActive.oneToTwo) active = '1 - 2 liters';
+    else if (isActive.threePlus) active = '3+ liters';
+    else active = '';
+
+    // Update parent's state only if there's a change.
+    if (active !== questionAnswers.waterAmount) {
+      setQuestionAnswers((prev) => ({
         ...prev,
         waterAmount: active,
-      };
-    });
+      }));
+    }
+
+    // Save the updated questionAnswers to AsyncStorage.
     const saveQuestionAnswers = async () => {
       try {
-        const jsonValue = JSON.stringify(questionAnswers);
+        const jsonValue = JSON.stringify({
+          ...questionAnswers,
+          waterAmount: active,
+        });
         await AsyncStorage.setItem('questionAnswers', jsonValue);
       } catch (e) {
         console.error('Error saving data:', e);
       }
-    }
+    };
     saveQuestionAnswers();
-  }, [isActive]);
+  }, [isActive, questionAnswers.waterAmount, setQuestionAnswers]);
 
   return (
     <View style={styles.container}>
@@ -118,7 +115,6 @@ const Input = ({ questionAnswers,setQuestionAnswers }) => {
 const styles = StyleSheet.create({
   container: {
     height: '97%',
-    // backgroundColor: 'blue',
     paddingTop: 10,
   },
   title: {
@@ -135,18 +131,14 @@ const styles = StyleSheet.create({
     marginLeft: 20,
   },
   tabContainer: {
-    // backgroundColor: 'white',
     height: 50,
     width: '93%',
     borderRadius: 15,
     overflow: 'hidden',
     justifyContent: 'center',
   },
-
   tabTitle: {
     color: 'black',
-    // textAlign: 'center',
-    // fontFamily: 'PoppinsHeader',
     fontFamily: 'Poppins',
     marginTop: 2,
     marginLeft: 21,

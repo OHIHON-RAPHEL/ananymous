@@ -23,15 +23,14 @@ const styles = StyleSheet.create({
   container: {
     marginTop: 15,
     flexDirection: "row",
-    justifyContent: "flex-end"
+    justifyContent: "flex-end",
   },
   button: {
     backgroundColor: 'white',
-    width: '40%',
+    width: 100,
     height: 40,
     borderRadius: 50,
     // marginLeft: '48%',
-    marginRight: 5,
     justifyContent: 'center',
   },
   ripple: {

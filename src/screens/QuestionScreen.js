@@ -7,7 +7,7 @@ import {
   KeyboardAvoidingView,
   Keyboard,
 } from 'react-native';
-import { useState,useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import NextButton from '../components/Questions/NextButton';
 import FinishedButton from '../components/Questions/FinishedButton';
 import QuestionOne from '../components/Questions/Occupation/QuestionOne';
@@ -20,9 +20,10 @@ import QuestionEight from '../components/Questions/HealthIssues/QuestionEight';
 import QuestionSevem from '../components/Questions/FavoriteMeals/QuestionSeven';
 import QuestionNine from '../components/Questions/Exercise/QuestionNine';
 import QuestionTen from '../components/Questions/Water/QuestionTen';
-import { Platform } from "react-native"
-import { BackHandler } from "react-native";
-import { useFocusEffect } from "@react-navigation/native";
+import { Platform } from 'react-native';
+import { BackHandler } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
+import BackButton from '../components/Questions/BackButton';
 
 const QuestionScreen = ({ setIsSignUp, currentInput }) => {
   let [counter, setCounter] = useState(1);
@@ -32,13 +33,13 @@ const QuestionScreen = ({ setIsSignUp, currentInput }) => {
     age: { DD: '', MM: '', YYYY: '' },
     loseKG: '',
     currentKG: '',
-    weightLossLocation: '',
-    healthIssues: '',
+    weightLossLocation: [],
+    healthIssues: [],
     favoriteMeals: [],
     exerciseAmount: '',
     waterAmount: '',
   });
-  console.log(questionAnswers);
+  // console.log(questionAnswers);
 
   useFocusEffect(() => {
     const handleBackPress = () => {
@@ -46,10 +47,10 @@ const QuestionScreen = ({ setIsSignUp, currentInput }) => {
       return true;
     };
 
-    BackHandler.addEventListener("hardwareBackPress", handleBackPress);
+    BackHandler.addEventListener('hardwareBackPress', handleBackPress);
 
     return () => {
-      BackHandler.removeEventListener("hardwareBackPress", handleBackPress);
+      BackHandler.removeEventListener('hardwareBackPress', handleBackPress);
     };
   });
 
@@ -113,15 +114,19 @@ const QuestionScreen = ({ setIsSignUp, currentInput }) => {
               setQuestionAnswers={setQuestionAnswers}
             />
           </View>
-
-          {counter === 10 ? (
-            <FinishedButton
-              setIsSignUp={setIsSignUp}
-              currentInput={currentInput}
-            />
-          ) : (
-            <NextButton setCounter={setCounter} counter={counter} />
-          )}
+          <View style={styles.buttonsContainer}>
+            {
+              counter>1 && (<BackButton setCounter={setCounter} counter={counter} />)
+            }
+            {counter === 10 ? (
+              <FinishedButton
+                setIsSignUp={setIsSignUp}
+                currentInput={currentInput}
+              />
+            ) : (
+              <NextButton setCounter={setCounter} counter={counter} />
+            )}
+          </View>
         </View>
       </TouchableWithoutFeedback>
     </KeyboardAvoidingView>
@@ -138,6 +143,13 @@ const styles = StyleSheet.create({
     // backgroundColor: 'red',
     height: '85%',
   },
+  buttonsContainer: {
+    display: "flex",
+    flexDirection: "row",
+    marginRight: 3,
+    marginLeft: 10,
+    justifyContent: "space-between",
+  }
 });
 
 export default QuestionScreen;

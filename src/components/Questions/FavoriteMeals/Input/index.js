@@ -7,39 +7,51 @@ import {
   TextInput,
   Keyboard,
   Pressable,
-  FlatList,
   ScrollView,
   KeyboardAvoidingView,
-  SafeAreaView,
+  Platform,
 } from 'react-native';
 import MealTab from '../MealTabs';
-import { Platform } from 'react-native';
 
 const Input = ({ questionAnswers, setQuestionAnswers }) => {
   const [event, setEvent] = useState('');
+  const [dropdownVisible, setDropdownVisible] = useState(false);
 
-  const returnAction = () => {
-    if (event === '' || questionAnswers.favoriteMeals.length === 7) {
-      setEvent('');
-      Keyboard.dismiss();
+  // Predefined meal options for the selectbox.
+  const mealOptions = [
+    'Yam',
+    'Rice',
+    'Beans',
+    'Egusi',
+    'Fufu',
+    'Pounded Yam',
+    'Amala',
+    'Jollof Rice',
+    'Spaghetti',
+  ];
+
+  // Filter options based on the text input.
+  const suggestions = mealOptions.filter((meal) =>
+    meal.toLowerCase().includes(event.toLowerCase())
+  );
+
+  const selectMeal = (meal) => {
+    if (meal === '' || questionAnswers.favoriteMeals.length >= 5) {
+      setDropdownVisible(false);
       return;
     }
-
-    setQuestionAnswers((prev) => {
-      const newEvent = event.trim().toLowerCase();
-
-      if (questionAnswers?.favoriteMeals.includes(newEvent))
-        return {
-          ...prev,
-          favoriteMeals: [...questionAnswers.favoriteMeals],
-        };
-
-      return {
-        ...prev,
-        favoriteMeals: [...questionAnswers.favoriteMeals, newEvent],
-      };
-    });
+    const newMeal = meal.trim().toLowerCase();
+    // Avoid duplicates.
+    if (questionAnswers.favoriteMeals.includes(newMeal)) {
+      setDropdownVisible(false);
+      return;
+    }
+    setQuestionAnswers((prev) => ({
+      ...prev,
+      favoriteMeals: [...prev.favoriteMeals, newMeal],
+    }));
     setEvent('');
+    setDropdownVisible(false);
     Keyboard.dismiss();
   };
 
@@ -53,61 +65,50 @@ const Input = ({ questionAnswers, setQuestionAnswers }) => {
           If you are to select your 5 favorite foods, what would they be?
         </Text>
         <View style={styles.mealsInputAndOutput}>
-          <View style={{flexDirection: 'row'}}>
+          <View style={{ flexDirection: 'row', position: 'relative' }}>
             <TextInput
-              placeholder='eg. Yam'
+              placeholder="eg. Yam"
               style={styles.inputBox}
               value={event}
-              onChangeText={(e) => {
-                if (e.endsWith(' ')) {
-                  setEvent(e.trim());
-                  returnAction();
-                } else {
-                  setEvent(e);
-                }
+              onFocus={() => setDropdownVisible(true)}
+              onChangeText={(text) => {
+                setEvent(text);
+                setDropdownVisible(true);
               }}
-              onSubmitEditing={returnAction}
             />
-            <Pressable
-              style={[
-                {
-                  backgroundColor: 'white',
-                  height: '100%',
-                  position: 'absolute',
-                  right: 20,
-                  paddingVertical: 13,
-                  paddingHorizontal: 16,
-                  borderTopRightRadius: 10,
-                  justifyContent: 'center',
-                  borderBottomRightRadius: 10,
-                }
-              ]}
-              onPress={returnAction}
-            >
-              <FontAwesome
-                name="arrow-right"
-                size={20}
-                color={'black'}
-              />
+            <Pressable style={styles.rightArrow} onPress={() => selectMeal(event)}>
+              <FontAwesome name="arrow-right" size={20} color={'black'} />
             </Pressable>
           </View>
-          <View style={[styles.mealTabsContainer]}>
-            {questionAnswers.favoriteMeals.map((meal, index) => {
-              return (
-                <MealTab
-                  meal={meal}
-                  index={index}
-                  key={index}
-                  setQuestionAnswers={setQuestionAnswers}
-                  questionAnswers={questionAnswers}
-                />
-              );
-            })}
+          {dropdownVisible && (
+            <View style={styles.dropdown}>
+              <ScrollView>
+                {suggestions.map((meal, index) => (
+                  <Pressable
+                    key={index}
+                    onPress={() => selectMeal(meal)}
+                    style={styles.dropdownItem}
+                  >
+                    <Text style={styles.dropdownItemText}>{meal}</Text>
+                  </Pressable>
+                ))}
+              </ScrollView>
+            </View>
+          )}
+          <View style={styles.mealTabsContainer}>
+            {questionAnswers.favoriteMeals.map((meal, index) => (
+              <MealTab
+                meal={meal}
+                index={index}
+                key={index}
+                setQuestionAnswers={setQuestionAnswers}
+                questionAnswers={questionAnswers}
+              />
+            ))}
           </View>
           <Text style={styles.reason}>
             <Text style={{ fontFamily: 'PoppinsHeader' }}>Why do we ask? </Text>
-            We will try to include as many of your favorite meals as possible
-            into your meal plan.
+            We will try to include as many of your favorite meals as possible into your meal plan.
           </Text>
         </View>
       </View>
@@ -128,9 +129,6 @@ const styles = StyleSheet.create({
     marginRight: 10,
     marginBottom: 25,
   },
-  inputContainer: {
-    flexDirection: 'row',
-  },
   inputBox: {
     backgroundColor: 'white',
     width: '80%',
@@ -138,23 +136,42 @@ const styles = StyleSheet.create({
     paddingLeft: 20,
     paddingRight: 50,
     marginLeft: '7%',
-    // borderRadius: 10,
-    borderTopRightRadius: 0,
-    borderBottomEndRadius: 0,
     borderTopLeftRadius: 10,
     borderBottomLeftRadius: 10,
     fontSize: 15,
     fontFamily: 'Poppins',
-    boxSizing: 'border-box',
   },
   rightArrow: {
-    // paddingRight: 10,
-    paddingLeft: 10,
-    paddingTop: 18,
-    paddingRight: 15,
-    borderTopRightRadius: 10,
-    borderBottomEndRadius: 10,
     backgroundColor: 'white',
+    height: '100%',
+    position: 'absolute',
+    right: 20,
+    paddingVertical: 13,
+    paddingHorizontal: 16,
+    borderTopRightRadius: 10,
+    justifyContent: 'center',
+    borderBottomRightRadius: 10,
+  },
+  dropdown: {
+    position: 'absolute',
+    top: 55, // Adjust as needed to position below the TextInput
+    left: '7%',
+    width: '80%',
+    maxHeight: 200, // Limits height; becomes scrollable if too many options
+    backgroundColor: 'white',
+    borderRadius: 10,
+    padding: 5,
+    elevation: 5,
+    zIndex: 1000,
+  },
+  dropdownItem: {
+    paddingVertical: 10,
+    paddingHorizontal: 15,
+  },
+  dropdownItemText: {
+    fontFamily: 'Poppins',
+    fontSize: 15,
+    color: 'black',
   },
   mealTabsContainer: {
     flexDirection: 'row',
@@ -162,7 +179,6 @@ const styles = StyleSheet.create({
     marginLeft: 30,
     marginRight: 30,
     marginTop: 25,
-    // marginBottom: 40,
     overflow: 'hidden',
     gap: 10,
   },

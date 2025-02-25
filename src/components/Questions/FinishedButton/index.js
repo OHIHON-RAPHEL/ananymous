@@ -8,8 +8,9 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { AuthContext } from '../../../../utils/AuthContext';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const FinishedButton = ({ setIsSignUp, currentInput, setCurrentInput }) => {
+const FinishedButton = ({ questionAnswers }) => {
   const navigation = useNavigation();
 
   const { loading } = useContext(AuthContext);
@@ -35,7 +36,7 @@ const FinishedButton = ({ setIsSignUp, currentInput, setCurrentInput }) => {
     <View style={styles.container}>
       <Pressable
         style={styles.button}
-        onPress={() => navigation.navigate('generatingPlan')}
+        onPress={() =>{AsyncStorage.setItem('questionAnswers', JSON.stringify(questionAnswers)) ; navigation.navigate('generatingPlan')}}
         android_ripple={styles.ripple}
       >
         <Text style={styles.buttonTitle}>

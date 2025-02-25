@@ -22,24 +22,24 @@ const GeneratingPlan = ({ counter, setCounter }) => {
   const navigation = useNavigation()
   const progressRef = useRef(null);
 
-  // useEffect(() => {
-  //   const animate = () => {
-  //     if (progressRef.current) {
-  //       progressRef.current.reAnimate(0, 100, 3000);
-  //     }
-  //   };
+  useEffect(() => {
+    const animate = () => {
+      if (progressRef.current) {
+        progressRef.current.reAnimate(0, 100, 3000);
+      }
+    };
 
-  //   const interval = setInterval(animate, 3000);
+    const interval = setInterval(animate, 3000);
 
-  //   // const timeout = setTimeout(() => {
-  //   //   navigation.navigate('fitHome'); // Replace 'NextPage' with the target page name
-  //   // }, 20000);
+    const timeout = setTimeout(() => {
+      navigation.navigate('fitHome'); // Replace 'NextPage' with the target page name
+    }, 10000);
 
-  //   return () => {
-  //     clearInterval(interval);
-  //     clearTimeout(timeout); // Clear timeout if the component unmounts
-  //   };
-  // }, [navigation]);
+    return () => {
+      clearInterval(interval);
+      clearTimeout(timeout); // Clear timeout if the component unmounts
+    };
+  }, [navigation]);
 
 
   return (

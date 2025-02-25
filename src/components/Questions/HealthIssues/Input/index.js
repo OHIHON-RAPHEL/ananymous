@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, Image, Pressable } from 'react-native';
-import highBloodSugar from '../../../../../assets/images/highBloodSugar.png';
-import highBloodPressure from '../../../../../assets/images/highBloodPressure.png';
+import highBloodSugar from '../../../../../assets/images/highbloodsugar.png';
+import highBloodPressure from '../../../../../assets/images/highbloodpressure.png';
 import diabetes from '../../../../../assets/images/diabetes.png';
 import PCOS from '../../../../../assets/images/pcos.png';
 import stomachUlcer from '../../../../../assets/images/stomachulcer.png';
 import endometritis from '../../../../../assets/images/endometritis.png';
 import fibroid from '../../../../../assets/images/fibroid.png';
-import kneePains from '../../../../../assets/images/jointKnee.png';
+import kneePains from '../../../../../assets/images/kneepain.png';
 
 const Tab = ({ src, title, active, setIsActive, name,questionAnswers }) => {
   return (
@@ -30,7 +30,11 @@ const Tab = ({ src, title, active, setIsActive, name,questionAnswers }) => {
     }}
       
     >
-      <Image style={styles.image} source={src} />
+      {
+        name !== "none" && (
+          <Image style={styles.image} source={src} />
+        )
+      }
       <Text style={styles.tabTitle}>{title}</Text>
     </Pressable>
   );
@@ -46,20 +50,44 @@ const Input = ({ questionAnswers,setQuestionAnswers }) => {
     fibroid: questionAnswers.healthIssues?.includes('fibroid') || false,
     kneepains: questionAnswers.healthIssues?.includes('kneepains') || false,
     highbloodsugar: questionAnswers.healthIssues?.includes('highbloodsugar') || false,
+    none: questionAnswers.healthIssues?.includes('none') || false,
   }));
-  console.log(questionAnswers)
 
   useEffect(() => {
-    const activeTabs = Object.keys(isActive).filter(key => isActive[key]);
-    
-    // Only update if there's a difference
-    if (JSON.stringify(activeTabs) !== JSON.stringify(questionAnswers.healthIssues)) {
-      setQuestionAnswers(prev => ({
+    const activeTabs = Object.keys(isActive).filter((key) => isActive[key]);
+    console.log(activeTabs);
+  
+    // If "none" is selected, enforce that only "none" is active.
+    if (activeTabs.includes("none")) {
+      // Only update if parent's state is not already exactly ["none"]
+      if (JSON.stringify(questionAnswers.healthIssues) !== JSON.stringify(["none"])) {
+        setQuestionAnswers((prev) => ({
+          ...prev,
+          healthIssues: ["none"],
+        }));
+        // Also update local state so that only "none" remains active.
+        setIsActive({
+          pcos: false,
+          stomachulcer: false,
+          endometritis: false,
+          highbloodpressure: false,
+          diabetes: false,
+          fibroid: false,
+          kneepains: false,
+          highbloodsugar: false,
+          none: true,
+        });
+      }
+    } else if (
+      JSON.stringify(activeTabs) !== JSON.stringify(questionAnswers.healthIssues)
+    ) {
+      setQuestionAnswers((prev) => ({
         ...prev,
         healthIssues: activeTabs,
       }));
     }
   }, [isActive, questionAnswers.healthIssues, setQuestionAnswers]);
+  
 
 
   return (
@@ -72,7 +100,7 @@ const Input = ({ questionAnswers,setQuestionAnswers }) => {
           title={'PCOS'}
           name={'pcos'}
           src={PCOS}
-          active={isActive.PCOS}
+          active={isActive.pcos}
           setIsActive={setIsActive}
           questionAnswers={questionAnswers}
         />
@@ -80,7 +108,7 @@ const Input = ({ questionAnswers,setQuestionAnswers }) => {
           title={'Stomach Ulcer'}
           name={'stomachulcer'}
           src={stomachUlcer}
-          active={isActive.stomachUlcer}
+          active={isActive.stomachulcer}
           setIsActive={setIsActive}
           questionAnswers={questionAnswers}
         />
@@ -96,15 +124,15 @@ const Input = ({ questionAnswers,setQuestionAnswers }) => {
           title={'High Blood Sugar'}
           name={'highbloodsugar'}
           src={highBloodSugar}
-          active={isActive.highBloodSugar}
+          active={isActive.highbloodsugar}
           setIsActive={setIsActive}
           questionAnswers={questionAnswers}
         />
         <Tab
-          title={'Pressure'}
+          title={'High Blood Pressure'}
           name={'highbloodpressure'}
           src={highBloodPressure}
-          active={isActive.highBloodPressure}
+          active={isActive.highbloodpressure}
           setIsActive={setIsActive}
           questionAnswers={questionAnswers}
         />
@@ -128,7 +156,15 @@ const Input = ({ questionAnswers,setQuestionAnswers }) => {
           title={'Knee/Joints Pains'}
           name={'kneepains'}
           src={kneePains}
-          active={isActive.kneePains}
+          active={isActive.kneepains}
+          setIsActive={setIsActive}
+          questionAnswers={questionAnswers}
+        />
+        <Tab
+          title={'None'}
+          name={'none'}
+          src={kneePains}
+          active={isActive.none}
           setIsActive={setIsActive}
           questionAnswers={questionAnswers}
         />
@@ -176,8 +212,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   image: {
-    width: 60,
-    height: 60,
+    width: 50,
+    height: 50,
   },
   tabTitle: {
     color: 'black',
@@ -191,7 +227,7 @@ const styles = StyleSheet.create({
     fontFamily: 'Poppins',
     marginHorizontal: 30,
     marginTop: 20,
-  },
+  }
 });
 
 export default Input;

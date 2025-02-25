@@ -14,6 +14,12 @@ const Dropdown = () => {
     }
   };
 
+  const issueLabels = {
+    stomachulcer: 'Stomach Ulcer',
+    highbloodpressure: 'High Blood Pressure',
+    highbloodsugar: 'High Blood Sugar',
+  };
+
   useEffect(() => {
     const fetchData = async () => {
       const savedData = await loadQuestionAnswers();
@@ -23,6 +29,7 @@ const Dropdown = () => {
     };
     fetchData();
   }, []);
+  console.log(questionsData)
   return (
     <View style={[styles.container]}>
       <View style={styles.clickable}>
@@ -34,12 +41,17 @@ const Dropdown = () => {
       </View>
       <View style={styles.clickable}>
         <Text style={[styles.dropDownTitle]}>Health condition:</Text>
-        <ScrollView horizontal={true} contentContainerStyle={styles.issuesContent} showsHorizontalScrollIndicator={true} style={styles.issuesContainer}>
-          {
-            questionsData?.healthIssues?.map((issue, index) => (
-              <Text key={index}>{issue}, </Text>
-            ))
-          }
+        <ScrollView
+          horizontal={true}
+          contentContainerStyle={styles.issuesContent}
+          showsHorizontalScrollIndicator={true}
+          style={styles.issuesContainer}
+        >
+          {questionsData?.healthIssues?.map((issue, index) => (
+            <Text key={index}>
+              {issueLabels[issue.trim().toLowerCase()] || issue.trim()},{' '}
+            </Text>
+          ))}
           {/* <Text>{questionsData?.healthIssues}</Text> */}
         </ScrollView>
         <View>
@@ -114,7 +126,7 @@ const styles = StyleSheet.create({
   issuesContainer: {
     width: 80,
     height: 30,
-    marginBottom: 3
+    marginBottom: 3,
     // backgroundColor: 'red',
   },
   issuesContent: {

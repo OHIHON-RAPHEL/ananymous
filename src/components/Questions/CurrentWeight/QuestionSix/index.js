@@ -3,7 +3,7 @@ import Input from '../Input';
 import Slide from '../Slide';
 
 const QuestionSix = ({ counter, questionAnswers, setQuestionAnswers }) => {
-  if (counter === 6)
+  if (counter === 4)
     return (
       <View>
         <Input

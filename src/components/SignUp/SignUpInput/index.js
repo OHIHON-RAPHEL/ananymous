@@ -13,7 +13,7 @@ const SignUpInput = ({ currentInput, setCurrentInput, isInputEmpty }) => {
   return (
     <View style={styles.container}>
       <TextInput
-        placeholder="Username"
+        placeholder="Name"
         style={[
           styles.inputBox,
           isInputEmpty.fullName

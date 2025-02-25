@@ -7,8 +7,8 @@ const Slide = () => {
       <View style={[styles.tabs, { backgroundColor: 'white' }]}></View>
       <View style={[styles.tabs, { backgroundColor: 'white' }]}></View>
       <View style={[styles.tabs, { backgroundColor: 'white' }]}></View>
-      <View style={styles.tabs}></View>
-      <View style={styles.tabs}></View>
+      <View style={[styles.tabs, { backgroundColor: 'white' }]}></View>
+      <View style={[styles.tabs, { backgroundColor: 'white' }]}></View>
       <View style={styles.tabs}></View>
       <View style={styles.tabs}></View>
       <View style={styles.tabs}></View>

@@ -17,6 +17,7 @@ const Tab = ({ title, active, setIsActive, name }) => {
             twicedaily: false,
             threetimesdaily: false,
             almosteveryday: false,
+            newtoexercise: false
           };
 
           // If this tab is already active, clear the selection.
@@ -35,6 +36,9 @@ const Tab = ({ title, active, setIsActive, name }) => {
           if (name === 'almosteveryday') {
             return { ...defaultValue, almosteveryday: true };
           }
+          if (name === 'newtoexercise') {
+            return { ...defaultValue, newtoexercise: true };
+          }
           return defaultValue;
         });
       }}
@@ -52,6 +56,7 @@ const Input = ({ questionAnswers,setQuestionAnswers }) => {
       twicedaily: selected === 'twicedaily',
       threetimesdaily: selected === 'threetimesdaily',
       almosteveryday: selected === 'almosteveryday',
+      newtoexercise: selected === 'newtoexercise'
     };
   });
 
@@ -61,6 +66,7 @@ const Input = ({ questionAnswers,setQuestionAnswers }) => {
     else if (isActive.twicedaily) active = 'twicedaily';
     else if (isActive.threetimesdaily) active = 'threetimesdaily';
     else if (isActive.almosteveryday) active = 'almosteveryday';
+    else if (isActive.newtoexercise) active = 'newtoexercise'
     // Only update if there's a change.
     if (active !== questionAnswers.exerciseAmount) {
       setQuestionAnswers((prev) => ({
@@ -74,6 +80,12 @@ const Input = ({ questionAnswers,setQuestionAnswers }) => {
     <View style={styles.container}>
       <Text style={styles.title}>How often do you exercise?</Text>
       <View style={styles.tabsContainer}>
+      <Tab
+          title={'New to exercise'}
+          name={'newtoexercise'}
+          active={isActive.newtoexercise}
+          setIsActive={setIsActive}
+        />
         <Tab
           title={'Once weekly'}
           name={'oncedaily'}

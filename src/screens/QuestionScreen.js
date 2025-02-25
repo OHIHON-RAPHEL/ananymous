@@ -120,8 +120,7 @@ const QuestionScreen = ({ setIsSignUp, currentInput }) => {
             }
             {counter === 10 ? (
               <FinishedButton
-                setIsSignUp={setIsSignUp}
-                currentInput={currentInput}
+                questionAnswers={questionAnswers}
               />
             ) : (
               <NextButton setCounter={setCounter} counter={counter} />

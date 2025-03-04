@@ -15,7 +15,8 @@ import Logo from '../components/SignUp/Logo';
 import SignUpInput from '../components/SignUp/SignUpInput';
 import SignUpButton from '../components/SignUp/SignUpButton';
 import QuestionScreen from './QuestionScreen';
-import { Platform } from "react-native"
+import { Platform } from 'react-native';
+import SignUpWithGoogleButton from '../components/SignUp/SignUpWithGoogleButton';
 
 const SignUpScreen = () => {
   const [currentInput, setCurrentInput] = useState({
@@ -50,19 +51,26 @@ const SignUpScreen = () => {
               setCurrentInput={setCurrentInput}
               isInputEmpty={isInputEmpty}
             />
+            <View style={styles.signContainer}>
             <SignUpButton
               currentInput={currentInput}
               setIsInputEmpty={setIsInputEmpty}
               setIsSignUp={setIsSignUp}
             />
+              <Text style={{ color: 'white' }}>OR</Text>
+              <SignUpWithGoogleButton />
+            </View>
             <Pressable
               onPress={() => {
                 navigation.navigate('SignIn');
               }}
             >
-              <Text style={styles.signIn}>Already Have a Account? <Text style={{color:"#f2a412"}}>Sign In</Text></Text>
+              <Text style={styles.signIn}>
+                Already Have a Account?{' '}
+                <Text style={{ color: '#f2a412' }}>Sign In</Text>
+              </Text>
             </Pressable>
-            <StatusBar style="light" />
+            <StatusBar style='light' />
           </View>
         </TouchableWithoutFeedback>
       </ScrollView>
@@ -92,6 +100,14 @@ const styles = StyleSheet.create({
     marginBottom: '10%',
     fontFamily: 'PoppinsHeader',
   },
+  signContainer: {
+    display: 'flex',
+    flexDirection: 'column',
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 14,
+    marginTop: 60,
+  }
 });
 
 export default SignUpScreen;

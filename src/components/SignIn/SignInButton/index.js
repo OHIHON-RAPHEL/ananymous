@@ -90,7 +90,7 @@ const SignInButton = ({ currentInput, setCurrentInput, setIsInputEmpty }) => {
 
 const styles = StyleSheet.create({
   container: {
-    marginTop: 60,
+    width: '100%',
   },
   button: {
     backgroundColor: 'white',

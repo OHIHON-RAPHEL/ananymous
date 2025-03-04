@@ -11,10 +11,9 @@ import React, { useCallback, useContext, useEffect, useState } from 'react';
 import YoutubeIframe from 'react-native-youtube-iframe';
 import { AuthContext } from '../../../../utils/AuthContext';
 
-const YoutubeComponent = () => {
-
+const YoutubeComponent = ({ textColor2 }) => {
   const { getSuggestedWorkouts } = useContext(AuthContext);
-  const [videoIds,setVideoIds] = useState([])
+  const [videoIds, setVideoIds] = useState([]);
 
   // const videoIds = [
   //   {
@@ -38,7 +37,7 @@ const YoutubeComponent = () => {
     const fetchData = async () => {
       try {
         const workOutData = await getSuggestedWorkouts();
-        setVideoIds(workOutData.suggestedWorkouts)
+        setVideoIds(workOutData.suggestedWorkouts);
         console.log(workOutData.suggestedWorkouts);
       } catch (error) {
         console.log(error);
@@ -49,7 +48,7 @@ const YoutubeComponent = () => {
 
   const extractVideoId = (url) => {
     const urlParams = new URL(url).searchParams;
-    return urlParams.get("v");
+    return urlParams.get('v');
   };
 
   const [videoId, setVideoId] = useState();
@@ -73,17 +72,17 @@ const YoutubeComponent = () => {
   }, []);
 
   const onStateChanged = useCallback((state) => {
-    if (state === "ended") {
+    if (state === 'ended') {
       setPlaying(false);
     }
-    if (state === "playing") {
+    if (state === 'playing') {
       setPlaying(true);
     }
   }, []);
 
   return (
     <View>
-      <FlatList
+      {/* <FlatList
         data={videoIds}
         scrollEnabled={false}
         contentContainerStyle={{
@@ -94,7 +93,9 @@ const YoutubeComponent = () => {
         numColumns={3}
         renderItem={({ item }) => {
           const { videoId, title, id: ID } = item;
-          const thumbnailUrl = `https://img.youtube.com/vi/${extractVideoId(videoId)}/hqdefault.jpg`;
+          const thumbnailUrl = `https://img.youtube.com/vi/${extractVideoId(
+            videoId
+          )}/hqdefault.jpg`;
 
           return (
             <Pressable
@@ -113,18 +114,18 @@ const YoutubeComponent = () => {
             </Pressable>
           );
         }}
-        keyExtractor={item => item.id.toString()}
-      />
-
+        keyExtractor={(item) => item.id.toString()}
+      /> */}
       <View style={styles.youtubeBackground}>
         <YoutubeIframe
           width='100%'
-          height="100%"
+          height='100%'
           play={playing}
-          videoId={videoId}
+          videoId="CHEKaiiGjFw"
           onChangeState={onStateChanged}
         />
       </View>
+      <Text style={[styles.message, { color: textColor2 }]}>Your workout videos are endorsed by our Fitness Instructor</Text>
     </View>
   );
 };
@@ -134,10 +135,10 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     backgroundColor: 'gray',
     height: 200,
-    width: '92.5%',
+    // width: '92.5%',
     overflow: 'hidden',
     marginTop: 25,
-    marginLeft: 15,
+    marginHorizontal: 20
   },
   youtubePreviewBackground: {
     borderRadius: 8,
@@ -164,6 +165,12 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 3,
     left: 10,
+  },
+  message: {
+    fontFamily: 'PoppinsHeader',
+    fontSize: 13,
+    marginTop: 10,
+    marginHorizontal: 20,
   },
 });
 

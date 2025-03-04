@@ -5,12 +5,14 @@ import whiteLogo from "../../../../assets/images/LOGO_2.png";
 // import { faGear } from '@fortawesome/free-solid-svg-icons';
 import FontAwesome from "@expo/vector-icons/FontAwesome";
 import StepCounter from "./StepCounter";
+import Notification from "./Notification";
 // import { useEffect } from 'react';
 
 const HomeHeader = ({
   backgroundColoring,
   textColor,
   isLight,
+  innerTextColor,
   setIsSettingsModalVisible,
   isSettingsModalVisible,
 }) => {
@@ -27,36 +29,29 @@ const HomeHeader = ({
   // }, []);
 
   return (
-    <View style={[styles.container, { backgroundColor: backgroundColoring }]}>
+    <View style={[styles.container]}>
       <View
         style={{
-          // width: '62%',
-          // paddingTop: 20,
-          // marginRight: 10,
-          // backgroundColor: 'green',
-          justifyContent: "center",
+          // justifyContent: "center",
         }}
       >
         <Image source={isLight ? blackLogo : whiteLogo} style={styles.image} />
       </View>
       <View style={styles.headerRight}>
-        <StepCounter textColor={textColor} />
-        <Pressable
+        <StepCounter textColor={textColor} innerTextColor={innerTextColor} />
+        <Notification textColor={textColor} />
+        {/* <Pressable
           onPress={() => {
             setIsSettingsModalVisible(!isSettingsModalVisible);
           }}
         >
-          {/* <FontAwesomeIcon
-            style={{ color: textColor, marginRight: 30, marginTop: 10 }}
-            icon={faGear}
-            size={20}
-          /> */}
+          
           <FontAwesome
             name="gear"
             size={20}
             style={{ color: textColor, marginRight: 30, marginTop: 10 }}
           />
-        </Pressable>
+        </Pressable> */}
       </View>
     </View>
   );
@@ -64,26 +59,23 @@ const HomeHeader = ({
 
 const styles = StyleSheet.create({
   container: {
-    // backgroundColor: 'yellow',
-    paddingTop: 10,
+    // backgroundColor: 'red',
     width: "100%",
-    height: "10%",
     // paddingLeft: 20,
+    display: 'flex',
     flexDirection: "row",
+    paddingHorizontal: 20,
+    marginTop: 10,
     alignItems: "center",
-    // gap:15,
     justifyContent: "space-between",
-    position: "absolute",
+    gap:15,
     zIndex: 3,
   },
   image: {
     // width: '80%',
     // height: '64%',
-    width: 190,
+    width: 180,
     height: 20,
-    marginTop: 9,
-    marginLeft: 20,
-    bottom: 0,
   },
   headerRight: {
     flexDirection: "row",

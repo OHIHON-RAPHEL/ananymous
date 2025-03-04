@@ -1,176 +1,138 @@
 import React, { useState, useEffect } from 'react';
 // import { Pedometer } from 'expo-sensors';
-import { Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 // import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
 // import { faShoePrints } from '@fortawesome/free-solid-svg-icons';
 // import GoogleFit, { Scopes } from 'react-native-google-fit';
-import FontAwesome5 from '@expo/vector-icons/FontAwesome5';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Accelerometer } from 'expo-sensors';
 import Constants from 'expo-constants';
 
-export default function StepCounter({ textColor }) {
+export default function StepCounter({ innerTextColor, textColor }) {
   const [pedometerAvailability, setPedometerAvailability] = useState('');
   const [stepCount, setStepCount] = useState(0);
-  const [steps,setSteps] = useState(0)
-  const [isCounting, setIsCounting] = useState(false)
-  const [lastY,setLastY] = useState(0)
-  const [lastTimestamp, setLastTimestamp] = useState(0)
+  const [steps, setSteps] = useState(0);
+  const [isCounting, setIsCounting] = useState(false);
+  const [lastY, setLastY] = useState(0);
+  const [lastTimestamp, setLastTimestamp] = useState(0);
 
   useEffect(() => {
     let subscription;
     Accelerometer.isAvailableAsync().then((result) => {
-      if(result) {
+      if (result) {
         subscription = Accelerometer.addListener((accelerometerData) => {
-          const {y} = accelerometerData
-          const threshold = 0.1
-          const timestamp = new Date().getTime()
-          if(
-            Math.abs(y - lastY) > threshold && !isCounting && (timestamp - lastTimestamp > 800)
+          const { y } = accelerometerData;
+          const threshold = 0.1;
+          const timestamp = new Date().getTime();
+          if (
+            Math.abs(y - lastY) > threshold &&
+            !isCounting &&
+            timestamp - lastTimestamp > 800
           ) {
-            setIsCounting(true)
-            setLastY(y)
-            setLastTimestamp(timestamp)
+            setIsCounting(true);
+            setLastY(y);
+            setLastTimestamp(timestamp);
 
-            setSteps((prevSteps) => prevSteps + 1)
+            setSteps((prevSteps) => prevSteps + 1);
             setTimeout(() => {
-              setIsCounting(false)
-            }, 1200 )
+              setIsCounting(false);
+            }, 1200);
           }
-        })
+        });
       } else {
-        console.log("Accelerometer not available on this device ")
+        console.log('Accelerometer not available on this device ');
       }
-    })
+    });
     return () => {
       if (subscription) {
-        subscription.remove()
+        subscription.remove();
       }
-    }
-  }, [isCounting, lastY, lastTimestamp])
+    };
+  }, [isCounting, lastY, lastTimestamp]);
 
   const resetSteps = () => {
-    setSteps(0)
-  }
-
-  // useEffect(() => {
-  //   const options = {
-  //     scopes: [
-  //       Scopes.FITNESS_ACTIVITY_READ,
-  //       Scopes.FITNESS_ACTIVITY_WRITE,
-  //       Scopes.FITNESS_BODY_READ,
-  //       Scopes.FITNESS_BODY_WRITE,
-  //     ],
-  //   };
-  //   GoogleFit.checkIsAuthorized(options)
-  //     .then(() => {
-  //       console.log(GoogleFit.isAuthorized);
-  //       // console.log(GoogleFit.checkIsAuthorized(options));
-  //     })
-  //     .catch(err => {
-  //       console.log(err);
-  //     });
-  //   GoogleFit.authorize(options)
-  //     .then(res => {
-  //       console.log('authorized >>>', res);
-  //     })
-  //     .catch(err => {
-  //       console.log('err >>> ', err);
-  //     });
-  //   // const getSteps = async () => {
-  //   //   setPedometerAvailability(false);
-  //   //   if (authorized) {
-  //   //     setPedometerAvailability(authorized);
-  //   //     console.log('done');
-  //   //     let today = new Date();
-  //   //     let lastWeekDate = new Date(
-  //   //       today.getFullYear(),
-  //   //       today.getMonth(),
-  //   //       today.getDate() - 8
-  //   //     );
-
-  //   //     const fetchStepsOption = {
-  //   //       startDate: lastWeekDate.toISOString(), // required ISO8601Timestamp
-  //   //       endDate: today.toISOString(), // required ISO8601Timestamp
-  //   //       bucketUnit: 'DAY', // optional - default "DAY". Valid values: "NANOSECOND" | "MICROSECOND" | "MILLISECOND"| "SECOND" | "MINUTE" | "HOUR" | "DAY"
-  //   //       bucketInterval: 1, // optional default 1.
-  //   //     };
-
-  //   //     /////
-  //   //     let fetchStepsData = async opt => {
-  //   //       const res = await GoogleFit.getDailyStepCountSamples(opt);
-  //   //       if (res.length !== 0) {
-  //   //         for (var i = 0; i < res.length; i++) {
-  //   //           if (res[i].source === 'com.google.android.gms: estimated_steps') {
-  //   //             let data = res[i].steps.reverse();
-  //   //             dailyStepCount = res[i].steps;
-  //   //             setdailySteps(data[0].value);
-  //   //           } else {
-  //   //             console.log('Not Found');
-  //   //           }
-  //   //         }
-  //   //       }
-  //   //       fetchStepsData(fetchStepsOption);
-  //   //     };
-  //   //   } else {
-  //   //     GoogleFit.authorized(options)
-  //   //       .then(authResult => {
-  //   //         if (authResult.success) {
-  //   //           dispatch('AUTH_SUCCESS');
-  //   //         } else {
-  //   //           dispatch('AUTH_DENIED', authResult.message);
-  //   //         }
-  //   //       })
-  //   //       .catch(() => {
-  //   //         dispatch('AUTH_ERROR');
-  //   //       });
-  //   //   }
-  //   // };
-
-  //   // getSteps();
-  //   // (async () => {
-  //   //   const { status } = await Pedometer.requestPermissionsAsync();
-  //   //   if (status === 'granted') {
-  //   //     subscribe();
-  //   //   }
-  //   // })();
-  // }, []);
-
-  // subscribe = () => {
-  //   const subscription = Pedometer.watchStepCount(result => {
-  //     console.log(result);
-  //     setStepCount(result.steps);
-  //   });
-  //   console.log(subscription, pedometerAvailability);
-
-  //   Pedometer.isAvailableAsync().then(
-  //     result => {
-  //       setPedometerAvailability(String(result));
-  //     },
-  //     error => {
-  //       setPedometerAvailability(error);
-  //     }
-  //   );
-  // };
+    setSteps(0);
+  };
 
   return (
-    <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
-      {/* <FontAwesomeIcon
-        style={{ color: textColor, marginTop: 8 }}
-        icon={faShoePrints}
-        size={20}
-      /> */}
-      <FontAwesome5 style={{ color: textColor, marginTop: 8 }} name="shoe-prints" size={18} color="black" />
-      <Text
-        style={{
-          color: textColor,
-          fontSize: 13,
-          fontFamily: 'PoppinsHeader',
-          marginTop: 8,
-        }}
-      >
-        {/* {pedometerAvailability ? stepCount : 'N/A'} */}
-        {steps}
-      </Text>
+    // <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
+    //   <FontAwesome5 style={{ color: textColor, marginTop: 8 }} name="shoe-prints" size={18} color="black" />
+    //   <Text
+    //     style={{
+    //       color: textColor,
+    //       fontSize: 13,
+    //       fontFamily: 'PoppinsHeader',
+    //       marginTop: 8,
+    //     }}
+    //   >
+    //     {steps}
+    //   </Text>
+    // </View>
+    <View style={styles.container}>
+      <View style={styles.stepContainer}>
+        <Text
+          style={{
+            textAlign: 'center',
+            color: innerTextColor,
+            fontSize: 11,
+            fontWeight: 'bold',
+          }}
+        >
+          {steps}
+        </Text>
+      </View>
+      <View style={styles.legContainer}>
+        <Text
+          style={{
+            color: textColor,
+            fontSize: 11,
+            fontFamily: 'PoppinsHeader',
+          }}
+        >
+          10k
+        </Text>
+        <View style={styles.iconContainer}>
+          <MaterialCommunityIcons
+            style={{ color: textColor }}
+            name='shoe-print'
+            size={15}
+            color='black'
+          />
+        </View>
+      </View>
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    width: 100,
+    height: 23,
+    backgroundColor: 'white',
+    borderRadius: 20,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  stepContainer: {
+    width: '40%',
+  },
+  legContainer: {
+    width: '60%',
+    height: '100%',
+    backgroundColor: 'red',
+    borderRadius: 20,
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 6,
+  },
+  iconContainer: {
+    height: 21,
+    width: 21,
+    padding: 3,
+    backgroundColor: 'black',
+    borderRadius: 50,
+  },
+});

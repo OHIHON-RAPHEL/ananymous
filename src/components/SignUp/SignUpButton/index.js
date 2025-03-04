@@ -106,7 +106,7 @@ const SignUpButton = ({ currentInput, setIsInputEmpty, setIsSignUp }) => {
 };
 const styles = StyleSheet.create({
   container: {
-    marginTop: 60,
+    width: '100%',
   },
   button: {
     backgroundColor: 'white',

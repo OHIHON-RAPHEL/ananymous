@@ -21,6 +21,7 @@ if (
 
 const HomeMessage = ({
   textColor,
+  textColor2,
   setIsLight,
   isLight,
   message,
@@ -51,19 +52,21 @@ const HomeMessage = ({
           <Image source={isLight ? dark : light} />
         </Pressable>
       </View>
-      <Text style={[styles.message, { color: textColor }]}>{message}</Text>
+      <Text style={[styles.message, { color: textColor2 }]}>{message}</Text>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    marginTop:40,
+    marginTop:30,
+    paddingRight: 20,
   },
   titleSection: {
     flexDirection: 'row',
     gap: 15,
     alignItems: "center",
+    justifyContent: 'space-between',
     marginLeft: 20,
   },
   headerTitle: {
@@ -73,7 +76,7 @@ const styles = StyleSheet.create({
   message: {
     fontFamily: 'PoppinsHeader',
     fontSize: 13,
-    marginTop: 10,
+    marginTop: 8,
     marginHorizontal: 20,
   },
 });

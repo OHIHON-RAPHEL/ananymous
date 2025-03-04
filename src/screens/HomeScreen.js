@@ -34,6 +34,9 @@ import { Platform } from "react-native";
 import BottomNav from "../components/Home/BottomNav";
 import CalendarTabOne from "../components/Home/CheckCalendarComponents/CalendarTabOne";
 import CalendarTabTwo from "../components/Home/CheckCalendarComponents/CalendarTabTwo";
+import TodayTasks from "../components/Home/TodayTasks";
+import UpcomingTasks from "../components/Home/UpcomingTasks";
+import HealthScoreSnapshot from "../components/Home/HealthScoreSnapshot";
 
 if (
   Platform.OS === "android" &&
@@ -48,6 +51,7 @@ const HomeScreen = () => {
   //General Values
   const [isLight, setIsLight] = useState(false);
   let textColor = isLight ? "black" : "white";
+  let textColor2 = isLight ? "black" : "#A6A6A6"
   let innerTextColor = isLight ? "white" : "black";
   let backgroundColoring = isLight ? "white" : "black";
   let innerBackgroundColoring = isLight ? "black" : "white";
@@ -97,7 +101,7 @@ const HomeScreen = () => {
   const [wasRunning, setWasRunning] = useState(false);
 
   const [message, setMessage] = useState(
-    `200 other users have started the intermittent fasting challenge. Start your own challenge now to get a good health score tomorrow.`
+    `Join 2000+ users in the ongoing fasting challenge.`
   );
 
   // Modals
@@ -221,10 +225,11 @@ const HomeScreen = () => {
   };
 
   return (
-    <View style={{ height: "100%", position: "relative" }}>
+    <View style={{ height: "100%", position: "relative",backgroundColor: 'black' }}>
       <HomeHeader
         backgroundColoring={backgroundColoring}
         textColor={textColor}
+        innerTextColor={innerTextColor}
         isLight={isLight}
         setIsSettingsModalVisible={setIsSettingsModalVisible}
         isSettingsModalVisible={isSettingsModalVisible}
@@ -245,13 +250,14 @@ const HomeScreen = () => {
         <HomeMessage
           message={message}
           textColor={textColor}
+          textColor2={textColor2}
           setIsLight={setIsLight}
           isLight={isLight}
         />
         <Animated.View
           style={[styles.tasksContainer, { opacity: opacityAnimation }]}
         >
-          {activeFeature === "fasting" ? (
+          {/* {activeFeature === "fasting" ? (
             <View style={styles.timerBackground}>
               <Timer
                 textColor={textColor}
@@ -288,77 +294,24 @@ const HomeScreen = () => {
               dropDownIsActive={dropDownIsActive}
               setDropDownIsActive={setDropDownIsActive}
             />
-          ) : activeFeature === "workoutplan" ? (
+          ) : activeFeature === "workoutplan" ? ( */}
+            <UpcomingTasks textColor={textColor} />
             <YoutubeComponent
-              // previewIsActive={previewIsActive}
-              // videoId={videoId}
               playing={playing}
               onStateChanged={onStateChanged}
-              // onPreviewClick={onPreviewClick}
+              textColor2={textColor2}
             />
-          ) : (
+            <TodayTasks textColor={textColor} innerTextColor={innerTextColor} />
+            <HealthScoreSnapshot textColor={textColor} innerTextColor={innerTextColor} />
+          {/* ) : (
             <View></View>
-          )}
+          )} */}
         </Animated.View>
-        <Tasks
-          innerBackgroundColoring={innerBackgroundColoring}
-          textColor={textColor}
-          innerTextColor={innerTextColor}
-          fasting={fasting}
-          doneFasting={doneFasting}
-          videoEnded={videoEnded}
-          setVideoEnded={setVideoEnded}
-          setDoneFasting={setDoneFasting}
-          activeFeature={activeFeature}
-          setActiveFeature={setActiveFeature}
-          // onPreviewClick={onPreviewClick}
-          // videoIds={videoIds}
-        />
-        {/* <Pressable
-          style={styles.fullCalendarContainer}
-          onPress={() => {
-            setIsCalendarModalVisible(!isCalendarModalVisible);
-          }}
-        >
-          <Text style={[styles.fullCalenderText, { color: textColor }]}>
-            See full calendar
-          </Text>
-          <FontAwesomeIcon
-            style={{ color: textColor }}
-            icon={faArrowRight}
-            size={15}
-          />
-        </Pressable> */}
-        <View style={styles.checkCalendarContainer}>
+        {/* <View style={styles.checkCalendarContainer}>
           <Text style={[styles.checkCalendarText, { color: textColor }]}>
             Check your calendar
           </Text>
         </View>
-        {/* <ScrollView horizontal={true} contentContainerStyle={styles.scrollContainer}>
-          <View style={styles.HomeTabs}>
-            <HomeTab
-              src={isLight ? lightHealth : health}
-              isLight={isLight}
-              innerBackgroundColoring={innerBackgroundColoring}
-              innerTextColor={innerTextColor}
-              title={"Health Score"}
-              setIsHealthScoreModalVisible={setIsHealthScoreModalVisible}
-              isHealthScoreModalVisible={isHealthScoreModalVisible}
-              redirectTo={"HealthScore"}
-            />
-            <HomeTab
-              innerBackgroundColoring={innerBackgroundColoring}
-              innerTextColor={innerTextColor}
-              src={isLight ? lightCommunity : community}
-              isLight={isLight}
-              title={"Community"}
-              setIsCommunityModalVisible={setIsCommunityModalVisible}
-              isCommunityModalVisible={isCommunityModalVisible}
-              redirectTo={"Community"}
-            />
-          </View>
-        </ScrollView> */}
-        {/* <ScrollView> */}
         <View style={styles.calendarTabContainer}>
           <CalendarTabOne
             textColor={textColor}
@@ -370,7 +323,7 @@ const HomeScreen = () => {
             isCalendarModalVisible={isCalendarModalVisible}
             setIsCalendarModalVisible={setIsCalendarModalVisible}
           />
-        </View>
+        </View> */}
         {/* </ScrollView> */}
       </ScrollView>
       <SettingsModal
@@ -444,14 +397,12 @@ const HomeScreen = () => {
 
 const styles = StyleSheet.create({
   container: {
-    height: "100%",
+    // height: "100%",
     // paddingBottom: 40,
-    marginTop: 45,
+    marginTop: 10,
     overflow: "hidden",
   },
   tasksContainer: {
-    minHeight: "25%",
-    maxHeight: "65%",
     marginTop: 10,
   },
   timerBackground: {

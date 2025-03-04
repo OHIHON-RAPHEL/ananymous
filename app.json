@@ -33,13 +33,7 @@
       }
     },
     "plugins": [
-      "expo-font",
-      [
-        "@react-native-google-signin/google-signin",
-        {
-          "iosUrlScheme": "com.googleusercontent.apps._some_id_here_"
-        }
-      ]
+      "expo-font"
     ],
     "ios": {
       "bundleIdentifier": "com.jweboss.fitnessSpaceApp"

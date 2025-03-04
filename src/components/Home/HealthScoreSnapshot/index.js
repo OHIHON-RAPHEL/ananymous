@@ -1,0 +1,32 @@
+import { StyleSheet, Text, View } from 'react-native'
+import React from 'react'
+import HealthScore from './HealthScore'
+import StepScore from './StepScore'
+import ScheduleScore from './ScheduleScore'
+
+const HealthScoreSnapshot = ({textColor,innerTextColor}) => {
+  return (
+    <View style={styles.container}>
+      <Text style={{color: textColor,fontSize: 16, fontFamily: "PoppinsHeader"}}>Health Score Snapshot</Text>
+      <View style={styles.scoreContainer}>
+        <HealthScore innerTextColor={innerTextColor} />
+        <StepScore innerTextColor={innerTextColor} />
+        <ScheduleScore />
+      </View>
+    </View>
+  )
+}
+
+export default HealthScoreSnapshot
+
+const styles = StyleSheet.create({
+    container: {
+        paddingHorizontal: 20,
+        marginTop: 20,
+    },
+    scoreContainer: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        marginTop: 15,
+    }
+})

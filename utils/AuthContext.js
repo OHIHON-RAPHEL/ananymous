@@ -12,6 +12,7 @@ export const AuthProvider = ({ children }) => {
   const [index, setIndex] = useState(0);
   const [userToken, setUserToken] = useState(null);
   const [loading, setIsLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
   // const [data, setData] = useState([]);
 
   const signUp = async (userInput) => {
@@ -328,6 +329,7 @@ export const AuthProvider = ({ children }) => {
         logout,
         userToken,
         loading,
+        googleLoading,
         signIn,
         forgotPassword,
         getMealPlan,

@@ -14,7 +14,8 @@ import { useState } from 'react';
 import Input from '../components/SignIn/Input';
 import SignInButton from '../components/SignIn/SignInButton';
 import { useNavigation } from '@react-navigation/native';
-import { Platform } from "react-native"
+import { Platform } from 'react-native';
+import SignInWithGoogleButton from '../components/SignIn/SignInWithGoogleButton/index';
 
 const SignInScreen = () => {
   const [currentInput, setCurrentInput] = useState({
@@ -44,11 +45,15 @@ const SignInScreen = () => {
               setCurrentInput={setCurrentInput}
               isInputEmpty={isInputEmpty}
             />
-            <SignInButton
-              currentInput={currentInput}
-              setCurrentInput={setCurrentInput}
-              setIsInputEmpty={setIsInputEmpty}
-            />
+            <View style={styles.signContainer}>
+              <SignInButton
+                currentInput={currentInput}
+                setCurrentInput={setCurrentInput}
+                setIsInputEmpty={setIsInputEmpty}
+              />
+              <Text style={{ color: 'white' }}>OR</Text>
+              <SignInWithGoogleButton />
+            </View>
             {/* </KeyboardAwareScrollView> */}
 
             <View style={styles.BottomNavigation}>
@@ -58,7 +63,8 @@ const SignInScreen = () => {
                 }}
               >
                 <Text style={styles.signUp}>
-                  Don't Have a Account? <Text style={{color:"#f2a412"}}>Sign Up</Text>{' '}
+                  Don't Have a Account?{' '}
+                  <Text style={{ color: '#f2a412' }}>Sign Up</Text>{' '}
                 </Text>
               </Pressable>
               <Pressable
@@ -70,7 +76,7 @@ const SignInScreen = () => {
               </Pressable>
             </View>
 
-            <StatusBar style="light" />
+            <StatusBar style='light' />
           </View>
         </TouchableWithoutFeedback>
       </ScrollView>
@@ -105,6 +111,14 @@ const styles = StyleSheet.create({
     fontSize: 13,
     // marginTop:15,
   },
+  signContainer: {
+    display: 'flex',
+    flexDirection: 'column',
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 14,
+    marginTop: 60,
+  }
 });
 
 export default SignInScreen;

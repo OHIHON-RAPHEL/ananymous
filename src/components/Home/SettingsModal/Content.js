@@ -8,8 +8,10 @@ import { useContext, useEffect, useState } from "react";
 import LogOut from "./Logout";
 import { AuthContext } from "../../../../utils/AuthContext";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import EditProfile from "./EditProfile";
 
-const Content = ({ innerTextColor, textColor, backgroundColoring }) => {
+const Content = ({ innerTextColor, textColor, backgroundColoring,editProfileModalShow,
+  setEditProfileModalShow }) => {
   const [setting, setSetting] = useState({
     healthPlans: "",
     price: 0,
@@ -68,6 +70,10 @@ const Content = ({ innerTextColor, textColor, backgroundColoring }) => {
           backgroundColoring={backgroundColoring}
         />
         )}
+        <EditProfile
+        editProfileModalShow={editProfileModalShow}
+        setEditProfileModalShow={setEditProfileModalShow}
+        />
         <LogOut textColor={textColor} backgroundColoring={backgroundColoring} />
       </View>
     </View>

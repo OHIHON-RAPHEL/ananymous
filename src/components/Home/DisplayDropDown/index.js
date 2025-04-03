@@ -4,12 +4,12 @@ import {
   StyleSheet,
   ActivityIndicator,
   ScrollView,
-} from "react-native";
-import React, { useContext, useEffect, useState } from "react";
-import DropDown from "../DropDown";
-import { AuthContext } from "../../../../utils/AuthContext";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import { CheckBox } from "react-native-elements";
+} from 'react-native';
+import React, { useContext, useEffect, useState } from 'react';
+import DropDown from '../DropDown';
+import { AuthContext } from '../../../../utils/AuthContext';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { CheckBox } from 'react-native-elements';
 
 const AllDropDowns = ({
   innerTextColor,
@@ -27,18 +27,18 @@ const AllDropDowns = ({
 
   return (
     <>
-        <DropDown
-          innerTextColor={innerTextColor}
-          isLight={isLight}
-          title={"First Meal"}
-          dropDownIsActive={dropDownIsActive?.firstMeal}
-          setDropDownIsActive={setDropDownIsActive}
-          meal={meal}
-        />
       <DropDown
         innerTextColor={innerTextColor}
         isLight={isLight}
-        title={"Second Meal"}
+        title={'First Meal'}
+        dropDownIsActive={dropDownIsActive?.firstMeal}
+        setDropDownIsActive={setDropDownIsActive}
+        meal={meal}
+      />
+      <DropDown
+        innerTextColor={innerTextColor}
+        isLight={isLight}
+        title={'Second Meal'}
         dropDownIsActive={dropDownIsActive?.secondMeal}
         setDropDownIsActive={setDropDownIsActive}
         meal={meal}
@@ -46,7 +46,7 @@ const AllDropDowns = ({
       <DropDown
         innerTextColor={innerTextColor}
         isLight={isLight}
-        title={"Weight Loss Drink"}
+        title={'Weight Loss Drink'}
         dropDownIsActive={dropDownIsActive?.weightLossDrink}
         setDropDownIsActive={setDropDownIsActive}
         smoothies={smoothies}
@@ -54,7 +54,7 @@ const AllDropDowns = ({
       <DropDown
         innerTextColor={innerTextColor}
         isLight={isLight}
-        title={"Snacks"}
+        title={'Snacks'}
         dropDownIsActive={dropDownIsActive?.snacks}
         setDropDownIsActive={setDropDownIsActive}
         meal={meal}
@@ -71,13 +71,13 @@ const DisplayDropDown = ({
   innerBackgroundColoring,
 }) => {
   const { loading, getMealPlan, getSmoothies } = useContext(AuthContext);
-  const [meal, setMeal] = useState([]);
-  const [smoothies, setSmoothies] = useState([]);
+  const [meal, setMeal] = useState({});
+  const [smoothies, setSmoothies] = useState({});
 
   useEffect(() => {
     const fetchMealAndSmoothiePlan = async () => {
       try {
-        let ID = await AsyncStorage.getItem("userID");
+        let ID = await AsyncStorage.getItem('userID');
         const mealPlanData = await getMealPlan(ID);
         const smoothiesData = await getSmoothies(ID);
         const newDate = new Date();
@@ -127,7 +127,8 @@ const DisplayDropDown = ({
           );
           return dayDifference >= 0 && dayDifference < 7;
         });
-        
+        console.log(todayMealPlan)
+
         setMeal(todayMealPlan);
         setSmoothies(todaySmoothies);
       } catch (err) {
@@ -146,18 +147,18 @@ const DisplayDropDown = ({
     >
       {loading ? (
         <View style={[styles.loaderContainer]}>
-          <ActivityIndicator color={innerTextColor} size={"large"} />
+          <ActivityIndicator color={innerTextColor} size={'large'} />
         </View>
       ) : (
         <>
           {dropDownIsActive.firstMeal && (
-              <AllDropDowns
-                innerTextColor={innerTextColor}
-                isLight={isLight}
-                dropDownIsActive={dropDownIsActive}
-                setDropDownIsActive={setDropDownIsActive}
-                meal={meal[0]}
-              />
+            <AllDropDowns
+              innerTextColor={innerTextColor}
+              isLight={isLight}
+              dropDownIsActive={dropDownIsActive}
+              setDropDownIsActive={setDropDownIsActive}
+              meal={meal[0]}
+            />
           )}
           {dropDownIsActive.secondMeal && (
             <AllDropDowns
@@ -212,15 +213,15 @@ const styles = StyleSheet.create({
     marginTop: 15,
     marginLeft: 20,
     borderRadius: 7,
-    width: "90%",
+    width: '90%',
     minHeight: 200,
-    maxHeight: "100%",
-    flexDirection: "column",
+    maxHeight: '100%',
+    flexDirection: 'column',
     // justifyContent: 'space-between',
     // gap: 5,
     // alignItems: 'center',
     paddingHorizontal: 20,
-    overflow: "hidden",
+    overflow: 'hidden',
     paddingVertical: 15,
     // paddingTop:20,
     // paddingBottom:20,
@@ -229,7 +230,7 @@ const styles = StyleSheet.create({
     // display: 'flex',
     // flexDirection: 'row',
     // alignItems: 'center'
-  }
+  },
 });
 
 export default DisplayDropDown;

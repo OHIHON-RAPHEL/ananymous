@@ -9,11 +9,13 @@ const SettingsModal = ({
   innerBackgroundColoring,
   textColor,
   backgroundColoring,
+  editProfileModalShow,
+  setEditProfileModalShow,
 }) => {
   return (
     <>
       <Modal
-        animationType="slide"
+        animationType='slide'
         onRequestClose={() => {
           console.log('Modal has been closed from navigation.');
           setIsSettingsModalVisible(!isSettingsModalVisible);
@@ -47,6 +49,8 @@ const SettingsModal = ({
             textColor={textColor}
             innerTextColor={innerTextColor}
             backgroundColoring={backgroundColoring}
+            editProfileModalShow={editProfileModalShow}
+            setEditProfileModalShow={setEditProfileModalShow}
           />
         </View>
       </Modal>
@@ -62,7 +66,7 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 20,
     borderbottomRightRadius: 20,
     borderbottomLeftRadius: 20,
-    position: "absolute",
+    position: 'absolute',
     // bottom: '-25%',
     bottom: 0,
     zIndex: 2,

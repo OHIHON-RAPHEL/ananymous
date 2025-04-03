@@ -22,11 +22,11 @@ const JoinPrivateClassBtn = ({ verified, textColor, backgroundColoring }) => {
   return (
     <View style={styles.container}>
       <Pressable
-        style={[styles.button, { backgroundColor: backgroundColoring }]}
+        style={[styles.button, { backgroundColor: "#ecf0f1" }]}
         onPress={activatePrivateClassPlan}
         android_ripple={styles.ripple}
       >
-        <Text style={[styles.buttonTitle, { color: textColor }]}>
+        <Text style={[styles.buttonTitle, { color: "black" }]}>
           SUBSCRIBE
         </Text>
       </Pressable>
@@ -35,12 +35,16 @@ const JoinPrivateClassBtn = ({ verified, textColor, backgroundColoring }) => {
 };
 
 const styles = StyleSheet.create({
-  container: {},
+  container: {
+    display: 'flex',
+    flexDirection: 'col',
+    gap: 5
+  },
   button: {
     width: "100%",
     // height: '27%',
-    padding: 20,
-    borderRadius: 50,
+    padding: 14,
+    borderRadius: 20,
     marginRight: "5%",
     justifyContent: "center",
   },

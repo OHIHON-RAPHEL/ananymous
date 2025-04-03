@@ -74,7 +74,6 @@ const MeModal = ({
           <Pressable onPress={() => setEditProfileModalShow(true)} style={styles.editButton}><Text style={{fontSize: 14,fontWeight:600}}>Edit Profile</Text></Pressable>
         </View>
       </View>
-      <EditProfileModal editProfileModalShow={editProfileModalShow} setEditProfileModalShow={setEditProfileModalShow} name={user.name} userId={user._id} />
     </Modal>
   );
 };

@@ -22,6 +22,7 @@ import Meals from './Meals';
 import Smoothie from './Smoothie';
 import { CheckBox } from 'react-native-elements';
 import { Platform } from 'react-native';
+import Snacks from './Snacks';
 
 if (
   Platform.OS === 'android' &&
@@ -117,21 +118,15 @@ const DropDown = ({
       </View>
       {dropDownIsActive ? (
         <ScrollView
-          style={[
-            styles.contentContainer,
-            title === 'Weight Loss Drink' ||
-            title === 'First Meal' ||
-            title === 'Second Meal'
-              ? { height: 200 }
-              : {},
-          ]}
+          style={[styles.contentContainer, { maxHeight: 200 }]} // sets a maximum height
+          contentContainerStyle={{ flexGrow: 1 }}
           nestedScrollEnabled
-          // showsVerticalScrollIndicator={false}
+          showsVerticalScrollIndicator={true}
         >
           {title === 'Weight Loss Drink' ? (
             <>
               {smoothies.length === 0 ? (
-                  <ActivityIndicator size='small' color={innerTextColor} />
+                <ActivityIndicator size='small' color={innerTextColor} />
               ) : (
                 <View style={{ gap: 15 }}>
                   <Smoothie
@@ -149,37 +144,7 @@ const DropDown = ({
                     meal.length === 0 ? (
                       <ActivityIndicator size='small' color={innerTextColor} />
                     ) : (
-                      <>
-                        <Text
-                          style={[styles.content, { color: innerTextColor }]}
-                        >
-                          <Text
-                            style={{
-                              color: innerTextColor,
-                              fontFamily: 'PoppinsHeader',
-                            }}
-                          >
-                            Snack 1:
-                          </Text>{' '}
-                          {meal[0]?.snack1}
-                        </Text>
-                        <Text
-                          style={[
-                            styles.content,
-                            { color: innerTextColor, marginTop: 5 },
-                          ]}
-                        >
-                          <Text
-                            style={{
-                              color: innerTextColor,
-                              fontFamily: 'PoppinsHeader',
-                            }}
-                          >
-                            Snack 2:
-                          </Text>{' '}
-                          {meal[1]?.snack2}
-                        </Text>
-                      </>
+                      <Snacks meal={meal} innerTextColor={innerTextColor} />
                     )
                   ) : (
                     <Meals meal={meal} innerTextColor={innerTextColor} />
@@ -232,7 +197,7 @@ const styles = StyleSheet.create({
   contentContainer: {
     // backgroundColor: 'green',
     marginVertical: 7,
-    marginLeft: 10,
+    // marginLeft: 10,
     // height: '55%',
   },
   content: {

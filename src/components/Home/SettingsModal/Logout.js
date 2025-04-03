@@ -50,8 +50,8 @@ const styles = StyleSheet.create({
   button: {
     width: "100%",
     // height: '27%',
-    padding: 20,
-    borderRadius: 50,
+    padding: 14,
+    borderRadius: 20,
     marginRight: "5%",
     justifyContent: "center",
   },

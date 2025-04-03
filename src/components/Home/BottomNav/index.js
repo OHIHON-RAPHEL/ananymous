@@ -13,6 +13,9 @@ const BottomNav = ({
   isHealthScoreModalVisible,
   isMeModalVisible,
   setIsMeModalVisible,
+  setTodaysTaskShow,
+  setIsSettingsModalVisible,
+  isSettingsModalVisible
 }) => {
   const navigation = useNavigation();
   return (
@@ -37,6 +40,7 @@ const BottomNav = ({
       </Pressable>
       <Pressable
         android_ripple={styles.ripple}
+        onPress={() => setTodaysTaskShow(false)}
         style={[styles.navItem, styles.navItemHome]}
       >
         <FontAwesome name='home' size={35} color='black' />
@@ -50,7 +54,7 @@ const BottomNav = ({
         <Text style={styles.navText}>Coaches</Text>
       </Pressable>
       <Pressable
-        onPress={() => setIsMeModalVisible(!isMeModalVisible)}
+        onPress={() => setIsSettingsModalVisible(!isSettingsModalVisible)}
         android_ripple={styles.ripple}
         style={styles.navItem}
       >

@@ -1,211 +1,179 @@
+import React, { useState } from "react";
 import {
-  Image,
-  Linking,
   Modal,
-  Pressable,
-  StyleSheet,
+  View,
   Text,
   TextInput,
-  View,
+  Pressable,
+  Image,
+  StyleSheet,
 } from "react-native";
-import React, { useState } from "react";
-import { SafeAreaView } from "react-native-safe-area-context";
 import AntDesign from "@expo/vector-icons/AntDesign";
 
-const EditProfileModal = ({
-  editProfileModalShow,
-  setEditProfileModalShow,
-  name,
-  userId,
-}) => {
-  const [currentInput, setCurrentInput] = useState({
-    name: name,
-    newPassword: "",
-    confirmPassword: "",
-  });
+const EditProfileModal = ({ editProfileModalShow, setEditProfileModalShow }) => {
+  const [phoneNumber, setPhoneNumber] = useState("");
+  const [oldPassword, setOldPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [favoriteMeal, setFavoriteMeal] = useState("");
+
   return (
-    <SafeAreaView>
-      <Modal
-        animationType="fade"
-        style={styles.modalContainer}
-        transparent
-        onRequestClose={() => setEditProfileModalShow(!editProfileModalShow)}
-        visible={editProfileModalShow}
-      >
-        <Pressable
-          onPress={() => setEditProfileModalShow(false)}
-          style={styles.inner}
-        ></Pressable>
-        <View style={styles.outer}>
-          <Pressable
-            android_ripple={styles.ripple}
-            onPress={() => setEditProfileModalShow(false)}
-            style={{ position: "relative" }}
-          >
-            <AntDesign
-              style={{ position: "absolute", right: 10, top: 8 }}
-              name="closecircle"
-              size={26}
-              color="black"
-            />
+    <Modal transparent visible={editProfileModalShow} animationType="fade">
+      <View style={styles.overlay}>
+        <View style={styles.modalContainer}>
+          {/* Close Button */}
+          <Pressable style={styles.closeButton} onPress={() => setEditProfileModalShow(false)}>
+            <AntDesign name="close" size={24} color="black" />
           </Pressable>
-          <View style={styles.editContent}>
-            <Text style={styles.editProfileTitle}>Edit Profile</Text>
-            <View style={styles.inputsContainer}>
-              <View style={styles.inputBoxContainer}>
-                <Text>Name:</Text>
-                <TextInput
-                  autoCapitalize="none"
-                  style={styles.inputBox}
-                  value={currentInput.name}
-                  onChangeText={(e) => {
-                    setCurrentInput((prev) => {
-                      return {
-                        ...prev,
-                        name: e,
-                      };
-                    });
-                  }}
-                />
-              </View>
-              <View style={styles.inputBoxContainer}>
-              <Text>New Password:</Text>
-                <TextInput
-                  autoCapitalize="none"
-                  style={styles.inputBox}
-                  value={currentInput.password}
-                  onChangeText={(e) => {
-                    setCurrentInput((prev) => {
-                      return {
-                        ...prev,
-                        password: e,
-                      };
-                    });
-                  }}
-                />
-              </View>
-              <View style={styles.inputBoxContainer}>
-              <Text>Confirm Password:</Text>
-                <TextInput
-                  autoCapitalize="none"
-                  style={styles.inputBox}
-                  value={currentInput.confirmPassword}
-                  onChangeText={(e) => {
-                    setCurrentInput((prev) => {
-                      return {
-                        ...prev,
-                        confirmPassword: e,
-                      };
-                    });
-                  }}
-                />
-              </View>
+
+          {/* Profile Picture Section */}
+
+          {/* Change Phone Number */}
+          <Text style={styles.sectionTitle}>Change phone number</Text>
+          <View style={styles.phoneInputContainer}>
+            <View style={styles.countryCode}>
+              <Text style={styles.countryCodeText}>+234</Text>
             </View>
-            <Pressable style={styles.submitContainer}>
-              <Text style={{ fontSize: 14, fontWeight: 600 }}>Submit</Text>
-            </Pressable>
+            <TextInput
+              placeholder="New phone number"
+              style={styles.phoneInput}
+              keyboardType="phone-pad"
+              value={phoneNumber}
+              onChangeText={setPhoneNumber}
+            />
           </View>
+
+          {/* Change Password */}
+          <Text style={styles.sectionTitle}>Change password</Text>
+          <View style={styles.passwordInputContainer}>
+            <TextInput
+              placeholder="Old Password"
+              secureTextEntry
+              style={styles.passwordInput}
+              value={oldPassword}
+              onChangeText={setOldPassword}
+            />
+            <TextInput
+              placeholder="New Password"
+              secureTextEntry
+              style={[styles.passwordInput, {marginLeft: 5}]}
+              value={newPassword}
+              onChangeText={setNewPassword}
+            />
+          </View>
+
+          {/* Change Favorite Meals */}
+          <Text style={styles.sectionTitle}>Change favourite meals</Text>
+          <TextInput
+            placeholder="Replace a favorite meal"
+            style={styles.favMealInput}
+            value={favoriteMeal}
+            onChangeText={setFavoriteMeal}
+          />
         </View>
-      </Modal>
-    </SafeAreaView>
+      </View>
+    </Modal>
   );
 };
 
 export default EditProfileModal;
 
 const styles = StyleSheet.create({
-  modalContainer: {
-    position: "relative",
-  },
-  inner: {
-    height: "100%",
-    backgroundColor: "black",
-    opacity: 0.8,
-  },
-  outer: {
-    backgroundColor: "white",
-    borderRadius: 10,
-    width: "80%",
-    height: "38%",
-    top: "30%",
-    left: "10%",
-    position: "absolute",
-  },
-  ripple: {
-    color: "white",
-    borderless: false,
-  },
-  details: {
+  overlay: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.5)",
     justifyContent: "center",
     alignItems: "center",
-    marginTop: 20,
   },
-  header: {
-    fontFamily: "PoppinsHeader",
-    fontWeight: "700",
-    fontSize: 16,
-  },
-  image: {
-    width: 70,
-    height: 70,
-    borderRadius: 35,
-    marginTop: 10,
-  },
-  about: {
-    paddingHorizontal: 50,
-    fontSize: 12,
-    fontWeight: "400",
-    marginTop: 10,
-    color: "#A6A6A6",
-    textAlign: "center",
-  },
-  whatsapButton: {
-    backgroundColor: "#f2a412",
-    marginTop: 15,
-    borderRadius: 10,
-    paddingHorizontal: 90,
-    paddingVertical: 8,
-  },
-  contactButton: {
-    fontSize: 12,
-    fontWeight: "700",
-  },
-  editProfileTitle: {
-    color: "black",
-    marginTop: 40,
-    fontSize: 20,
-    fontWeight: "600",
-  },
-  inputBox: {
-    color: "black",
-    borderColor: "black",
-    borderWidth: 1,
-    borderRadius: 5,
-    paddingVertical: 3,
-    paddingHorizontal: 10,
-    width: 100,
-    flexGrow: 1
-  },
-  inputsContainer: {
-    display: "flex",
-    gap: 15,
-    marginTop: 15,
-  },
-  editContent: {
-    display: "flex",
+  modalContainer: {
+    backgroundColor: "white",
+    width: "85%",
+    borderRadius: 15,
+    padding: 20,
     alignItems: "center",
   },
-  submitContainer: {
-    marginTop: 20,
-    paddingVertical: 4,
-    paddingHorizontal: 30,
-    backgroundColor: "#f2a412",
-    borderRadius: 7,
+  closeButton: {
+    position: "absolute",
+    top: 15,
+    right: 15,
   },
-  inputBoxContainer: {
+  profileContainer: {
+    marginTop: 10,
+    marginBottom: 10,
+    position: "relative",
+    alignItems: "center",
+  },
+  profileImage: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+  },
+  overlayIcon: {
+    position: "absolute",
+    bottom: 0,
+    right: 0,
+    backgroundColor: "#f2a412",
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  sectionTitle: {
+    fontSize: 14,
+    marginTop: 8,
+    marginBottom: 8,
+    alignSelf: "flex-start",
+  },
+  phoneInputContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#d8d7d0",
+    borderRadius: 8,
+    marginBottom: 12,
+    width: "100%",
+    height: 40,
+  },
+  countryCode: {
+    backgroundColor: "#f2a412",
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 5,
+    marginRight: 10,
+    height: '100%',
     display: 'flex',
-    flexDirection: 'row',
     alignItems: 'center',
-    gap:8,
-  }
+    justifyContent: 'center'
+  },
+  countryCodeText: {
+    color: "black",
+    fontWeight: "bold",
+    fontSize: 12
+  },
+  phoneInput: {
+    flex: 1,
+    fontSize: 12,
+  },
+  passwordInputContainer: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    width: "100%",
+    marginBottom: 12,
+    height: 40
+  },
+  passwordInput: {
+    flex: 1,
+    backgroundColor: "#d8d7d0",
+    padding: 10,
+    borderRadius: 8,
+    fontSize: 12,
+  },
+  favMealInput: {
+    backgroundColor: "#d8d7d0",
+    width: "100%",
+    borderRadius: 8,
+    padding: 10,
+    fontSize: 12,
+    marginBottom: 12,
+    height: 40
+  },
 });

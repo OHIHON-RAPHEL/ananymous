@@ -24,9 +24,9 @@ import lightHealth from '../../assets/images/lightHealth.png';
 import community from '../../assets/images/community.png';
 import lightCommunity from '../../assets/images/lightCommunity.png';
 import DisplayDropDown from '../components/Home/DisplayDropDown';
-import SettingsModal from '../components/Home/SettingsModal';
+import SettingsModal from '../components/Home/MeModal';
 import HealthScoreModal from '../components/Home/HealthScoreModal';
-import CommunityModal from '../components/Home/CommunityModal';
+import CoachesModal from '../components/Home/CoachesModal';
 import CalendarModal from '../components/Home/CalendarModal';
 import MeModal from '../components/Home/MeModal';
 import YoutubeComponent from '../components/Home/YoutubeComponent';
@@ -39,6 +39,7 @@ import UpcomingTasks from '../components/Home/UpcomingTasks';
 import HealthScoreSnapshot from '../components/Home/HealthScoreSnapshot';
 import TodayTasksScreen from '../components/Home/TodayTasksScreen';
 import EditProfileModal from '../components/Home/MeModal/EditProfileModal';
+import CommunityModal from '../components/Home/CommunityModal';
 
 if (
   Platform.OS === 'android' &&
@@ -113,6 +114,7 @@ const HomeScreen = () => {
   const [isHealthScoreModalVisible, setIsHealthScoreModalVisible] =
     useState(false);
   const [isCommunityModalVisible, setIsCommunityModalVisible] = useState(false);
+  const [isCoachesModalVisible, setIsCoachesModalVisible] = useState(false);
   const [isMeModalVisible, setIsMeModalVisible] = useState(false);
   const [editProfileModalShow, setEditProfileModalShow] = useState(false);
 
@@ -310,7 +312,8 @@ const HomeScreen = () => {
                   dropDownIsActive={dropDownIsActive}
                   setDropDownIsActive={setDropDownIsActive}
                 />
-              ) : activeFeature === 'workout' ? (
+              ) : // <YourScreen />
+              activeFeature === 'workout' ? (
                 <YoutubeComponent
                   playing={playing}
                   onStateChanged={onStateChanged}
@@ -330,6 +333,8 @@ const HomeScreen = () => {
             <HealthScoreSnapshot
               textColor={textColor}
               innerTextColor={innerTextColor}
+              isCalendarModalVisible={isCalendarModalVisible}
+              setIsCalendarModalVisible={setIsCalendarModalVisible}
             />
           </Animated.View>
           {/* <View style={styles.checkCalendarContainer}>
@@ -352,7 +357,7 @@ const HomeScreen = () => {
           {/* </ScrollView> */}
         </ScrollView>
       )}
-      <SettingsModal
+      <MeModal
         textColor={textColor}
         innerTextColor={innerTextColor}
         backgroundColoring={backgroundColoring}
@@ -381,14 +386,23 @@ const HomeScreen = () => {
         isHealthScoreModalVisible={isHealthScoreModalVisible}
         setIsHealthScoreModalVisible={setIsHealthScoreModalVisible}
       />
-      <CommunityModal
+      <CoachesModal
         textColor={textColor}
         innerTextColor={innerTextColor}
         backgroundColoring={backgroundColoring}
         innerBackgroundColoring={innerBackgroundColoring}
         isLight={isLight}
+        isCoachesModalVisible={isCoachesModalVisible}
+        setIsCoachesModalVisible={setIsCoachesModalVisible}
+      />
+      <CommunityModal
         isCommunityModalVisible={isCommunityModalVisible}
         setIsCommunityModalVisible={setIsCommunityModalVisible}
+        textColor={textColor}
+        innerTextColor={innerTextColor}
+        backgroundColoring={backgroundColoring}
+        innerBackgroundColoring={innerBackgroundColoring}
+        isLight={isLight}
       />
       <StatusBar
         animated={true}
@@ -412,6 +426,8 @@ const HomeScreen = () => {
         setTodaysTaskShow={setTodaysTaskShow}
         isSettingsModalVisible={isSettingsModalVisible}
         setIsSettingsModalVisible={setIsSettingsModalVisible}
+        isCoachesModalVisible={isCoachesModalVisible}
+        setIsCoachesModalVisible={setIsCoachesModalVisible}
       />
       <EditProfileModal
         editProfileModalShow={editProfileModalShow}
@@ -495,7 +511,7 @@ const styles = StyleSheet.create({
     borderless: false,
   },
   onTaskContainer: {
-    height: 275,
+    minHeight: 275,
   },
 });
 

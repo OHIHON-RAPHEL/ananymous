@@ -1,96 +1,231 @@
 import {
-  View,
-  Modal,
-  StyleSheet,
-  Pressable,
-  ImageBackground,
   Image,
-} from "react-native";
-import Content from "./Content";
-import FitnessTeam from "../../../../assets/images/fitnessTeam2.jpeg";
+  Linking,
+  Modal,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import React from 'react';
+import TextImage from '../../../../assets/images/check.png';
+import FontAwesome from '@expo/vector-icons/FontAwesome';
+
+const communitiesData = [
+  {
+    title: 'No Soda Gang',
+    color: '#c4fddc',
+    image: TextImage,
+  },
+  {
+    title: '10K Daily Steps',
+    color: '#e8a8fa',
+    image: TextImage,
+  },
+  {
+    title: 'No Fried Foods Trybe',
+    color: '#fdd384',
+    image: TextImage,
+  },
+  {
+    title: 'Nutrient Fasting Group',
+    color: '#c4fddc',
+    image: TextImage,
+  },
+];
 
 const CommunityModal = ({
-  isLight,
   isCommunityModalVisible,
   setIsCommunityModalVisible,
   innerTextColor,
   innerBackgroundColoring,
   textColor,
   backgroundColoring,
+  isLight,
 }) => {
   return (
-    <Modal
-      animationType="slide"
-      onRequestClose={() => {
-        console.log("Modal has been closed from navigation.");
-        setIsCommunityModalVisible(!isCommunityModalVisible);
-      }}
-      transparent={true}
-      visible={isCommunityModalVisible}
-    >
-      <Pressable
-        onPress={() => {
+    <>
+      <Modal
+        animationType='slide'
+        onRequestClose={() => {
+          console.log('Modal has been closed from navigation.');
           setIsCommunityModalVisible(!isCommunityModalVisible);
         }}
-        style={[
-          styles.modalContainerBackground,
-          {
-            backgroundColor: isLight
-              ? "rgba(0, 0, 0, 0.58)"
-              : "rgba(0, 0, 0, 0.78)",
-          },
-        ]}
-      ></Pressable>
-
-      <View
-        style={[
-          styles.modalContainer,
-          {
-            backgroundColor: innerBackgroundColoring,
-          },
-        ]}
+        transparent={true}
+        visible={isCommunityModalVisible}
       >
-        <View style={styles.imageContainer}>
-          <Image source={FitnessTeam} style={styles.image} />
+        <Pressable
+          onPress={() => {
+            console.log('Modal has been closed from tap.');
+            setIsCommunityModalVisible(!isCommunityModalVisible);
+          }}
+          style={[
+            styles.modalContainerBackground,
+            {
+              backgroundColor: isLight
+                ? 'rgba(0, 0, 0, 0.58)'
+                : 'rgba(0, 0, 0, 0.78)',
+            },
+          ]}
+        ></Pressable>
+        <View
+          style={[
+            styles.modalContainer,
+            {
+              backgroundColor: innerBackgroundColoring,
+            },
+          ]}
+        >
+          <View>
+            <Text style={[styles.communitiesTitle, { color: innerTextColor }]}>
+              Our Communities
+            </Text>
+            <Text style={[styles.communitiesSub, { color: innerTextColor }]}>
+              Communities and Challenges
+            </Text>
+          </View>
+          <View
+            style={{
+              marginTop: 20,
+              gap: 10,
+              flexWrap: 'wrap',
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+            }}
+          >
+            {communitiesData.map((community, index) => (
+              <Pressable
+                key={index}
+                style={[
+                  styles.communityBox,
+                  { backgroundColor: community.color },
+                ]}
+                android_ripple={styles.ripple}
+              >
+                {/* <Image source={community.image} style={styles.image} /> */}
+                <Text style={styles.communityTitle}>{community.title}</Text>
+              </Pressable>
+            ))}
+          </View>
+          <Pressable
+            onPress={() =>
+              Linking.openURL(
+                'https://chat.whatsapp.com/CjGIIXmod6C3jHm2Ru1Znn'
+              )
+            }
+            android_ripple={styles.ripple}
+            style={[styles.joinButton]}
+          >
+            <Text style={styles.joinButtonText}>
+              Join our Main Community here
+            </Text>
+          </Pressable>
+          <View style={styles.socialIcons}>
+            <View style={styles.iconBox}>
+              <FontAwesome name='facebook' size={16} color='black' />
+            </View>
+            <View style={styles.iconBox}>
+              <FontAwesome name='linkedin' size={16} color='black' />
+            </View>
+            <View style={styles.iconBox}>
+              <FontAwesome name='instagram' size={16} color='black' />
+            </View>
+          </View>
         </View>
-        <Content
-          textColor={textColor}
-          innerTextColor={innerTextColor}
-          backgroundColoring={backgroundColoring}
-          innerBackgroundColoring={innerBackgroundColoring}
-        />
-      </View>
-    </Modal>
+      </Modal>
+    </>
   );
 };
 
+export default CommunityModal;
+
 const styles = StyleSheet.create({
+  modalContainer: {
+    width: '100%',
+    // height: '75%',
+    borderTopRightRadius: 20,
+    borderTopLeftRadius: 20,
+    borderbottomRightRadius: 20,
+    borderbottomLeftRadius: 20,
+    position: 'absolute',
+    // bottom: '-25%',
+    bottom: 0,
+    zIndex: 2,
+    paddingVertical: 40,
+    paddingHorizontal: 25,
+  },
   modalContainerBackground: {
-    position: "absolute",
-    top: 0,
+    position: 'absolute',
+    // top: 0,
+    bottom: 0,
     left: 0,
     right: 0,
-    width: "100%",
-    height: "100%",
+    width: '100%',
+    height: '100%',
     zIndex: 1,
   },
-  modalContainer: {
-    width: "100%",
-    height: "65%",
-    borderTopRightRadius: 50,
-    borderTopLeftRadius: 50,
-    bottom: "-35%",
-    zIndex: 2,
-    overflow: "hidden",
+  communitiesTitle: {
+    fontFamily: 'PoppinsHeader',
+    fontSize: 16,
   },
-  image: {
-    width: "100%",
-    height: "100%",
+  communitiesSub: {
+    fontFamily: 'Poppins',
+    fontSize: 12,
+    marginTop: 3,
   },
-  imageContainer: {
-    width: '100%',
-    height: '47%'
-  }
-});
+  communityBox: {
+    width: '48%',
+    borderRadius: 10,
+    padding: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    borderWidth: 1,
+    borderColor: '#ddd',
+  },
 
-export default CommunityModal;
+  communityTitle: {
+    fontSize: 12,
+    fontWeight: '600',
+    flexShrink: 1,
+  },
+
+  joinButton: {
+    marginTop: 24,
+    backgroundColor: 'black',
+    paddingVertical: 12,
+    borderRadius: 10,
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOpacity: 0.2,
+    shadowOffset: { width: 0, height: 2 },
+    shadowRadius: 3,
+  },
+
+  joinButtonText: {
+    color: '#fff',
+    fontWeight: '600',
+    fontSize: 12,
+  },
+
+  socialIcons: {
+    marginTop: 20,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: 20,
+  },
+
+  iconBox: {
+    width: 35,
+    height: 35,
+    borderRadius: 50,
+    backgroundColor: '#eee',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  ripple: {
+    color: 'white',
+    borderless: false,
+  },
+});

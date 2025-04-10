@@ -4,14 +4,17 @@ import HealthScore from './HealthScore'
 import StepScore from './StepScore'
 import ScheduleScore from './ScheduleScore'
 
-const HealthScoreSnapshot = ({textColor,innerTextColor}) => {
+const HealthScoreSnapshot = ({textColor,innerTextColor,isCalendarModalVisible,setIsCalendarModalVisible}) => {
   return (
     <View style={styles.container}>
       <Text style={{color: textColor,fontSize: 16, fontFamily: "PoppinsHeader"}}>Health Score Snapshot</Text>
       <View style={styles.scoreContainer}>
         <HealthScore innerTextColor={innerTextColor} />
         <StepScore innerTextColor={innerTextColor} />
-        <ScheduleScore />
+        <ScheduleScore
+        isCalendarModalVisible={isCalendarModalVisible}
+        setIsCalendarModalVisible={setIsCalendarModalVisible}
+        />
       </View>
     </View>
   )

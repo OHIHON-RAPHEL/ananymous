@@ -1,19 +1,19 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import React from 'react';
 import Feather from '@expo/vector-icons/Feather';
 import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
 
-const ScheduleScore = () => {
+const ScheduleScore = ({isCalendarModalVisible,setIsCalendarModalVisible}) => {
   return (
     <View style={styles.container}>
       <View style={{ marginLeft: 8, marginTop: 5 }}>
         <Text style={{ fontSize: 22, fontWeight: 'bold' }}>30</Text>
         <Text style={{ fontSize: 12 }}>Day Plan</Text>
       </View>
-      <View style={styles.arrowBox}>
+      <Pressable onPress={() => setIsCalendarModalVisible(!isCalendarModalVisible)} android_ripple={styles.ripple} style={styles.arrowBox}>
         <Feather name='arrow-up-right' size={20} color='black' />
         {/* <FontAwesome6 name="location-arrow" size={16} color="black" /> */}
-      </View>
+      </Pressable>
       <View style={styles.dayBox}>
         <Text style={{fontWeight: 'bold'}}>Day</Text>
         <Text style={{color: "#f2a412", fontWeight: 'bold', fontSize: 18}}>5/30</Text>
@@ -56,5 +56,9 @@ const styles = StyleSheet.create({
     borderRadius: 15,
     alignItems: 'center',
     justifyContent: 'center'
+  },
+  ripple: {
+    color: 'grey',
+    borderless: false,
   }
 });

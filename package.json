@@ -42,6 +42,7 @@
     "react-native-background-timer": "^2.4.1",
     "react-native-calendars": "1.1300.0",
     "react-native-circular-progress": "^1.4.0",
+    "react-native-collapsible": "^1.6.2",
     "react-native-elements": "3.4.3",
     "react-native-gesture-handler": "^2.21.2",
     "react-native-google-fit": "0.20.0",
@@ -56,6 +57,7 @@
     "react-native-webview": "13.8.6",
     "react-native-youtube-iframe": "2.3.0",
     "swiper": "10.0.4",
+    "typescript": "~5.3.3",
     "uuid": "9.0.1"
   },
   "devDependencies": {

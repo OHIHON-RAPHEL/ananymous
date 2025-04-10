@@ -15,14 +15,19 @@ const BottomNav = ({
   setIsMeModalVisible,
   setTodaysTaskShow,
   setIsSettingsModalVisible,
-  isSettingsModalVisible
+  isSettingsModalVisible,
+  isCoachesModalVisible,
+  setIsCoachesModalVisible
 }) => {
   const navigation = useNavigation();
   return (
     <View style={styles.navContainer}>
       <Pressable
+        // onPress={() =>
+        //   Linking.openURL('https://chat.whatsapp.com/CjGIIXmod6C3jHm2Ru1Znn')
+        // }
         onPress={() =>
-          Linking.openURL('https://chat.whatsapp.com/CjGIIXmod6C3jHm2Ru1Znn')
+          setIsCommunityModalVisible(!isCommunityModalVisible)
         }
         android_ripple={styles.ripple}
         style={styles.navItem}
@@ -46,7 +51,7 @@ const BottomNav = ({
         <FontAwesome name='home' size={35} color='black' />
       </Pressable>
       <Pressable
-        onPress={() => setIsCommunityModalVisible(!isCommunityModalVisible)}
+        onPress={() => setIsCoachesModalVisible(!isCoachesModalVisible)}
         android_ripple={styles.ripple}
         style={styles.navItem}
       >

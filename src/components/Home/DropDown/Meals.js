@@ -5,76 +5,11 @@ import uncookedRice from '../../../../assets/images/uncooked_rice.jpeg';
 import greenVeggies from '../../../../assets/images/greenVeggies.jpeg';
 import grilledChicken from '../../../../assets/images/grilledChicken2.jpeg';
 import Svg, { Circle } from 'react-native-svg';
-
-const nutritionalContent = [
-  {
-    name: 'Rice',
-    image: uncookedRice,
-    calories: '270',
-    carbs: '100',
-    proteins: '2',
-    fats: '0.5',
-    dietaryFibre: '4',
-  },
-  {
-    name: 'Stir fried veggies',
-    image: greenVeggies,
-    calories: '100',
-    carbs: '10',
-    proteins: '2',
-    fats: '1',
-    dietaryFibre: '4',
-  },
-  {
-    name: 'Grilled Chicken',
-    image: grilledChicken,
-    calories: '270',
-    carbs: '100',
-    proteins: '2',
-    fats: '0.5',
-    dietaryFibre: '4',
-  },
-  {
-    name: 'Grilled Chicken',
-    image: grilledChicken,
-    calories: '270',
-    carbs: '100',
-    proteins: '2',
-    fats: '0.5',
-    dietaryFibre: '4',
-  },
-  {
-    name: 'Grilled Chicken',
-    image: grilledChicken,
-    calories: '270',
-    carbs: '100',
-    proteins: '2',
-    fats: '0.5',
-    dietaryFibre: '4',
-  },
-  {
-    name: 'Grilled Chicken',
-    image: grilledChicken,
-    calories: '270',
-    carbs: '100',
-    proteins: '2',
-    fats: '0.5',
-    dietaryFibre: '4',
-  },
-  {
-    name: 'Grilled Chicken',
-    image: grilledChicken,
-    calories: '270',
-    carbs: '100',
-    proteins: '2',
-    fats: '0.5',
-    dietaryFibre: '4',
-  },
-];
+import { Video } from 'expo-av';
 
 const Meals = ({ meal, innerTextColor }) => {
   return (
-    <View style={{ flex: 1,gap: 15 }}>
+    <View style={{ flex: 1, gap: 15 }}>
       {/* <Text style={[styles.content, { color: innerTextColor }]}>
         {meal?.basemeal.serving_size.portionSizes}{' '}
         {meal?.basemeal.serving_size.unitOfMeasurement} of {meal?.basemeal.name}{' '}
@@ -172,48 +107,51 @@ const Meals = ({ meal, innerTextColor }) => {
         </Text>
       </View>
       <View style={styles.nutritionContainer}>
-        {nutritionalContent.map((nutrition, index) => (
-          <View key={index} style={styles.mainMealContainer}>
-            <Image
-              style={styles.mealImage}
-              source={nutrition.image}
-              alt='rice image'
-            />
-            <View style={{ width: '75%' }}>
-              <Text style={{ fontFamily: 'Poppins', fontSize: 10 }}>
-                Calorie content:{' '}
-                <Text style={{ fontWeight: 700 }}>
-                  {nutrition.calories}kcal
-                </Text>
-                , carbs:{' '}
-                <Text style={{ fontWeight: 700 }}>{nutrition.carbs}g</Text>,
-                proteins:{' '}
-                <Text style={{ fontWeight: 700 }}>{nutrition.proteins}g</Text>,
-                fats: <Text style={{ fontWeight: 700 }}>{nutrition.fats}g</Text>
-                , dietary-fiber:{' '}
-                <Text style={{ fontWeight: 700 }}>
-                  {nutrition.dietaryFibre}g
-                </Text>
-              </Text>
-            </View>
-            <View style={styles.nutritionNameBox}>
-              <Text style={{ fontSize: 10, fontFamily: 'PoppinsHeader' }}>
-                {nutrition.name}
-              </Text>
-            </View>
-            <View style={styles.idNum}>
-              <Text
-                style={{
-                  color: 'white',
-                  fontSize: 8,
-                  fontFamily: 'PoppinsHeader',
-                }}
-              >
-                {index + 1}
-              </Text>
+        <View style={styles.mainMealContainer}>
+          <View style={styles.servingBox}>
+            <Text style={{ fontFamily: 'PoppinsHeader',fontSize: 12 }}>Serving Size</Text>
+            <View style={styles.circleContainer}>
+              <Svg width={50} height={50}>
+                <Circle
+                  cx={25}
+                  cy={25}
+                  r={20}
+                  stroke='#F2A412'
+                  strokeWidth={2}
+                  fill='none'
+                  strokeDasharray={[2, 6]}
+                />
+              </Svg>
+              {/* Absolutely positioned text on top of the SVG */}
+              <View style={styles.textOverlay}>
+                <View style={styles.calorieTextContainer}>
+                  <Text style={styles.numberText}>500</Text>
+                  <Text style={styles.labelText}>grams</Text>
+                </View>
+              </View>
             </View>
           </View>
-        ))}
+          <View style={{ width: '60%',paddingRight: 4 }}>
+            <Text style={{ fontFamily: 'Poppins', fontSize: 10 }}>
+              Calorie content: <Text style={{ fontWeight: 700 }}>350kcal</Text>,
+              carbs: <Text style={{ fontWeight: 700 }}>100g</Text>, proteins:{' '}
+              <Text style={{ fontWeight: 700 }}>70g</Text>, fats:{' '}
+              <Text style={{ fontWeight: 700 }}>80g</Text>, dietary-fiber:{' '}
+              <Text style={{ fontWeight: 700 }}>10g</Text>
+            </Text>
+          </View>
+          <View style={styles.nutritionNameBox}>
+            <Text
+              style={{
+                fontSize: 10,
+                fontFamily: 'PoppinsHeader',
+                color: 'white',
+              }}
+            >
+              Macro Nutrients
+            </Text>
+          </View>
+        </View>
       </View>
     </View>
   );
@@ -225,7 +163,6 @@ const styles = StyleSheet.create({
     textAlign: 'left',
   },
   mainMealContainer: {
-    height: 60,
     width: '100%',
     backgroundColor: '#f9f9f9',
     borderBottomRightRadius: 13,
@@ -267,29 +204,29 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     gap: 15,
     position: 'relative',
-    marginVertical: 7,
+    marginVertical: 5,
   },
   nutritionNameBox: {
     width: '35%',
     height: 15,
-    backgroundColor: '#F2A412',
+    backgroundColor: 'black',
     position: 'absolute',
     right: 0,
     top: 0,
-    borderBottomLeftRadius: 10,
+    borderBottomLeftRadius: 4,
     zIndex: 10,
     justifyContent: 'center',
     alignItems: 'flex-end',
     paddingRight: 6,
   },
-  idNum: {
-    position: 'absolute',
-    left: 0,
-    top: 0,
-    backgroundColor: 'black',
-    paddingHorizontal: 7,
-    paddingVertical: 1,
-    borderBottomRightRadius: 10,
+  servingBox: {
+    height: '100%',
+    backgroundColor: "#c4fddc",
+    paddingHorizontal: 15,
+    paddingVertical: 5,
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
   },
 });
 

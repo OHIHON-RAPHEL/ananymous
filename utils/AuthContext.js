@@ -1,10 +1,10 @@
 // import { View, Text } from 'react-native';
-import React, { createContext, useEffect, useState } from "react";
-import { BASE_URL } from "./config";
-import Axios from "axios";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import { jwtDecode } from "jwt-decode";
-import "core-js/stable/atob";
+import React, { createContext, useEffect, useState } from 'react';
+import { BASE_URL } from './config';
+import Axios from 'axios';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { jwtDecode } from 'jwt-decode';
+import 'core-js/stable/atob';
 
 export const AuthContext = createContext();
 
@@ -33,7 +33,7 @@ export const AuthProvider = ({ children }) => {
         passwordConfirm,
       });
       console.log(data);
-      AsyncStorage.setItem("temporaryUserData", JSON.stringify(data));
+      AsyncStorage.setItem('temporaryUserData', JSON.stringify(data));
       // const decoded = jwtDecode(data.token);
       // AsyncStorage.setItem('userID', decoded._id);
       // setUserToken(data.token);
@@ -57,9 +57,9 @@ export const AuthProvider = ({ children }) => {
         userId,
       });
       const decoded = jwtDecode(data.token);
-      AsyncStorage.setItem("userID", decoded._id);
+      AsyncStorage.setItem('userID', decoded._id);
       setUserToken(data.token);
-      await AsyncStorage.setItem("user", data.token);
+      await AsyncStorage.setItem('user', data.token);
     } catch (error) {
       throw new Error(err.response.data.message);
     }
@@ -78,10 +78,10 @@ export const AuthProvider = ({ children }) => {
       });
       console.log(data);
       const decoded = jwtDecode(data.token);
-      AsyncStorage.setItem("userID", decoded._id);
+      AsyncStorage.setItem('userID', decoded._id);
       // setUserToken(data.token);
-      await AsyncStorage.setItem("user", data.token);
-      await AsyncStorage.setItem("userData", JSON.stringify(data));
+      await AsyncStorage.setItem('user', data.token);
+      await AsyncStorage.setItem('userData', JSON.stringify(data));
       setIsLoading(false);
     } catch (err) {
       setIsLoading(false);
@@ -91,7 +91,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   const registerUser = async () => {
-    const dataToken = await AsyncStorage.getItem("user");
+    const dataToken = await AsyncStorage.getItem('user');
     setUserToken(dataToken);
   };
 
@@ -105,13 +105,13 @@ export const AuthProvider = ({ children }) => {
           email,
           password,
         },
-        { headers: { "Content-type": "application/json" } }
+        { headers: { 'Content-type': 'application/json' } }
       );
       const decoded = jwtDecode(data.token);
-      AsyncStorage.setItem("userID", decoded._id);
+      AsyncStorage.setItem('userID', decoded._id);
       setUserToken(data.token);
-      await AsyncStorage.setItem("user", data.token);
-      await AsyncStorage.setItem("userData", JSON.stringify(data))
+      await AsyncStorage.setItem('user', data.token);
+      await AsyncStorage.setItem('userData', JSON.stringify(data));
       setIsLoading(false);
     } catch (err) {
       setIsLoading(false);
@@ -127,11 +127,11 @@ export const AuthProvider = ({ children }) => {
         const {
           data: { status },
         } = await Axios.get(`${BASE_URL}/users/logout`);
-        if (status === "success") {
+        if (status === 'success') {
           setUserToken(null);
-
-          await AsyncStorage.removeItem("user");
-          await AsyncStorage.removeItem("userID");
+          await AsyncStorage.removeItem('userData');
+          await AsyncStorage.removeItem('user');
+          await AsyncStorage.removeItem('userID');
         }
         setIsLoading(false);
       }, 2000);
@@ -221,7 +221,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   const getFastingPlan = async (ID) => {
-    const token = "fkwuf28f23fhjjds";
+    const token = 'fkwuf28f23fhjjds';
     try {
       setIsLoading(true);
       const { data } = await Axios.get(
@@ -287,29 +287,38 @@ export const AuthProvider = ({ children }) => {
 
   const getSuggestedWorkouts = async () => {
     try {
-      const {data} = await Axios.get(`${BASE_URL}/workouts/sugested-workouts`)
-      return data
+      const { data } = await Axios.get(
+        `${BASE_URL}/workouts/sugested-workouts`
+      );
+      return data;
     } catch (error) {
       throw new Error(error);
     }
-  }
+  };
 
   const getHealthScore = async (id) => {
     try {
-      const {data} = await Axios.get(`${BASE_URL}/healthscore/calculateHealthScore/${id}`)
-      return data
+      const { data } = await Axios.get(
+        `${BASE_URL}/healthscore/calculateHealthScore/${id}`
+      );
+      return data;
     } catch (error) {
-      throw new Error(error)
+      throw new Error(error);
     }
-  }
+  };
 
   useEffect(() => {
     const isLoggedIn = async () => {
       try {
         setIsLoading(true);
-        let userToken = await AsyncStorage.getItem("user");
-
-        setUserToken(userToken);
+        let userToken = await AsyncStorage.getItem('user');
+        let checkGoogleDone = await AsyncStorage.getItem('googleAuthDone');
+        if (checkGoogleDone === 'yes') {
+          setUserToken(null)
+        }
+        else {
+          setUserToken(userToken);
+        }
         setIsLoading(false);
       } catch (err) {
         console.warn(err);
@@ -328,8 +337,10 @@ export const AuthProvider = ({ children }) => {
         signUp,
         logout,
         userToken,
+        setUserToken,
         loading,
         googleLoading,
+        setGoogleLoading,
         signIn,
         forgotPassword,
         getMealPlan,

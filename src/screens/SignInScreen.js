@@ -15,7 +15,7 @@ import Input from '../components/SignIn/Input';
 import SignInButton from '../components/SignIn/SignInButton';
 import { useNavigation } from '@react-navigation/native';
 import { Platform } from 'react-native';
-import SignInWithGoogleButton from '../components/SignIn/SignInWithGoogleButton/index';
+// import SignInWithGoogleButton from '../components/SignIn/SignInWithGoogleButton/index';
 
 const SignInScreen = () => {
   const [currentInput, setCurrentInput] = useState({
@@ -51,8 +51,8 @@ const SignInScreen = () => {
                 setCurrentInput={setCurrentInput}
                 setIsInputEmpty={setIsInputEmpty}
               />
-              <Text style={{ color: 'white' }}>OR</Text>
-              <SignInWithGoogleButton />
+              {/* <Text style={{ color: 'white' }}>OR</Text>
+              <SignInWithGoogleButton /> */}
             </View>
             {/* </KeyboardAwareScrollView> */}
 

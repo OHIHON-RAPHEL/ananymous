@@ -16,7 +16,7 @@ import SignUpInput from '../components/SignUp/SignUpInput';
 import SignUpButton from '../components/SignUp/SignUpButton';
 import QuestionScreen from './QuestionScreen';
 import { Platform } from 'react-native';
-import SignUpWithGoogleButton from '../components/SignUp/SignUpWithGoogleButton';
+// import SignUpWithGoogleButton from '../components/SignUp/SignUpWithGoogleButton';
 
 const SignUpScreen = () => {
   const [currentInput, setCurrentInput] = useState({
@@ -57,8 +57,8 @@ const SignUpScreen = () => {
               setIsInputEmpty={setIsInputEmpty}
               setIsSignUp={setIsSignUp}
             />
-              <Text style={{ color: 'white' }}>OR</Text>
-              <SignUpWithGoogleButton />
+              {/* <Text style={{ color: 'white' }}>OR</Text>
+              <SignUpWithGoogleButton /> */}
             </View>
             <Pressable
               onPress={() => {

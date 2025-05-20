@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, Image, Pressable } from 'react-native';
+
 import highBloodSugar from '../../../../../assets/images/highbloodsugar.png';
 import highBloodPressure from '../../../../../assets/images/highbloodpressure.png';
 import diabetes from '../../../../../assets/images/diabetes.png';

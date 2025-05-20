@@ -22,7 +22,7 @@ export default function StepCounter({ innerTextColor, textColor }) {
       if (result) {
         subscription = Accelerometer.addListener((accelerometerData) => {
           const { y } = accelerometerData;
-          const threshold = 0.1;
+          const threshold = 0.9;
           const timestamp = new Date().getTime();
           if (
             Math.abs(y - lastY) > threshold &&

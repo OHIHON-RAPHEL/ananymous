@@ -1,7 +1,11 @@
 import * as React from "react";
-import { NavigationContainer } from "@react-navigation/native";
+import { NavigationContainer, TabActions } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
-import { createStackNavigator, CardStyleInterpolators, TransitionSpecs } from "@react-navigation/stack";
+import {
+  createStackNavigator,
+  CardStyleInterpolators,
+  TransitionSpecs,
+} from "@react-navigation/stack";
 import { View, Text } from "react-native";
 import TextScreen from "../screens/TextScreen";
 import { useContext } from "react";
@@ -25,11 +29,15 @@ import GeneratingPlan from "../screens/onBoardingScreens/GeneratingPlan";
 import FitHome from "../screens/onBoardingScreens/FitHome";
 import MealPlans from "../screens/onBoardingScreens/MealPlans";
 import PracticeFasting from "../screens/onBoardingScreens/PracticeFasting";
-
+import CommunityModal from "../components/Home/CommunityModal";
+import { CommunityScreen } from "../screens/BottomScreen/Community/CommunityScreen";
+import HealthScore from "../screens/BottomScreen/HealthScore/HealthScore";
+import HealthScoreSnapshot from "../components/Home/HealthScoreSnapshot";
+import { BottomNavigator } from "./TabNavigation/BottomNavigator";
 const Stack = createStackNavigator();
 
 const horizontalAnimation = {
-  gestureDirection: 'horizontal',
+  gestureDirection: "horizontal",
   transitionSpec: {
     open: TransitionSpecs.TransitionIOSSpec,
     close: TransitionSpecs.TransitionIOSSpec,
@@ -39,7 +47,10 @@ const horizontalAnimation = {
 
 const Access = ({ index, setIndex }) => {
   return (
-    <Stack.Navigator screenOptions={horizontalAnimation}>
+    <Stack.Navigator
+      screenOptions={horizontalAnimation}
+      initialRouteName="Home"
+    >
       <Stack.Screen
         name="Start"
         // component={StartScreen}
@@ -100,26 +111,26 @@ const Access = ({ index, setIndex }) => {
           header: () => "",
         }}
       />
-      <Stack.Screen 
-      name="fitHome"
-      component={FitHome}
-      options={{
-        header: () => "",
-      }}
+      <Stack.Screen
+        name="fitHome"
+        component={FitHome}
+        options={{
+          header: () => "",
+        }}
       />
-      <Stack.Screen 
-      name="mealPlans"
-      component={MealPlans}
-      options={{
-        header: () => "",
-      }}
+      <Stack.Screen
+        name="mealPlans"
+        component={MealPlans}
+        options={{
+          header: () => <BackComponentHeader text={"Home"} back={true} />,
+        }}
       />
-      <Stack.Screen 
-      name="practiceFasting"
-      component={PracticeFasting}
-      options={{
-        header: () => "",
-      }}
+      <Stack.Screen
+        name="practiceFasting"
+        component={PracticeFasting}
+        options={{
+          header: () => "",
+        }}
       />
     </Stack.Navigator>
   );
@@ -127,14 +138,30 @@ const Access = ({ index, setIndex }) => {
 
 const AppContent = () => {
   return (
-    <Stack.Navigator screenOptions={horizontalAnimation}>
-      <Stack.Screen
+    <Stack.Navigator
+      screenOptions={horizontalAnimation}
+      initialRouteName="Main"
+    >
+      {/*   <Stack.Screen
         name="Home"
         component={HomeScreen}
+        // component={CommunityScreen}
+         //  component={BottomNavigator}
         options={{
           header: () => {},
         }}
       />
+      */}
+
+      <Stack.Screen
+        name="Tab"
+        component={BottomNavigator}
+        options={{
+          headerShown: false,
+        }}
+      />
+
+      <Stack.Screen name="Community" component={CommunityScreen} />
     </Stack.Navigator>
   );
 };
@@ -144,7 +171,7 @@ const Navigator = () => {
 
   return (
     <NavigationContainer>
-      {userToken === null ? (
+      {userToken == null ? (
         <Access index={index} setIndex={setIndex} />
       ) : (
         <AppContent />

@@ -5,7 +5,9 @@ import {
   Pressable,
   Text,
   ImageBackground,
+  
 } from 'react-native';
+import { useCallback } from 'react';
 import healthScore from '../../../../assets/images/healthScore.png';
 import Content from './Content';
 
@@ -17,6 +19,8 @@ const HealthScoreModal = ({
   innerBackgroundColoring,
   textColor,
   backgroundColoring,
+  Navigation
+
 }) => {
 
   return (
@@ -43,6 +47,7 @@ const HealthScoreModal = ({
           },
         ]}
       ></Pressable>
+      
       <View
         style={[
           styles.modalContainer,
@@ -59,7 +64,10 @@ const HealthScoreModal = ({
             innerBackgroundColoring={innerBackgroundColoring}
           />
         {/* </ImageBackground> */}
+
+        
       </View>
+
     </Modal>
   );
 };
@@ -72,12 +80,12 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     width: ' 100%',
-    height: '100%',
+    height: '20%',
     zIndex: 1,
   },
   modalContainer: {
     width: '100%',
-    // height: '65%',
+     height: '65%',
     borderTopRightRadius: 50,
     borderTopLeftRadius: 50,
     // bottom: '-35%',
@@ -91,6 +99,14 @@ const styles = StyleSheet.create({
     width:'100%',
     height: 600,
   },
+  backBtn:{
+    paddingHorizontal:10,
+    paddingVertical:20,
+    backgroundColor: '#eee',
+    margin:20,
+    borderRadius:10,
+    justifyContent: 'center'
+  }
 });
 
 export default HealthScoreModal;

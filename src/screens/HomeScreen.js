@@ -1,4 +1,4 @@
-import { StatusBar } from 'expo-status-bar';
+import { StatusBar } from "expo-status-bar";
 import {
   View,
   Text,
@@ -9,40 +9,41 @@ import {
   UIManager,
   LayoutAnimation,
   Animated,
-} from 'react-native';
-import HomeHeader from '../components/Home/HomeHeader';
-import HomeMessage from '../components/Home/HomeMessage';
-import { useCallback, useEffect, useState } from 'react';
-import Timer from '../components/Home/Timer';
-import StartFastingBtn from '../components/Home/StartFastingBtn';
-import Tasks from '../components/Home/Tasks';
+} from "react-native";
+import HomeHeader from "../components/Home/HomeHeader";
+import HomeMessage from "../components/Home/HomeMessage";
+import { useCallback, useEffect, useState } from "react";
+import Timer from "../components/Home/Timer";
+import StartFastingBtn from "../components/Home/StartFastingBtn";
+import Tasks from "../components/Home/Tasks";
 // import { FontAwesomeIcon } from "@fortawesome/react-native-fontawesome";
 // import { faArrowRight } from "@fortawesome/free-solid-svg-icons";
-import HomeTab from '../components/Home/HomeTab';
-import health from '../../assets/images/health.png';
-import lightHealth from '../../assets/images/lightHealth.png';
-import community from '../../assets/images/community.png';
-import lightCommunity from '../../assets/images/lightCommunity.png';
-import DisplayDropDown from '../components/Home/DisplayDropDown';
-import SettingsModal from '../components/Home/MeModal';
-import HealthScoreModal from '../components/Home/HealthScoreModal';
-import CoachesModal from '../components/Home/CoachesModal';
-import CalendarModal from '../components/Home/CalendarModal';
-import MeModal from '../components/Home/MeModal';
-import YoutubeComponent from '../components/Home/YoutubeComponent';
-import { Platform } from 'react-native';
-import BottomNav from '../components/Home/BottomNav';
-import CalendarTabOne from '../components/Home/CheckCalendarComponents/CalendarTabOne';
-import CalendarTabTwo from '../components/Home/CheckCalendarComponents/CalendarTabTwo';
-import TodayTasks from '../components/Home/TodayTasks';
-import UpcomingTasks from '../components/Home/UpcomingTasks';
-import HealthScoreSnapshot from '../components/Home/HealthScoreSnapshot';
-import TodayTasksScreen from '../components/Home/TodayTasksScreen';
-import EditProfileModal from '../components/Home/MeModal/EditProfileModal';
-import CommunityModal from '../components/Home/CommunityModal';
+import HomeTab from "../components/Home/HomeTab";
+import health from "../../assets/images/health.png";
+import lightHealth from "../../assets/images/lightHealth.png";
+import community from "../../assets/images/community.png";
+import lightCommunity from "../../assets/images/lightCommunity.png";
+import DisplayDropDown from "../components/Home/DisplayDropDown";
+import SettingsModal from "../components/Home/MeModal";
+import HealthScoreModal from "../components/Home/HealthScoreModal";
+import CoachesModal from "../components/Home/CoachesModal";
+import CalendarModal from "../components/Home/CalendarModal";
+import MeModal from "../components/Home/MeModal";
+import YoutubeComponent from "../components/Home/YoutubeComponent";
+import { Platform } from "react-native";
+import BottomNav from "../components/Home/BottomNav";
+import CalendarTabOne from "../components/Home/CheckCalendarComponents/CalendarTabOne";
+import CalendarTabTwo from "../components/Home/CheckCalendarComponents/CalendarTabTwo";
+import TodayTasks from "../components/Home/TodayTasks";
+import UpcomingTasks from "../components/Home/UpcomingTasks";
+import HealthScoreSnapshot from "../components/Home/HealthScoreSnapshot";
+import TodayTasksScreen from "../components/Home/TodayTasksScreen";
+import EditProfileModal from "../components/Home/MeModal/EditProfileModal";
+import CommunityModal from "../components/Home/CommunityModal";
+import { CommunityScreen } from "./BottomScreen/Community/CommunityScreen";
 
 if (
-  Platform.OS === 'android' &&
+  Platform.OS === "android" &&
   UIManager.setLayoutAnimationEnabledExperimental
 ) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
@@ -53,16 +54,16 @@ const HomeScreen = () => {
 
   //General Values
   const [isLight, setIsLight] = useState(false);
-  let textColor = isLight ? 'black' : 'white';
-  let textColor2 = isLight ? 'black' : '#A6A6A6';
-  let innerTextColor = isLight ? 'white' : 'black';
-  let backgroundColoring = isLight ? 'white' : 'black';
-  let innerBackgroundColoring = isLight ? 'black' : 'white';
+  let textColor = isLight ? "black" : "white";
+  let textColor2 = isLight ? "black" : "#A6A6A6";
+  let innerTextColor = isLight ? "white" : "black";
+  let backgroundColoring = isLight ? "white" : "black";
+  let innerBackgroundColoring = isLight ? "black" : "white";
   const [refreshing, setRefreshing] = useState(false);
   let [amountOfVideoEndedCounter, setAmountOfVideoEndedCounter] = useState(0);
   const [todaysTaskShow, setTodaysTaskShow] = useState(false);
 
-  const [activeFeature, setActiveFeature] = useState('workout');
+  const [activeFeature, setActiveFeature] = useState("workout");
 
   // Timer
   // let [seconds, setSeconds] = useState(0);
@@ -117,6 +118,7 @@ const HomeScreen = () => {
   const [isCoachesModalVisible, setIsCoachesModalVisible] = useState(false);
   const [isMeModalVisible, setIsMeModalVisible] = useState(false);
   const [editProfileModalShow, setEditProfileModalShow] = useState(false);
+  const [isCancelModal, setIsCancelModal] = useState(false);
 
   // DropDown
   const [dropDownIsActive, setDropDownIsActive] = useState({
@@ -150,7 +152,7 @@ const HomeScreen = () => {
   // }, []);
 
   const onStateChanged = useCallback((state) => {
-    if (state === 'ended') {
+    if (state === "ended") {
       setAmountOfVideoEndedCounter(amountOfVideoEndedCounter++);
       // onVideoEnded(
       //   videoIds[amountOfVideoEndedCounter]?.videoId,
@@ -160,7 +162,7 @@ const HomeScreen = () => {
         `Time to eat. Make sure to follow the Fitness Space Portion Control Guide and the Fitness Space Meal Plan Guide.`
       );
     }
-    if (state === 'playing') setPlaying(true);
+    if (state === "playing") setPlaying(true);
   }, []);
 
   // UseEffect
@@ -232,7 +234,7 @@ const HomeScreen = () => {
 
   return (
     <View
-      style={{ height: '100%', position: 'relative', backgroundColor: 'black' }}
+      style={{ height: "100%", position: "relative", backgroundColor: "black" }}
     >
       <HomeHeader
         backgroundColoring={backgroundColoring}
@@ -275,7 +277,7 @@ const HomeScreen = () => {
           >
             <UpcomingTasks textColor={textColor} />
             <View style={styles.onTaskContainer}>
-              {activeFeature === 'fasting' ? (
+              {activeFeature === "fasting" ? (
                 <View style={styles.timerBackground}>
                   <Timer
                     textColor={textColor}
@@ -304,7 +306,7 @@ const HomeScreen = () => {
                     setWasRunning={setWasRunning}
                   />
                 </View>
-              ) : activeFeature === 'mealplan' ? (
+              ) : activeFeature === "mealplan" ? (
                 <DisplayDropDown
                   innerTextColor={innerTextColor}
                   innerBackgroundColoring={innerBackgroundColoring}
@@ -313,7 +315,7 @@ const HomeScreen = () => {
                   setDropDownIsActive={setDropDownIsActive}
                 />
               ) : // <YourScreen />
-              activeFeature === 'workout' ? (
+              activeFeature === "workout" ? (
                 <YoutubeComponent
                   playing={playing}
                   onStateChanged={onStateChanged}
@@ -357,6 +359,7 @@ const HomeScreen = () => {
           {/* </ScrollView> */}
         </ScrollView>
       )}
+      {/*
       <MeModal
         textColor={textColor}
         innerTextColor={innerTextColor}
@@ -385,7 +388,9 @@ const HomeScreen = () => {
         isLight={isLight}
         isHealthScoreModalVisible={isHealthScoreModalVisible}
         setIsHealthScoreModalVisible={setIsHealthScoreModalVisible}
+
       />
+      
       <CoachesModal
         textColor={textColor}
         innerTextColor={innerTextColor}
@@ -395,6 +400,7 @@ const HomeScreen = () => {
         isCoachesModalVisible={isCoachesModalVisible}
         setIsCoachesModalVisible={setIsCoachesModalVisible}
       />
+      
       <CommunityModal
         isCommunityModalVisible={isCommunityModalVisible}
         setIsCommunityModalVisible={setIsCommunityModalVisible}
@@ -404,6 +410,8 @@ const HomeScreen = () => {
         innerBackgroundColoring={innerBackgroundColoring}
         isLight={isLight}
       />
+      
+      
       <StatusBar
         animated={true}
         backgroundColor={
@@ -432,7 +440,7 @@ const HomeScreen = () => {
       <EditProfileModal
         editProfileModalShow={editProfileModalShow}
         setEditProfileModalShow={setEditProfileModalShow}
-      />
+      /> */}
     </View>
   );
 };
@@ -442,7 +450,7 @@ const styles = StyleSheet.create({
     // height: "100%",
     paddingBottom: 40,
     marginTop: 10,
-    overflow: 'hidden',
+    overflow: "hidden",
     // height: 200,
     // backgroundColor: 'red'
   },
@@ -454,36 +462,36 @@ const styles = StyleSheet.create({
   timerBackground: {
     borderRadius: 12,
     height: 183,
-    width: '90%',
-    overflow: 'hidden',
+    width: "90%",
+    overflow: "hidden",
   },
   fullCalendarContainer: {
-    display: 'flex',
-    flexDirection: 'row',
+    display: "flex",
+    flexDirection: "row",
     marginTop: 20,
     marginLeft: 12,
     gap: 7,
     padding: 10,
-    alignItems: 'center',
+    alignItems: "center",
     // width: "50%",
     // backgroundColor: 'red'
   },
   fullCalenderText: {
     fontSize: 15,
-    fontFamily: 'PoppinsHeader',
+    fontFamily: "PoppinsHeader",
   },
   HomeTabs: {
-    flexDirection: 'row',
+    flexDirection: "row",
     marginTop: 20,
     marginBottom: 30,
-    width: '100%',
-    justifyContent: 'space-between',
+    width: "100%",
+    justifyContent: "space-between",
     marginHorizontal: 20,
-    backgroundColor: 'red',
+    backgroundColor: "red",
   },
   scrollContainer: {
-    flexDirection: 'row',
-    width: '100%',
+    flexDirection: "row",
+    width: "100%",
     paddingBottom: 40,
   },
   checkCalendarContainer: {
@@ -491,23 +499,23 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
   },
   checkCalendarText: {
-    color: 'white',
+    color: "white",
     fontSize: 22,
-    fontWeight: '600',
-    fontFamily: 'PoppinsHeader',
+    fontWeight: "600",
+    fontFamily: "PoppinsHeader",
   },
   calendarTabContainer: {
-    width: '100%',
+    width: "100%",
     height: 170,
     paddingHorizontal: 20,
-    display: 'flex',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    display: "flex",
+    flexDirection: "row",
+    justifyContent: "space-between",
     marginBottom: 95,
     marginTop: 15,
   },
   ripple: {
-    color: 'black',
+    color: "black",
     borderless: false,
   },
   onTaskContainer: {

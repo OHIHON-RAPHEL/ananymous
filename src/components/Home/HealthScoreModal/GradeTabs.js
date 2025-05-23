@@ -46,6 +46,7 @@ const styles = StyleSheet.create({
     // overflow: 'hidden',
     flexDirection: 'row',
     alignItems: 'center',
+    gap:2
   },
 });
 

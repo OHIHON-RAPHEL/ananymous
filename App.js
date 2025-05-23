@@ -24,16 +24,19 @@ export default function App() {
   }, [fontsLoaded, fontError]);
 
   if (!fontsLoaded && !fontError) {
-    return null;
+    return null;                   
   }
 
   return (
-    <RootSiblingParent>
+    
+    <RootSiblingParent> 
       <View style={styles.container} onLayout={onLayoutRootView}>
-        <Navigator />
+        <Navigator /> 
+   
         <Toast />
       </View>
     </RootSiblingParent>
+  
   );
 }
 

@@ -1,12 +1,7 @@
-import { View, Text, StyleSheet } from 'react-native';
-import Lists from './Lists';
+import { View, Text, StyleSheet } from "react-native";
+import Lists from "./Lists";
 
-
-const Content = ({
-  innerTextColor,
-  innerBackgroundColoring,
-}) => {
-
+const Content = ({ innerTextColor, innerBackgroundColoring }) => {
   return (
     <View
       style={[styles.container, { backgroundColor: innerBackgroundColoring }]}
@@ -25,9 +20,7 @@ const Content = ({
         Fitness Space Coaches
       </Text>
       <View style={styles.contents}>
-        <Lists
-          innerTextColor={innerTextColor}
-        />
+        <Lists innerTextColor={innerTextColor} />
       </View>
     </View>
   );
@@ -35,27 +28,28 @@ const Content = ({
 
 const styles = StyleSheet.create({
   container: {
-    width: '100%',
-    height: '70%',
+    width: "100%",
+    height: "70%",
     borderTopRightRadius: 25,
     borderTopLeftRadius: 25,
     // bottom: '-60%',
     zIndex: 2,
-    overflow: 'hidden',
-    paddingHorizontal: 25
+    overflow: "hidden",
+    paddingHorizontal: 25,
+    padding:10,
   },
   title: {
     marginTop: 25,
     fontSize: 19,
-    fontFamily: 'PoppinsHeader',
+    fontFamily: "PoppinsHeader",
   },
   healthScoreText: {
-    fontFamily: 'Poppins',
+    fontFamily: "Poppins",
     fontSize: 12,
     marginTop: 3,
   },
   contents: {
-    // height: '70%',
+     height: '70%',
     marginTop: 15,
   },
 });

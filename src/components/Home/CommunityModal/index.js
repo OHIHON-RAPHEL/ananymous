@@ -6,30 +6,31 @@ import {
   StyleSheet,
   Text,
   View,
-} from 'react-native';
-import React from 'react';
-import TextImage from '../../../../assets/images/check.png';
-import FontAwesome from '@expo/vector-icons/FontAwesome';
+} from "react-native";
+import React from "react";
+import TextImage from "../../../../assets/images/check.png";
+import { useNavigation } from "@react-navigation/native";
+import { FontAwesome } from "@expo/vector-icons";
 
-const communitiesData = [
+export const communitiesData = [
   {
-    title: 'No Soda Gang',
-    color: '#c4fddc',
+    title: "No Soda Gang",
+    color: "#c4fddc",
     image: TextImage,
   },
   {
-    title: '10K Daily Steps',
-    color: '#e8a8fa',
+    title: "10K Daily Steps",
+    color: "#e8a8fa",
     image: TextImage,
   },
   {
-    title: 'No Fried Foods Trybe',
-    color: '#fdd384',
+    title: "No Fried Foods Trybe",
+    color: "#fdd384",
     image: TextImage,
   },
   {
-    title: 'Nutrient Fasting Group',
-    color: '#c4fddc',
+    title: "Nutrient Fasting Group",
+    color: "#c4fddc",
     image: TextImage,
   },
 ];
@@ -41,33 +42,36 @@ const CommunityModal = ({
   innerBackgroundColoring,
   textColor,
   backgroundColoring,
-  isLight,
+  isLight
 }) => {
+  
   return (
     <>
-      <Modal
-        animationType='slide'
+   <Modal
+        animationType="slide"
         onRequestClose={() => {
-          console.log('Modal has been closed from navigation.');
+          console.log("Modal has been closed from navigation.");
           setIsCommunityModalVisible(!isCommunityModalVisible);
         }}
         transparent={true}
         visible={isCommunityModalVisible}
-      >
+      > 
         <Pressable
           onPress={() => {
-            console.log('Modal has been closed from tap.');
+            console.log("Modal has been closed from tap.");
             setIsCommunityModalVisible(!isCommunityModalVisible);
           }}
           style={[
             styles.modalContainerBackground,
             {
               backgroundColor: isLight
-                ? 'rgba(0, 0, 0, 0.58)'
-                : 'rgba(0, 0, 0, 0.78)',
+                ? "rgba(0, 0, 0, 0.58)"
+                : "rgba(0, 0, 0, 0.78)",
             },
           ]}
         ></Pressable>
+        
+
         <View
           style={[
             styles.modalContainer,
@@ -77,6 +81,14 @@ const CommunityModal = ({
           ]}
         >
           <View>
+            <View style={{ flex: 0.2, backgroundColor: "red" }}>
+              <Pressable
+                onPress={() => navigation.navigate("Home")}
+                style={{ flex: 0.2, backgroundColor: "green " }}
+              >
+                <Text style={{ color: "black" }}> back </Text>
+              </Pressable>
+            </View>
             <Text style={[styles.communitiesTitle, { color: innerTextColor }]}>
               Our Communities
             </Text>
@@ -88,9 +100,9 @@ const CommunityModal = ({
             style={{
               marginTop: 20,
               gap: 10,
-              flexWrap: 'wrap',
-              flexDirection: 'row',
-              justifyContent: 'space-between',
+              flexWrap: "wrap",
+              flexDirection: "row",
+              justifyContent: "space-between",
             }}
           >
             {communitiesData.map((community, index) => (
@@ -110,7 +122,7 @@ const CommunityModal = ({
           <Pressable
             onPress={() =>
               Linking.openURL(
-                'https://chat.whatsapp.com/CjGIIXmod6C3jHm2Ru1Znn'
+                "https://chat.whatsapp.com/CjGIIXmod6C3jHm2Ru1Znn"
               )
             }
             android_ripple={styles.ripple}
@@ -120,19 +132,21 @@ const CommunityModal = ({
               Join our Main Community here
             </Text>
           </Pressable>
+        
           <View style={styles.socialIcons}>
             <View style={styles.iconBox}>
-              <FontAwesome name='facebook' size={16} color='black' />
+              <FontAwesome name="facebook" size={16} color="black" />
             </View>
             <View style={styles.iconBox}>
-              <FontAwesome name='linkedin' size={16} color='black' />
+              <FontAwesome name="linkedin" size={16} color="black" />
             </View>
             <View style={styles.iconBox}>
-              <FontAwesome name='instagram' size={16} color='black' />
+              <FontAwesome name="instagram" size={16} color="black" />
             </View>
           </View>
         </View>
-      </Modal>
+      
+      </Modal> 
     </>
   );
 };
@@ -141,13 +155,15 @@ export default CommunityModal;
 
 const styles = StyleSheet.create({
   modalContainer: {
-    width: '100%',
-    // height: '75%',
-    borderTopRightRadius: 20,
-    borderTopLeftRadius: 20,
+    width: "100%",
+    height: "60%",
+    flex:1,
+    backgroundColor: 'red',
+     borderTopRightRadius: 20,
+      borderTopLeftRadius: 20,
     borderbottomRightRadius: 20,
     borderbottomLeftRadius: 20,
-    position: 'absolute',
+    position: "absolute",
     // bottom: '-25%',
     bottom: 0,
     zIndex: 2,
@@ -155,64 +171,64 @@ const styles = StyleSheet.create({
     paddingHorizontal: 25,
   },
   modalContainerBackground: {
-    position: 'absolute',
+    position: "absolute",
     // top: 0,
     bottom: 0,
     left: 0,
     right: 0,
-    width: '100%',
-    height: '100%',
+    width: "100%",
+    height: "100%",
     zIndex: 1,
   },
   communitiesTitle: {
-    fontFamily: 'PoppinsHeader',
+    fontFamily: "PoppinsHeader",
     fontSize: 16,
   },
   communitiesSub: {
-    fontFamily: 'Poppins',
+    fontFamily: "Poppins",
     fontSize: 12,
     marginTop: 3,
   },
   communityBox: {
-    width: '48%',
+    width: "48%",
     borderRadius: 10,
     padding: 10,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
     gap: 8,
     borderWidth: 1,
-    borderColor: '#ddd',
+    borderColor: "#ddd",
   },
 
   communityTitle: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: "600",
     flexShrink: 1,
   },
 
   joinButton: {
     marginTop: 24,
-    backgroundColor: 'black',
+    backgroundColor: "black",
     paddingVertical: 12,
     borderRadius: 10,
-    alignItems: 'center',
-    shadowColor: '#000',
+    alignItems: "center",
+    shadowColor: "#000",
     shadowOpacity: 0.2,
     shadowOffset: { width: 0, height: 2 },
     shadowRadius: 3,
   },
 
   joinButtonText: {
-    color: '#fff',
-    fontWeight: '600',
+    color: "#fff",
+    fontWeight: "600",
     fontSize: 12,
   },
 
   socialIcons: {
     marginTop: 20,
-    flexDirection: 'row',
-    justifyContent: 'center',
+    flexDirection: "row",
+    justifyContent: "center",
     gap: 20,
   },
 
@@ -220,12 +236,12 @@ const styles = StyleSheet.create({
     width: 35,
     height: 35,
     borderRadius: 50,
-    backgroundColor: '#eee',
-    justifyContent: 'center',
-    alignItems: 'center',
+    backgroundColor: "#eee",
+    justifyContent: "center",
+    alignItems: "center",
   },
   ripple: {
-    color: 'white',
+    color: "white",
     borderless: false,
   },
 });

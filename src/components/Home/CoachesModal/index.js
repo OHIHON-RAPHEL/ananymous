@@ -6,7 +6,7 @@ import {
   ImageBackground,
   Image,
 } from "react-native";
-import Content from "./Content";
+import Content from "../../../screens/BottomScreen/CoachScreen/Content";
 import FitnessTeam from "../../../../assets/images/fitnessTeam2.jpeg";
 
 const CoachesModal = ({
@@ -16,7 +16,7 @@ const CoachesModal = ({
   textColor,
   backgroundColoring,
   isCoachesModalVisible,
-  setIsCoachesModalVisible
+  setIsCoachesModalVisible,
 }) => {
   return (
     <Modal
@@ -88,9 +88,9 @@ const styles = StyleSheet.create({
     height: "100%",
   },
   imageContainer: {
-    width: '100%',
-    height: '47%'
-  }
+    width: "100%",
+    height: "47%",
+  },
 });
 
 export default CoachesModal;

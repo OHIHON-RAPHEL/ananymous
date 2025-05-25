@@ -86,7 +86,7 @@ const styles = StyleSheet.create({
   },
   modalContainer: {
     backgroundColor: "white",
-    width: "85%",
+    width: "86%",
     borderRadius: 15,
     padding: 20,
     alignItems: "center",

@@ -1,32 +1,23 @@
 import React from 'react';
 import {View , Text , StyleSheet} from 'react-native';
-import HealthScore from './HealthScore';
-import ScheduleScore from './ScheduleScore';
-import StepScore from './StepScore';
+import Content from '../../../components/Home/HealthScoreModal'
+import GradeTabs from '../../../components/Home/HealthScoreModal/GradeTabs';
+import Tab from '../../../components/Home/HealthScoreModal/Tab';
+import { useState  } from 'react';
 
  function HealthScoreScreen() {
+  const[isHealthScoreModalVisible , setIsHealthScoreModalVisible] = useState(false)
   return (
     <>
-        <View style={styles.container}>
-        <View style={styles.scoreContainer}>
-        <HealthScore />
-        <ScheduleScore />
-        <StepScore />
-        </View>
-        </View>
+    <View style={styles.container}>
+    <Content />
+    </View>
     </>
   )
 }
 export default HealthScoreScreen;
 const styles = StyleSheet.create({
-    container:{
-        paddingHorizontal:20,
-        marginTop:20,
-        marginBottom:20
-    },
-    scoreContainer: {
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      marginTop:15
-    }
+  container:{
+    flex:1
+  }
 })

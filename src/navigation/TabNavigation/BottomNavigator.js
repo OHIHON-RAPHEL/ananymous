@@ -1,5 +1,5 @@
-import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
-import { Platform, Image, StyleSheet } from "react-native";
+import { createBottomTabNavigator  } from "@react-navigation/bottom-tabs";
+import { Platform, Image, StyleSheet , Text , View} from "react-native";
 import communityImg from "../../../assets/images/communityImg.png";
 import coachesImg from "../../../assets/images/coaches.png";
 import HomeIcon from "../../../assets/images/home.png";
@@ -12,7 +12,7 @@ import HomeScreenTab from "./HomeScreenTab";
 import Icon from "./Icon";
 import { enableScreens } from "react-native-screens";
 import { NavigationContainer } from "@react-navigation/native";
-import { View } from "react-native";
+import HomeScreen from "../../screens/HomeScreen";
 import {
   Ionicons,
   MaterialIcons,
@@ -31,7 +31,7 @@ export const BottomNavigator = () => {
       <Tab.Navigator
         initialRouteName="Home"
         screenOptions={{
-          tabBarActiveTintColor: "#66666",
+          tabBarActiveTintColor: "white",
           tabBarHideOnKeyboard: true,
           tabBarInactiveTintColor: "grey",
 
@@ -47,14 +47,15 @@ export const BottomNavigator = () => {
             marginBottom: 2,
             color: "white",
           },
+        
         }}
       >
         <Tab.Screen
           name="Community"
           component={CommunityScreen}
           options={{
-            tabBarIcon: ({ color }) => (
-              <FontAwesome6 name={"people-group"} size={21} color={"white"} />
+            tabBarIcon: ({ color , focused }) => (
+              <FontAwesome6 name={"people-group"} size={21} color={focused ? 'grey': 'white'} />
             ),
           }}
         />
@@ -63,24 +64,25 @@ export const BottomNavigator = () => {
           name="healthScoreScreen"
           component={HealthScoreScreen}
           options={{
-            tabBarIcon: ({ color }) => (
+            tabBarIcon: ({ color , focused }) => (
               <View>
-                <AntDesign name="heart" size={21} color={"white"} />
+                <AntDesign name="heart" size={21} color={focused ? 'grey': 'white'} />
               </View>
             ),
+            tabBarLabel: 'HealthScore'
           }}
         />
 
         <Tab.Screen
           name="Home"
-          component={HomeScreenTab}
+          component={HomeScreen}
           options={{
-            tabBarIcon: ({ color }) => (
-              <View style={styles.iconStyle}>
-                <AntDesign name="home" size={29} color={"black"} />
+            tabBarIcon: ({ color , focused }) => (
+              <View style={[styles.iconStyle]}>
+                <AntDesign name="home" size={29} color={'black'} />
               </View>
             ),
-            tabBarLabel: "",
+            tabBarLabel: ''
           }}
         />
 
@@ -88,8 +90,8 @@ export const BottomNavigator = () => {
           name="coachScreen"
           component={CoachScreen}
           options={{
-            tabBarIcon: ({ color }) => (
-              <FontAwesome name="group" size={21} color={"white"} />
+            tabBarIcon: ({ color , focused}) => (
+              <FontAwesome name="group" size={21} color={focused ? "grey" : 'white'} />
             ),
           }}
         />
@@ -98,8 +100,8 @@ export const BottomNavigator = () => {
           name="profile"
           component={Profile}
           options={{
-            tabBarIcon: ({ color }) => (
-              <Ionicons name="person" size={21} color={"white"} />
+            tabBarIcon: ({ color , focused }) => (
+              <Ionicons name="person" size={21} color={focused?"grey": 'white'} />
             ),
           }}
         />

@@ -437,10 +437,12 @@ const HomeScreen = () => {
         isCoachesModalVisible={isCoachesModalVisible}
         setIsCoachesModalVisible={setIsCoachesModalVisible}
       />
+      
       <EditProfileModal
         editProfileModalShow={editProfileModalShow}
         setEditProfileModalShow={setEditProfileModalShow}
-      /> */}
+      /> 
+      */}
     </View>
   );
 };

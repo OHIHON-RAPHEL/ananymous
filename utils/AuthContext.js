@@ -212,6 +212,7 @@ export const AuthProvider = ({ children }) => {
       );
       setIsLoading(false);
       console.log(data);
+      console.log('plan verified')
       return data;
     } catch (err) {
       setIsLoading(false);

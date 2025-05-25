@@ -105,7 +105,7 @@ const HomeScreenTab = () => {
   const [wasRunning, setWasRunning] = useState(false);
 
   const [message, setMessage] = useState(
-    `Join a community of over  2000 health-driven individuals in our ongoing fasting challenge !`
+    `Join  a community of over  2000 health-driven individuals in our ongoing fasting challenge !`
   );
 
   // Modals
@@ -370,6 +370,7 @@ const HomeScreenTab = () => {
         editProfileModalShow={editProfileModalShow}
         setEditProfileModalShow={setEditProfileModalShow}
       />
+      
       <CalendarModal
         textColor={textColor}
         innerTextColor={innerTextColor}
@@ -435,12 +436,12 @@ const HomeScreenTab = () => {
         setIsSettingsModalVisible={setIsSettingsModalVisible}
         isCoachesModalVisible={isCoachesModalVisible}
         setIsCoachesModalVisible={setIsCoachesModalVisible}
-      />
+      /> 
       <EditProfileModal
         editProfileModalShow={editProfileModalShow}
         setEditProfileModalShow={setEditProfileModalShow}
-      /> */}
-
+      /> 
+      */}
       <View style={{flex:0.2 , backgroundColor: '#eee'}}>
 
       </View>

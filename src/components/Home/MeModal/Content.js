@@ -27,9 +27,11 @@ const Content = ({ innerTextColor, textColor, backgroundColoring,editProfileModa
     const verifyTrans = async () => {
       try {
         let ID = await AsyncStorage.getItem("userID");
+        console.log(ID)
         const planData = await verifyPlan(ID);
         if (planData.status === false) {
           setVerified(false);
+          
         } else {
           setVerified(true);
         }

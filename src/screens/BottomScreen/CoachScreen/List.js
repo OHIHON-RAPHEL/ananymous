@@ -11,7 +11,7 @@ import {
 import { UIManager } from 'react-native';
 import { Platform } from "react-native"
 import { useState } from 'react';
-import CoachModal from '../../../components/Home/CoachesModal/CoachModal';
+import CoachModal from './CoachModal';
 
 if (
   Platform.OS === 'android' &&

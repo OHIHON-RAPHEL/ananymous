@@ -22,6 +22,7 @@ const LogOut = ({ textColor, backgroundColoring }) => {
           try {
             setLoading(true);
             await logout();
+            console.log('logging out')
             userToken === null && navigation.navigate("Start");
             setLoading(false);
           } catch (error) {

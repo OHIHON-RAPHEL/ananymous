@@ -10,7 +10,7 @@ const EditProfile = ({editProfileModalShow,
         onPress={() => setEditProfileModalShow(!editProfileModalShow)}
         android_ripple={styles.ripple}
       >
-        <Text style={[styles.buttonTitle, { color: 'black' }]}>EDIT PROFILE</Text>
+        <Text style={[styles.buttonTitle, { color: 'black' }]}>EDIT PROFILE </Text>
       </Pressable>
     </View>
   );

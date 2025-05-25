@@ -28,19 +28,28 @@ const HomeMessage = ({
 }) => {
 
   const [user, setUser] = useState("")
+  const[loading , setLoading] = useState(true)
   useEffect(() => {
     const getLocalStorageItem = async () => {
+      try{
       let token = await AsyncStorage.getItem('user')
       const decoded = jwtDecode(token);
       setUser(decoded)
+      setLoading(false)
+     
+      }catch(e){
+        setLoading(true)
+      }
     }
     getLocalStorageItem()
+
+    console.log(loading)
   },[])
   return (
     <View style={styles.container}>
       <View style={styles.titleSection}>
         <Text style={[styles.headerTitle, { color: textColor }]}>
-          Hello {user.name}
+          {!loading ? `Hello ${user.name}` : 'welcome'} 
         </Text>
         <Pressable
           onPress={() => {

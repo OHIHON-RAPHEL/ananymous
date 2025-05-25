@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, Image } from "react-native";
+import { View, Text, StyleSheet, Image , ScrollView } from "react-native";
 import GradeTabs from "./GradeTabs";
 import { useContext, useEffect, useState } from "react";
 import healthScore from "../../../../assets/images/healthScore.png";
@@ -14,6 +14,10 @@ const Content = ({
 }) => {
 
   const { getHealthScore } = useContext(AuthContext);
+
+  const textHealth = {
+    textVal : 'follow your fitness plan consistently to improve your health'
+  }
 
   const [grades, setGrades] = useState({
     A: false,
@@ -40,52 +44,51 @@ const Content = ({
     getHealthData()
   },[])
   return (
+    
     <View
-      style={[styles.container, { backgroundColor: innerBackgroundColoring }]}
+      style={[styles.container]}
     >
-      <Image source={healthScore} style={styles.image} />
-      <View style={styles.container2}>
-        <Text
-          style={[
-            styles.title,
-            {
-              color: innerTextColor,
-            },
-          ]}
-        >
-          Your Health Score
-        </Text>
-        <Text style={[styles.healthScoreText, { color: innerTextColor }]}>
-          Follow your fitness plan consistently to improve your health score
-        </Text>
-        <View style={styles.contents}>
-          <GradeTabs
-            innerTextColor={innerTextColor}
-            grades={grades}
-          />
-        </View>
-      </View>
+    <View style={styles.container2}>
+    <Image source={healthScore} style={styles.image} />
+     </View>
+     <Text style={styles.title}>
+     your health score
+     </Text>
+     <Text style={styles.healthScoreText}>
+     {textHealth.textVal}
+     </Text>
+     <View style={styles.contents} >
+     <GradeTabs grades={grades} />
+     </View>
     </View>
+  
   );
 };
 
 const styles = StyleSheet.create({
   container: {
     // width: '100%',
-    // height: '70%',
+    backgroundColor: 'ghostwhite',
+
+  height: '100%',
+    width: '100%',
     borderTopRightRadius: 25,
     borderTopLeftRadius: 25,
+   // flex:1,
     // bottom: '-60%',
-    bottom: 50,
-    zIndex: 2,
-    overflow: "hidden",
+  //  bottom: 50,
+  //  zIndex: 2,
+  //  overflow: "hidden",
+  paddingBottom:20,
   },
   container2: {
     borderTopRightRadius: 25,
-    borderTopLeftRadius: 25
+    borderTopLeftRadius: 25,
+    height: '60%',
+    width:'100%'
   },
   title: {
-    marginTop: 25,
+    marginBottom:9 ,
     marginLeft: 25,
     fontSize: 19,
     fontFamily: "PoppinsHeader",
@@ -93,16 +96,20 @@ const styles = StyleSheet.create({
   healthScoreText: {
     fontFamily: "Poppins",
     fontSize: 12,
-    marginTop: 3,
+    marginBottom:10,
     marginLeft: 26,
   },
   contents: {
-    // height: '70%',
+     height: '70%',
     marginTop: 25,
+
+
+   //flex:0.2,
   },
   image: {
-    zIndex: 2,
+   // zIndex: 2,
     width: "100%",
+    height: '100%'
   },
 });
 

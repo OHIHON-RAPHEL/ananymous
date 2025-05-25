@@ -9,16 +9,21 @@ import {
 } from "react-native";
 import CommunityModal from "../../../components/Home/CommunityModal";
 import { communitiesData } from "../../../components/Home/CommunityModal";
+import { FontAwesome } from "@expo/vector-icons";
 
 export function CommunityScreen({}) {
   return (
     <>
       <View style={styles.container}>
+      <Text style={{fontWeight: 'bold' , fontFamily: 'Poppins'}}>
+        Our Communities
+      </Text>
         <Pressable></Pressable>
         <View>
-          <Text style={[styles.communityTitle]}>
+        
+          <Text style={{}}>
             {" "}
-            communinties and CHallenges{" "}
+            communinties and Challenges{" "}
           </Text>
         </View>
         <View style={styles.communtiesInfo}>
@@ -47,6 +52,17 @@ export function CommunityScreen({}) {
             Join our communtity main here{" "}
           </Text>
         </Pressable>
+        <View style={styles.SocialMediaIcons}>
+        <View style={styles.Boxicon}>
+        <FontAwesome name="facebook" color={'black'} size={16} />
+        </View>
+        <View style={styles.Boxicon}>
+        <FontAwesome name="linkedin" color={'black'} size={16} />
+        </View>
+        <View style={styles.Boxicon}>
+        <FontAwesome name="instagram" color={'black'} size={16}/>
+        </View>
+        </View>
       </View>
     </>
   );
@@ -55,17 +71,19 @@ export function CommunityScreen({}) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    background: "white",
+    backgroundColor: "white",
     padding: 20,
+    paddingTop: 60
   },
   communityTitle: {
     fontFamily: "PoppinsHeader",
+    fontSize:12,
   },
   communtiesInfo: {
     marginTop: 20,
     gap: 10,
     flexWrap: "wrap",
-    flexDirection: "row",
+    flexDirection: 'row',
     justifyContent: "space-between",
   },
   communityBox: {
@@ -74,9 +92,10 @@ const styles = StyleSheet.create({
     padding: 10,
     flexDirection: "row",
     justifyContent: "center",
-    gap: 8,
+    gap: 2,
     borderWidth: 1,
     borderColor: "#ddd",
+    fontSize:10
   },
   ripple: {
     color: "white",
@@ -98,11 +117,13 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   Boxicon: {
-    flexDirection: "row",
     margin: 20,
     borderRadius: 50,
     backgroundColor: "#eee",
     alignItems: "center",
+    height:35,
+    width:35,
+    justifyContent: 'center'
   },
   SocialMediaIcons: {
     marginTop: 20,

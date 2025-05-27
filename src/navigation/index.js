@@ -43,6 +43,7 @@ const horizontalAnimation = {
     close: TransitionSpecs.TransitionIOSSpec,
   },
   cardStyleInterpolator: CardStyleInterpolators.forHorizontalIOS,
+  
 };
 
 const Access = ({ index, setIndex }) => {

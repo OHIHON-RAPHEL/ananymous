@@ -10,59 +10,17 @@ import {
 import CommunityModal from "../../../components/Home/CommunityModal";
 import { communitiesData } from "../../../components/Home/CommunityModal";
 import { FontAwesome } from "@expo/vector-icons";
-
+import CommunityHeader from "./CommunityHeader";
+import CommunityBottom from "./CommunityBottom";
 export function CommunityScreen({}) {
   return (
     <>
       <View style={styles.container}>
-      <Text style={{fontWeight: 'bold' , fontFamily: 'Poppins'}}>
-        Our Communities
-      </Text>
-        <Pressable></Pressable>
-        <View>
+         
+          <CommunityHeader />
+          
         
-          <Text style={{}}>
-            {" "}
-            communinties and Challenges{" "}
-          </Text>
-        </View>
-        <View style={styles.communtiesInfo}>
-          {communitiesData.map((community, index) => (
-            <Pressable
-              key={index}
-              style={[
-                styles.communityBox,
-                { backgroundColor: community.color },
-              ]}
-              android_ripple={styles.ripple}
-            >
-              <Text style={styles.communityTitle}> {community.title} </Text>
-            </Pressable>
-          ))}
-        </View>
-        <Pressable
-          onPress={() =>
-            Linking.openURL("https://chat.whatsapp.com/CjGIIXmod6C3jHm2Ru1Znn")
-          }
-          android_ripple={styles.ripple}
-          style={[styles.JoinButton]}
-        >
-          <Text style={styles.JoinButtonText}>
-            {" "}
-            Join our communtity main here{" "}
-          </Text>
-        </Pressable>
-        <View style={styles.SocialMediaIcons}>
-        <View style={styles.Boxicon}>
-        <FontAwesome name="facebook" color={'black'} size={16} />
-        </View>
-        <View style={styles.Boxicon}>
-        <FontAwesome name="linkedin" color={'black'} size={16} />
-        </View>
-        <View style={styles.Boxicon}>
-        <FontAwesome name="instagram" color={'black'} size={16}/>
-        </View>
-        </View>
+          
       </View>
     </>
   );
@@ -71,19 +29,29 @@ export function CommunityScreen({}) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "white",
-    padding: 20,
-    paddingTop: 60
+   // gap:20,
+   // backgroundColor: "transprent",
+   // padding:10
+    // padding: 20,
+    // padding:10
+    // paddingTop: 60
+  },
+  container2: {
+    flex: 0.8,
+    borderRadius: 10,
+    flexDirection:'column',
+   // gap:20,
+   // backgroundColor: 'transparent'
   },
   communityTitle: {
     fontFamily: "PoppinsHeader",
-    fontSize:12,
+    fontSize: 12,
   },
   communtiesInfo: {
     marginTop: 20,
     gap: 10,
     flexWrap: "wrap",
-    flexDirection: 'row',
+    flexDirection: "row",
     justifyContent: "space-between",
   },
   communityBox: {
@@ -95,7 +63,7 @@ const styles = StyleSheet.create({
     gap: 2,
     borderWidth: 1,
     borderColor: "#ddd",
-    fontSize:10
+    fontSize: 10,
   },
   ripple: {
     color: "white",
@@ -121,9 +89,9 @@ const styles = StyleSheet.create({
     borderRadius: 50,
     backgroundColor: "#eee",
     alignItems: "center",
-    height:35,
-    width:35,
-    justifyContent: 'center'
+    height: 35,
+    width: 35,
+    justifyContent: "center",
   },
   SocialMediaIcons: {
     marginTop: 20,

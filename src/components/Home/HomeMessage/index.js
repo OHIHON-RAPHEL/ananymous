@@ -42,7 +42,7 @@ const HomeMessage = ({
       }
     }
     getLocalStorageItem()
-
+    
     console.log(loading)
   },[])
   return (

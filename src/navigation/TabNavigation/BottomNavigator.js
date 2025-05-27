@@ -57,6 +57,7 @@ export const BottomNavigator = () => {
             tabBarIcon: ({ color , focused }) => (
               <FontAwesome6 name={"people-group"} size={21} color={focused ? 'grey': 'white'} />
             ),
+            tabBarLabel: 'Community'
           }}
         />
 
@@ -69,7 +70,7 @@ export const BottomNavigator = () => {
                 <AntDesign name="heart" size={21} color={focused ? 'grey': 'white'} />
               </View>
             ),
-            tabBarLabel: 'HealthScore'
+            tabBarLabel: 'HealthScore',
           }}
         />
 
@@ -93,6 +94,7 @@ export const BottomNavigator = () => {
             tabBarIcon: ({ color , focused}) => (
               <FontAwesome name="group" size={21} color={focused ? "grey" : 'white'} />
             ),
+            tabBarLabel: 'CoachScreen'
           }}
         />
 
@@ -103,6 +105,7 @@ export const BottomNavigator = () => {
             tabBarIcon: ({ color , focused }) => (
               <Ionicons name="person" size={21} color={focused?"grey": 'white'} />
             ),
+            tabBarLabel: 'Profile'
           }}
         />
       </Tab.Navigator>

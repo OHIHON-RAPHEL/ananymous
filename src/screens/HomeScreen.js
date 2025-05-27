@@ -244,7 +244,7 @@ const HomeScreen = () => {
         setIsSettingsModalVisible={setIsSettingsModalVisible}
         isSettingsModalVisible={isSettingsModalVisible}
       />
-      {todaysTaskShow ? (
+      {todaysTaskShow  ?  (
         <TodayTasksScreen
           textColor={textColor}
           innerTextColor={innerTextColor}
@@ -321,16 +321,26 @@ const HomeScreen = () => {
                   onStateChanged={onStateChanged}
                   textColor2={textColor2}
                 />
-              ) : (
-                <View></View>
-              )}
-            </View>
-            <TodayTasks
+              ) :   (
+                <View>
+                  <TodayTasks
               setTodaysTaskShow={setTodaysTaskShow}
               textColor={textColor}
               innerTextColor={innerTextColor}
               activeFeature={activeFeature}
               setActiveFeature={setActiveFeature}
+              
+            />
+                </View>
+              )}
+            </View>
+           <TodayTasks
+              setTodaysTaskShow={setTodaysTaskShow}
+              textColor={textColor}
+              innerTextColor={innerTextColor}
+              activeFeature={activeFeature}
+              setActiveFeature={setActiveFeature}
+              
             />
             <HealthScoreSnapshot
               textColor={textColor}

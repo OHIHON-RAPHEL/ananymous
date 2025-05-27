@@ -6,19 +6,27 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "scheme": ["fitnessspaceapp"],
+    "scheme": [
+      "fitnessspaceapp"
+    ],
     "splash": {
       "image": "./assets/splash.png",
       "resizeMode": "contain",
       "backgroundColor": "#FFFFFF"
     },
-    "assetBundlePatterns": ["**/*"],
+    "assetBundlePatterns": [
+      "**/*"
+    ],
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/foregroundIcon.png",
         "backgroundColor": "#FFFFFF"
       },
-      "package": "com.jweboss.fitnessSpaceApp"
+      "package": "com.jweboss.fitnessSpaceApp",
+      "permissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -34,6 +42,7 @@
     ],
     "ios": {
       "bundleIdentifier": "com.jweboss.fitnessSpaceApp"
-    }
+    },
+    "owner": "fitness_space"
   }
 }

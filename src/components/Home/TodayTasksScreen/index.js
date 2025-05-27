@@ -87,20 +87,33 @@ function TaskItem({ title, time , innerTextColor}) {
   );
 }
 
-const TodayTasksScreen = ({ setTodaysTaskShow, textColor, innerTextColor }) => {
+const TodayTasksScreen = ({ setTodaysTaskShow, textColor, innerTextColor , todaysTaskShow}) => {
   useEffect(() => {
     const backAction = () => {
-      setTodaysTaskShow(false);
-      return true; // Prevents default back action
+      // this was true
+      
+      /*setTodaysTaskShow(true);
+     return false; // Prevents default back action
+     */
+    if(todaysTaskShow){
+      setTodaysTaskShow(false)
+      
+      return true
+    }
+    
+    return false
+     
     };
 
     const backHandler = BackHandler.addEventListener(
       'hardwareBackPress',
       backAction
     );
+    
+   BackHandler.addEventListener('hardwareBackPress' , backAction)
 
-    return () => backHandler.remove();
-  }, [setTodaysTaskShow]);
+    return () => backHandler.remove()
+  }, [setTodaysTaskShow , todaysTaskShow]);
   return (
     <View style={styles.container}>
       <Text

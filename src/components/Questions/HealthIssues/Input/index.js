@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, Image, Pressable } from 'react-native';
+/*
 import highBloodSugar from '../../../../../assets/images/highbloodsugar.png';
 import highBloodPressure from '../../../../../assets/images/highbloodpressure.png';
 import diabetes from '../../../../../assets/images/diabetes.png';
@@ -8,7 +9,7 @@ import stomachUlcer from '../../../../../assets/images/stomachulcer.png';
 import endometritis from '../../../../../assets/images/endometritis.png';
 import fibroid from '../../../../../assets/images/fibroid.png';
 import kneePains from '../../../../../assets/images/kneepain.png';
-
+*/
 
 
 const Tab = ({ src, title, active, setIsActive, name,questionAnswers }) => {

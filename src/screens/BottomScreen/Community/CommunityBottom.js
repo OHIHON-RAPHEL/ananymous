@@ -8,13 +8,13 @@ function CommunityBottom() {
     <>
     <View style={styles.container}>
       <View style={styles.container2}>
-        <Text style={{ fontWeight: "bold", fontFamily: "Poppins" }}>
+        <Text style={{ fontWeight: "bold", fontFamily: "Poppins" , fontSize:20 }}>
           Our Communities
         </Text>
         <Pressable></Pressable>
 
         <View>
-          <Text style={{}}> communinties and Challenges </Text>
+          <Text style={{}}> Communities and Challenges </Text>
         </View>
         <View style={styles.communtiesInfo}>
           {communitiesData.map((community, index) => (
@@ -39,7 +39,7 @@ function CommunityBottom() {
         >
           <Text style={styles.JoinButtonText}>
             {" "}
-            Join our communtity main here{" "}
+            Join our main communtity here {" "}
           </Text>
         </Pressable>
         <View style={styles.SocialMediaIcons}>
@@ -61,18 +61,18 @@ function CommunityBottom() {
 
 const styles = StyleSheet.create({
   container: {
-    flex: 0.8,
-    padding:10,
+    flex: 0.9,
+    padding:20,
     borderTopLeftRadius:20,
     borderTopEndRadius:30,
-   // marginBottom:30,
+    //marginBottom:30,
     backgroundColor: 'white'
   },
   container2:{
    // flex:0.9,
    // padding:10,
    // margin:10
-   marginBottom:50
+   marginBottom:60
   },
   communityTitle: {
     fontFamily: "PoppinsHeader",
@@ -95,6 +95,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#ddd",
     fontSize: 10,
+    borderStyle: 'dashed'
   },
   ripple: {
     color: "white",
@@ -125,10 +126,11 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   SocialMediaIcons: {
-    marginTop: 20,
+   // marginTop: 2,
     flexDirection: "row",
     justifyContent: "center",
-    gap: 20,
+   // gap: 20,
+   
   },
 });
 

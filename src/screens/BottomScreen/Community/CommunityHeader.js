@@ -6,6 +6,7 @@ import HomeMessage from "../../../components/Home/HomeMessage";
 import UpcomingTasks from "../../../components/Home/UpcomingTasks";
 import CommunityBottom from "./CommunityBottom";
 import Jogging from '../../../../assets/images/jogging.jpg'
+import PeopleExcercising from '../../../../assets/images/people_excercising.png'
 
 function CommunityHeader() {
   const [isLight, setisLight] = useState(false);
@@ -36,7 +37,7 @@ function CommunityHeader() {
           <UpcomingTasks
           textColor={textColor}
            />
-           <Image source={Jogging} style={styles.pic} />
+           <Image source={PeopleExcercising} style={styles.pic} />
         </View>
          
         <CommunityBottom/>

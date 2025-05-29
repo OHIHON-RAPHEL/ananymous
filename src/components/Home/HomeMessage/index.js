@@ -1,4 +1,5 @@
 import {
+  ActivityIndicator,
   LayoutAnimation,
   Pressable,
   StyleSheet,
@@ -11,6 +12,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';
 import { jwtDecode } from 'jwt-decode';
 import { Platform } from "react-native"
+import { ScrollView } from 'react-native-gesture-handler';
 
 if (
   Platform.OS === 'android' &&
@@ -31,6 +33,7 @@ const HomeMessage = ({
   const[loading , setLoading] = useState(true)
   useEffect(() => {
     const getLocalStorageItem = async () => {
+      setLoading(true)
       try{
       let token = await AsyncStorage.getItem('user')
       const decoded = jwtDecode(token);
@@ -46,11 +49,16 @@ const HomeMessage = ({
     console.log(loading)
   },[])
   return (
+
     <View style={styles.container}>
+   
       <View style={styles.titleSection}>
+      { loading ? <ActivityIndicator size={'small'} color={'#eee'} /> : (
         <Text style={[styles.headerTitle, { color: textColor }]}>
-          {!loading ? `Hello ${user.name}` : 'welcome'} 
+         { user && `Hello ${user.name}`}
         </Text>
+      )
+      }
         <Pressable
           onPress={() => {
             LayoutAnimation.configureNext(LayoutAnimation.Presets.spring);
@@ -62,6 +70,7 @@ const HomeMessage = ({
         </Pressable>
       </View>
       <Text style={[styles.message, { color: textColor2 }]}>{message}</Text>
+ 
     </View>
   );
 };
@@ -85,6 +94,7 @@ const styles = StyleSheet.create({
   message: {
     fontFamily: 'PoppinsHeader',
     fontSize: 13,
+    fontStyle: 'italic',
     marginTop: 8,
     marginHorizontal: 20,
   },

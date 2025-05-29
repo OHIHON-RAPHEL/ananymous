@@ -116,6 +116,7 @@ export const AuthProvider = ({ children }) => {
     } catch (err) {
       setIsLoading(false);
       console.log(err.response.data.message);
+
       throw new Error(err.response.data.message);
     }
   };

@@ -2,13 +2,26 @@ import { StyleSheet, Text, View } from 'react-native';
 import React from 'react';
 import { AnimatedCircularProgress } from 'react-native-circular-progress';
 
+const foods = {
+  mon: 'yam',
+  tue: 'egg',
+  wed: 'coffe',
+  thur: 'water'
+
+}
 const HealthScore = ({innerTextColor}) => {
   return (
     <View style={styles.container}>
       <View style={styles.tasksContainer}>
-        <View style={[styles.taskTab, { width: '100%' }]}></View>
-        <View style={[styles.taskTab, { width: '75%' }]}></View>
-        <View style={[styles.taskTab, { width: '50%' }]}></View>
+        <View style={[styles.taskTab, { width: '100%' }]}>
+          <Text style={styles.text1}> {foods.mon} </Text>
+        </View>
+        <View style={[styles.taskTab, { width: '75%' }]}>
+          <Text style={styles.text1}> {foods.tue} </Text>
+        </View>
+        <View style={[styles.taskTab, { width: '50%' }]}>
+          <Text style={styles.text1}> {foods.wed} </Text>
+        </View>
         <View style={[styles.taskTab, { width: '25%' }]}></View>
       </View>
       <View>
@@ -56,5 +69,10 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  text1:{
+    fontSize: 10,
+    textAlign: 'center',
+    fontWeight: 'bold'
   }
 });

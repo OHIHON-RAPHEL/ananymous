@@ -1,9 +1,10 @@
 import React, { useState } from "react";
-import {View , StyleSheet , Text , ScrollView , Modal , Pressable} from 'react-native';
+import {View , StyleSheet , Text , ScrollView , Modal , Pressable, SafeAreaView} from 'react-native';
 import { useNavigation } from "@react-navigation/native";
 import MeModal from "../../../components/Home/MeModal";
 import Content from '../../../components/Home/MeModal/Content'
 import EditProfileModal from "../../../components/Home/MeModal/EditProfileModal";
+import ProfileComponent from "./ProfileComponent";
 export default function Profile(){
     const navigation = useNavigation();
     const[isLight , setIsLight] = useState(false);
@@ -15,7 +16,11 @@ export default function Profile(){
     let innerBackgroundColoring = isLight ? "black" : "white";
     return(
         <>
-        <ScrollView style={styles.container}>
+        <SafeAreaView style={styles.container}>
+        <View style={styles.container2}>
+        <ProfileComponent/>
+        </View>
+        <View style={styles.container3}>  
       <Content
       innerTextColor={innerTextColor}
       textColor={textColor}
@@ -26,7 +31,10 @@ export default function Profile(){
        <EditProfileModal
         editProfileModalShow={editProfileModalShow}
         setEditProfileModalShow={setEditProfileModalShow} />
-        </ScrollView>
+       
+        </View>
+     
+        </SafeAreaView>
    
     </>
   );
@@ -35,6 +43,23 @@ export default function Profile(){
 const styles = StyleSheet.create({
     container:{
         flex:1 ,
-        backgroundColor: 'white'
+        backgroundColor: 'black',
+       flexDirection: 'column',
+       color: 'white',
+   
+        
+    },
+    container2:{
+        width: '100%',
+     //   backgroundColor: '#333333',
+        height:'23%',
+        padding:2
+    },
+    container3:{
+        width:'100%',
+        height:'80%',
+        backgroundColor: 'white',
+        borderTopLeftRadius:40,
+        borderTopRightRadius:40
     }
 });

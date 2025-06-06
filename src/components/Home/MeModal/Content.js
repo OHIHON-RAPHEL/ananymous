@@ -54,6 +54,7 @@ const Content = ({ innerTextColor, textColor, backgroundColoring,editProfileModa
       >
         Account Settings
       </Text> */}
+      
       <View style={styles.contents}>
         {/* <HealthPlans
           innerTextColor={innerTextColor}
@@ -84,18 +85,24 @@ const Content = ({ innerTextColor, textColor, backgroundColoring,editProfileModa
 
 const styles = StyleSheet.create({
   container: {
-    marginTop: 20,
+   marginTop: 100,
     marginLeft: 25,
     marginBottom: 40,
+    padding:10,
+    flex:1,
+  //  backgroundColor:'blue',
+  //  height:'100%'
+    
   },
   title: {
     fontSize: 19,
     fontFamily: "PoppinsHeader",
   },
   contents: {
-    // height: '70%',
-    marginTop: 25,
+   //  height: '100%',
+     marginTop: 25,
     gap: 30,
+   // backgroundColor: 'pink'
   },
   buttons: {
     gap: 10,

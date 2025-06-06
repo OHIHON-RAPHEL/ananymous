@@ -5,6 +5,7 @@ import coachesImg from "../../../assets/images/coaches.png";
 import HomeIcon from "../../../assets/images/home.png";
 import HealthIcon from "../../../assets/images/healthScore.png";
 import MeIcon from "../../../assets/images/me.png";
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { CommunityScreen } from "../../screens/BottomScreen/Community/CommunityScreen";
 import CoachScreen from "../../screens/BottomScreen/CoachScreen/CoachScreen";
 import Profile from "../../screens/BottomScreen/Profile/Profile";
@@ -55,7 +56,7 @@ export const BottomNavigator = () => {
           component={CommunityScreen}
           options={{
             tabBarIcon: ({ color , focused }) => (
-              <FontAwesome6 name={"people-group"} size={21} color={focused ? 'grey': 'white'} />
+              <MaterialCommunityIcons name={"account-group"} size={25} color={focused ? 'grey': 'white'} />
             ),
             tabBarLabel: 'Community'
           }}
@@ -67,7 +68,7 @@ export const BottomNavigator = () => {
           options={{
             tabBarIcon: ({ color , focused }) => (
               <View>
-                <AntDesign name="heart" size={21} color={focused ? 'grey': 'white'} />
+                <FontAwesome name="heartbeat" size={24} color={focused ? 'grey': 'white'} />
               </View>
             ),
             tabBarLabel: 'HealthScore',
@@ -92,7 +93,7 @@ export const BottomNavigator = () => {
           component={CoachScreen}
           options={{
             tabBarIcon: ({ color , focused}) => (
-              <FontAwesome name="group" size={21} color={focused ? "grey" : 'white'} />
+              <FontAwesome name="group" size={24} color={focused ? "grey" : 'white'} />
             ),
             tabBarLabel: 'CoachScreen'
           }}

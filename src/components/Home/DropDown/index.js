@@ -39,6 +39,7 @@ const DropDown = ({
   setDropDownIsActive,
   meal,
   smoothies,
+  mealImage
 }) => {
   const [checked, setChecked] = useState(false);
 
@@ -147,7 +148,7 @@ const DropDown = ({
                       <Snacks meal={meal} innerTextColor={innerTextColor} />
                     )
                   ) : (
-                    <Meals meal={meal} innerTextColor={innerTextColor} />
+                    <Meals meal={meal} mealImage={mealImage} innerTextColor={innerTextColor} />
                   )}
                 </>
               ) : (

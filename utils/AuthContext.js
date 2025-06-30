@@ -5,6 +5,7 @@ import Axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { jwtDecode } from 'jwt-decode';
 import 'core-js/stable/atob';
+import * as SecureStore from 'expo-secure-store';
 
 export const AuthContext = createContext();
 
@@ -13,7 +14,45 @@ export const AuthProvider = ({ children }) => {
   const [userToken, setUserToken] = useState(null);
   const [loading, setIsLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+  const [user, setUser] = useState(null);
+  const [steps, setSteps] = useState(0);
   // const [data, setData] = useState([]);
+
+  useEffect(() => {
+    const initializeAuth = async () => {
+      setIsLoading(true);
+
+      try {
+        const token = await AsyncStorage.getItem('user');
+
+        if (token) {
+          // store raw token
+          setUserToken(token);
+
+          // decode and store user object
+          const decoded = jwtDecode(token);
+          setUser(decoded);
+        } else {
+          // no token → clear both states
+          setUserToken(null);
+          setUser(null);
+        }
+      } catch (err) {
+        console.warn('Auth init error:', err);
+        setUserToken(null);
+        setUser(null);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    initializeAuth();
+  }, [
+    // only include setters; runs once because they don't change
+    setIsLoading,
+    setUserToken,
+    setUser,
+  ]);
 
   const signUp = async (userInput) => {
     try {
@@ -108,7 +147,8 @@ export const AuthProvider = ({ children }) => {
         { headers: { 'Content-type': 'application/json' } }
       );
       const decoded = jwtDecode(data.token);
-      AsyncStorage.setItem('userID', decoded._id);
+      await AsyncStorage.setItem('userID', decoded._id);
+      setUser(decoded);
       setUserToken(data.token);
       await AsyncStorage.setItem('user', data.token);
       await AsyncStorage.setItem('userData', JSON.stringify(data));
@@ -116,7 +156,6 @@ export const AuthProvider = ({ children }) => {
     } catch (err) {
       setIsLoading(false);
       console.log(err.response.data.message);
-
       throw new Error(err.response.data.message);
     }
   };
@@ -205,6 +244,24 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  const updateUserData = async (data) => {
+    const { email, profileData } = data;
+    try {
+      setIsLoading(true);
+      const { data } = await Axios.post(`${BASE_URL}/users/addUserData`, {
+        email,
+        profileData,
+      });
+      setIsLoading(false);
+      console.log(data);
+      return data;
+    } catch (error) {
+      setIsLoading(false);
+      console.log(err);
+      throw new Error(err);
+    }
+  };
+
   const verifyPlan = async (ID) => {
     try {
       setIsLoading(true);
@@ -213,7 +270,6 @@ export const AuthProvider = ({ children }) => {
       );
       setIsLoading(false);
       console.log(data);
-      console.log('plan verified')
       return data;
     } catch (err) {
       setIsLoading(false);
@@ -309,31 +365,36 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  useEffect(() => {
-    const isLoggedIn = async () => {
-      try {
-        setIsLoading(true);
-        let userToken = await AsyncStorage.getItem('user');
-        let checkGoogleDone = await AsyncStorage.getItem('googleAuthDone');
-        if (checkGoogleDone === 'yes') {
-          setUserToken(null)
-        }
-        else {
-          setUserToken(userToken);
-        }
-        setIsLoading(false);
-      } catch (err) {
-        console.warn(err);
-        setIsLoading(false);
-      }
-    };
+  const getHealthScoreDay = async (id) => {
+    try {
+      const { data } = await Axios.get(
+        `${BASE_URL}/healthscore/getHealthScoreDay/${id}`
+      );
+      return data;
+    } catch (error) {
+      throw new Error(error);
+    }
+  };
 
-    isLoggedIn();
-  }, [setIsLoading, setUserToken, AsyncStorage]);
+  const updateTask = async ({ task, id }) => {
+    try {
+      const { data } = await Axios.post(
+        `${BASE_URL}/healthscore/updateTask/${id}`,
+        {
+          task,
+        }
+      );
+      console.log(data);
+      return data;
+    } catch (error) {
+      throw new Error(error);
+    }
+  };
 
   return (
     <AuthContext.Provider
       value={{
+        user,
         index,
         setIndex,
         signUp,
@@ -357,7 +418,12 @@ export const AuthProvider = ({ children }) => {
         getSmoothieByDate,
         editProfile,
         getSuggestedWorkouts,
-        getHealthScore
+        getHealthScore,
+        updateUserData,
+        updateTask,
+        steps,
+        setSteps,
+        getHealthScoreDay
       }}
     >
       {children}

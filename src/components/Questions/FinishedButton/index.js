@@ -12,6 +12,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const FinishedButton = ({ questionAnswers }) => {
   const navigation = useNavigation();
+  const { updateUserData } = useContext(AuthContext);
+
 
   const { loading } = useContext(AuthContext);
 
@@ -31,17 +33,29 @@ const FinishedButton = ({ questionAnswers }) => {
   //     setIsSignUp(true);
   //   }
   // };
+  const finishedFunction = async () => {
+    try {
+      let userData = await AsyncStorage.getItem('userData');
+      userData = JSON.parse(userData)
+      const email = userData.email;
+      await updateUserData({email,profileData: questionAnswers});
+      await AsyncStorage.setItem('questionAnswers', JSON.stringify(questionAnswers));
+      navigation.navigate('AiBibi');
+    } catch (error) {
+      console.log(error)
+    }
+  };
 
   return (
     <View style={styles.container}>
       <Pressable
         style={styles.button}
-        onPress={() =>{AsyncStorage.setItem('questionAnswers', JSON.stringify(questionAnswers)) ; navigation.navigate('generatingPlan')}}
+        onPress={finishedFunction}
         android_ripple={styles.ripple}
       >
         <Text style={styles.buttonTitle}>
           {loading ? (
-            <ActivityIndicator size="small" color="black" />
+            <ActivityIndicator size='small' color='black' />
           ) : (
             'Finish'
           )}
@@ -54,8 +68,8 @@ const FinishedButton = ({ questionAnswers }) => {
 const styles = StyleSheet.create({
   container: {
     marginTop: 15,
-    flexDirection: "row",
-    justifyContent: "flex-end"
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
   },
   button: {
     backgroundColor: 'white',
@@ -75,7 +89,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontSize: 13,
     fontFamily: 'Poppins',
-    fontWeight: "700",
+    fontWeight: '700',
     // marginTop: 12,
   },
 });

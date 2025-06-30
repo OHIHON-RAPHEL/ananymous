@@ -2,7 +2,6 @@ import { useContext, useEffect, useState } from "react";
 import { View, Text } from "react-native";
 import { CalendarList } from "react-native-calendars";
 import { AuthContext } from "../../../../utils/AuthContext";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const CalendarHeader = ({ textColor, months, date }) => {
   return (
@@ -35,7 +34,7 @@ const CalendarListing = ({ textColor, backgroundColoring, isLight,meal,setMeal, 
     textMonthFontSize: 18,
     textMonthFontFamily: "PoppinsHeader",
   };
-  const { getMealByDate, getSmoothieByDate } = useContext(AuthContext);
+  const { getMealByDate, getSmoothieByDate,user } = useContext(AuthContext);
   const date = new Date();
   const currentDate = date.toISOString().split("T")[0]
   const months = [
@@ -50,7 +49,7 @@ const CalendarListing = ({ textColor, backgroundColoring, isLight,meal,setMeal, 
     "September",
     "Octorber",
     "November",
-    "December",
+    "December"
   ];
   const markedDates = {};
   const [selectedday, setSelectedDay] = useState("");
@@ -62,8 +61,8 @@ const CalendarListing = ({ textColor, backgroundColoring, isLight,meal,setMeal, 
     setSelectedDay(day.dateString)
     let selectedDay = day.dateString
     try {
-      let id = await AsyncStorage.getItem("userID");
-      const dayMealData = await getMealByDate({selectedDay,id})
+      let id = user?._id
+      const dayMealData = await getMealByDate({selectedDay, id})
       const daySmoothieData = await getSmoothieByDate({selectedDay, id})
       setSmoothie(daySmoothieData.data)
       setMeal(dayMealData.data)
@@ -76,7 +75,7 @@ const CalendarListing = ({ textColor, backgroundColoring, isLight,meal,setMeal, 
   const year = date.getFullYear();
 
   useEffect(() => {
-    const inputDate = new Date(firstDate); // replace this with your input date
+    const inputDate = new Date(); // replace this with your input date
     const minDateStr = inputDate.toISOString().split("T")[0];
     const maxDate = new Date(inputDate);
     maxDate.setDate(maxDate.getDate() + 29);

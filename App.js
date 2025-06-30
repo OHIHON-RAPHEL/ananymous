@@ -3,7 +3,6 @@ import Navigator from "./src/navigation";
 import { useFonts } from "expo-font";
 import { useCallback, useEffect, useState } from "react";
 import * as SplashScreen from "expo-splash-screen";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { RootSiblingParent } from "react-native-root-siblings";
 import Toast from "react-native-toast-message";
 import { StatusBar } from "react-native";
@@ -24,19 +23,16 @@ export default function App() {
   }, [fontsLoaded, fontError]);
 
   if (!fontsLoaded && !fontError) {
-    return null;                   
+    return null;
   }
 
   return (
-    
-    <RootSiblingParent> 
+    <RootSiblingParent>
       <View style={styles.container} onLayout={onLayoutRootView}>
-        <Navigator /> 
-   
+        <Navigator />
         <Toast />
       </View>
     </RootSiblingParent>
-  
   );
 }
 

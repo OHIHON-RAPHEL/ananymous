@@ -1,10 +1,17 @@
-import { View, Text, StyleSheet, Image , ScrollView } from "react-native";
-import GradeTabs from "./GradeTabs";
-import { useContext, useEffect, useState } from "react";
-import healthScore from "../../../../assets/images/healthScore.png";
-import { AuthContext } from "../../../../utils/AuthContext";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-
+import {
+  View,
+  Text,
+  StyleSheet,
+  Image,
+  Linking,
+  Pressable,
+  TouchableOpacity
+} from 'react-native';
+import GradeTabs from './GradeTabs';
+import { useContext, useEffect, useState } from 'react';
+import healthScore from '../../../../assets/images/healthScore.png';
+import { AuthContext } from '../../../../utils/AuthContext';
+import { FontAwesome } from '@expo/vector-icons';
 
 const Content = ({
   innerTextColor,
@@ -12,12 +19,7 @@ const Content = ({
   backgroundColoring,
   innerBackgroundColoring,
 }) => {
-
-  const { getHealthScore } = useContext(AuthContext);
-
-  const textHealth = {
-    textVal : 'follow your fitness plan consistently to improve your health'
-  }
+  const { getHealthScore,user } = useContext(AuthContext);
 
   const [grades, setGrades] = useState({
     A: false,
@@ -27,89 +29,144 @@ const Content = ({
     E: false,
   });
 
+  const [grade, setGrade] = useState('');
+
   useEffect(() => {
-    const getHealthData = async() => {
+    const getHealthData = async () => {
       try {
-        let id = await AsyncStorage.getItem("userID");
-        const healthScoreData = await getHealthScore(id)
-        console.log(healthScoreData.grade)
+        let id = user?._id
+        const healthScoreData = await getHealthScore(id);
+        setGrade(healthScoreData.grade);
+        console.log(healthScoreData.grade);
         setGrades((prevGrades) => ({
           ...prevGrades,
           [healthScoreData.grade]: true,
         }));
       } catch (error) {
-        console.log(error)
+        console.log(error);
       }
-    }
-    getHealthData()
-  },[])
+    };
+    getHealthData();
+  }, []);
+
+  const gradeMessages = {
+  A: `💯 I just scored an **A** on my health score in Fitness Space!
+Feeling amazing and right on track!
+Join me and see where you stand 💪🔥`,
+
+  B: `🟩 I got a **B** on my health score today!
+Still smashing goals and getting stronger 💥
+Come track your progress with me on Fitness Space!`,
+
+  C: `✅ Health Score: **C** – I'm doing good but there's room to grow!
+Staying consistent and pushing forward 👊
+Try Fitness Space and check your own score!`,
+
+  D: `🟧 I got a **D** on my health score...
+Not where I want to be, but I'm staying committed 💪
+Join me on Fitness Space and let’s level up together!`,
+
+  E: `⚠️ My health score is an **E** today 😬
+Time to take things seriously and get back on track!
+Wanna keep me accountable? Try Fitness Space with me.`,
+
+  F: `🚨 Just scored an **F** on my health score.
+It's a wake-up call — time to turn this around 🧠💥
+Fitness Space is keeping me honest. Join me!`
+};
+
+  const message = gradeMessages[grade]
+
+  const shareOnWhatsApp = () => {
+    const url = `whatsapp://send?text=${encodeURIComponent(message)}`;
+    Linking.openURL(url).catch(() => {
+      alert('Make sure WhatsApp is installed on your device');
+    });
+  };
+
   return (
-    
     <View
-      style={[styles.container]}
+      style={[styles.container, { backgroundColor: innerBackgroundColoring }]}
     >
-    <View style={styles.container2}>
-    <Image source={healthScore} style={styles.image} />
-     </View>
-     <Text style={styles.title}>
-     your health score
-     </Text>
-     <Text style={styles.healthScoreText}>
-     {textHealth.textVal}
-     </Text>
-     <View style={styles.contents} >
-     <GradeTabs grades={grades} />
-     </View>
+      <Image source={healthScore} style={styles.image} />
+      <View style={styles.container2}>
+        <Text
+          style={[
+            styles.title,
+            {
+              color: innerTextColor,
+            },
+          ]}
+        >
+          Your Health Score
+        </Text>
+        <Text style={[styles.healthScoreText, { color: innerTextColor }]}>
+          Follow your fitness plan consistently to improve your health score
+        </Text>
+        <View style={styles.contents}>
+          <GradeTabs innerTextColor={innerTextColor} grades={grades} />
+        </View>
+      </View>
+      <View style={styles.shareContainer}>
+      <TouchableOpacity onPress={shareOnWhatsApp} style={styles.whatsappButton}>
+        <FontAwesome name="whatsapp" size={20} color="#fff" />
+        <Text style={styles.buttonText}>Share on WhatsApp</Text>
+      </TouchableOpacity>
     </View>
-  
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
     // width: '100%',
-    backgroundColor: 'ghostwhite',
-
-  height: '100%',
-    width: '100%',
+    // height: '70%',
     borderTopRightRadius: 25,
     borderTopLeftRadius: 25,
-   // flex:1,
     // bottom: '-60%',
-  //  bottom: 50,
-  //  zIndex: 2,
-  //  overflow: "hidden",
-  paddingBottom:20,
+    bottom: 50,
+    zIndex: 2,
+    overflow: 'hidden',
   },
   container2: {
     borderTopRightRadius: 25,
     borderTopLeftRadius: 25,
-    height: '60%',
-    width:'100%'
   },
   title: {
-    marginBottom:9 ,
+    marginTop: 25,
     marginLeft: 25,
     fontSize: 19,
-    fontFamily: "PoppinsHeader",
+    fontFamily: 'PoppinsHeader',
   },
   healthScoreText: {
-    fontFamily: "Poppins",
+    fontFamily: 'Poppins',
     fontSize: 12,
-    marginBottom:10,
+    marginTop: 3,
     marginLeft: 26,
   },
   contents: {
-     height: '70%',
+    // height: '70%',
     marginTop: 25,
-
-
-   //flex:0.2,
   },
   image: {
-   // zIndex: 2,
-    width: "100%",
-    height: '100%'
+    zIndex: 2,
+    width: '100%',
+  },
+  shareContainer: {
+    marginTop: 20,
+    alignItems: 'center',
+  },
+  whatsappButton: {
+    flexDirection: 'row',
+    backgroundColor: '#25D366',
+    padding: 12,
+    borderRadius: 8,
+    alignItems: 'center',
+  },
+  buttonText: {
+    color: '#fff',
+    marginLeft: 8,
+    fontWeight: '600',
   },
 });
 

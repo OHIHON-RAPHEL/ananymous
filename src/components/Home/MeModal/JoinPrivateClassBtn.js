@@ -2,15 +2,14 @@ import { useNavigation } from "@react-navigation/native";
 import { useContext } from "react";
 import { View, Text, StyleSheet, Pressable, Linking } from "react-native";
 import { AuthContext } from "../../../../utils/AuthContext";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const JoinPrivateClassBtn = ({ verified, textColor, backgroundColoring }) => {
   const navigation = useNavigation();
-  const { initiatePlan } = useContext(AuthContext);
+  const { initiatePlan, user } = useContext(AuthContext);
 
   const activatePrivateClassPlan = async () => {
     try {
-      let ID = await AsyncStorage.getItem("userID");
+      let ID = user?._id
       const planData = await initiatePlan({ ID, amount: 10000 });
       console.log(planData.message);
       Linking.openURL(planData.data.authorization_url);

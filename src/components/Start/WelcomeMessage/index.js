@@ -37,7 +37,6 @@ const WelcomeMessage = ({ setIndex }) => {
   );
 };
 
-
 const styles = StyleSheet.create({
   wrapper: {
     // backgroundColor:'red',

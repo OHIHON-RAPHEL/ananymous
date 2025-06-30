@@ -1,20 +1,19 @@
 import React from 'react';
-import popcornImage from '../../../../assets/images/popcornImg.jpeg';
-import watermelonImage from '../../../../assets/images/watermelonImg.jpeg';
+import snackImage from '../../../../assets/images/snackImage.jpg';
 import { StyleSheet, View, Text, Image } from 'react-native';
 
-const snacksData = [
+const Snacks = ({ meal, innerTextColor }) => {
+
+  const snacksData = [
   {
-    name: 'Homemade popcorn without sugar',
-    image: popcornImage,
+    name: meal[0]?.snack1,
+    image: snackImage,
   },
   {
-    name: 'Well sliced watermelon',
-    image: watermelonImage,
+    name: meal[1]?.snack2,
+    image: snackImage,
   },
 ];
-
-const Snacks = ({ meal, innerTextColor }) => {
   return (
     <View style={{ flex: 1, gap: 5 }}>
       {/* <Text style={[styles.content, { color: innerTextColor }]}>

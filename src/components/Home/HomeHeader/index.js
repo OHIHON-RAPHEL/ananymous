@@ -30,19 +30,16 @@ const HomeHeader = ({
 
   return (
     <View style={[styles.container]}>
-    {/*  <View 
+      <View
         style={{
           // justifyContent: "center",
         }}
       >
-      */}
-      
         <Image source={isLight ? blackLogo : whiteLogo} style={styles.image} />
-      {/* </View> */ }
-     {/*  <View style={styles.headerRight}>  */}
+      </View>
+      <View style={styles.headerRight}>
         <StepCounter textColor={textColor} innerTextColor={innerTextColor} />
         <Notification textColor={textColor} />
-        
         {/* <Pressable
           onPress={() => {
             setIsSettingsModalVisible(!isSettingsModalVisible);
@@ -56,7 +53,7 @@ const HomeHeader = ({
           />
         </Pressable> */}
       </View>
-  
+    </View>
   );
 };
 
@@ -71,20 +68,20 @@ const styles = StyleSheet.create({
     marginTop: 10,
     alignItems: "center",
     justifyContent: "space-between",
+    gap:15,
     zIndex: 3,
   },
   image: {
     // width: '80%',
     // height: '64%',
-    width: 130,
-    height: 14,
-  //  backgroundColor: 'red'
+    width: 180,
+    height: 20,
   },
   headerRight: {
     flexDirection: "row",
     gap: 25,
     alignItems: "center",
-     backgroundColor: 'yellow'
+    // backgroundColor: 'yellow'
     // marginRight: 10,
   },
 });

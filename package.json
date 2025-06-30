@@ -16,13 +16,11 @@
     "@fortawesome/free-solid-svg-icons": "6.4.0",
     "@fortawesome/react-native-fontawesome": "0.3.0",
     "@react-native-async-storage/async-storage": "1.23.1",
-    "@react-navigation/bottom-tabs": "^6.5.7",
     "@react-navigation/native": "^6.1.7",
     "@react-navigation/native-stack": "6.9.13",
     "@react-navigation/stack": "^6.3.29",
     "axios": "1.6.2",
     "core-js": "3.37.0",
-    "eas-cli": "^16.6.2",
     "expo": "~51.0.39",
     "expo-auth-session": "~5.5.2",
     "expo-av": "~14.0.7",
@@ -59,7 +57,10 @@
     "react-native-youtube-iframe": "2.3.0",
     "swiper": "10.0.4",
     "typescript": "~5.3.3",
-    "uuid": "9.0.1"
+    "uuid": "9.0.1",
+    "expo-image-picker": "~15.1.0",
+    "expo-linking": "~6.3.1",
+    "expo-secure-store": "~13.0.2"
   },
   "devDependencies": {
     "@babel/core": "^7.20.0"

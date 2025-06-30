@@ -1,17 +1,14 @@
 import { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, Image, Pressable } from 'react-native';
 
-import highBloodSugar from '../../../../../assets/images/highBloodSugar.png'
+import highBloodSugar from '../../../../../assets/images/highBloodSugar.png';
 import highBloodPressure from '../../../../../assets/images/highBloodPressure.png';
 import diabetes from '../../../../../assets/images/diabetes.png';
 import PCOS from '../../../../../assets/images/pcos.png';
 import stomachUlcer from '../../../../../assets/images/stomachulcer.png';
 import endometritis from '../../../../../assets/images/endometritis.png';
 import fibroid from '../../../../../assets/images/fibroid.png';
-import kneePains from '../../../../../assets/images/kneepain.png'
-
-
-
+import kneePains from '../../../../../assets/images/kneepain.png';
 
 const Tab = ({ src, title, active, setIsActive, name,questionAnswers }) => {
   return (

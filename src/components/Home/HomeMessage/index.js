@@ -1,5 +1,4 @@
 import {
-  ActivityIndicator,
   LayoutAnimation,
   Pressable,
   StyleSheet,
@@ -8,11 +7,10 @@ import {
 import { View, Text, Image } from 'react-native';
 import light from '../../../../assets/images/light.png';
 import dark from '../../../../assets/images/dark.png';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { jwtDecode } from 'jwt-decode';
-import { Platform } from "react-native"
-import { ScrollView } from 'react-native-gesture-handler';
+import { Platform } from 'react-native';
+import { AuthContext } from '../../../../utils/AuthContext';
 
 if (
   Platform.OS === 'android' &&
@@ -28,37 +26,21 @@ const HomeMessage = ({
   isLight,
   message,
 }) => {
+  // const [userData, setUserData] = useState('');
+  const { user } = useContext(AuthContext);
 
-  const [user, setUser] = useState("")
-  const[loading , setLoading] = useState(true)
-  useEffect(() => {
-    const getLocalStorageItem = async () => {
-      setLoading(true)
-      try{
-      let token = await AsyncStorage.getItem('user')
-      const decoded = jwtDecode(token);
-      setUser(decoded)
-      setLoading(false)
-     
-      }catch(e){
-        setLoading(true)
-      }
-    }
-    getLocalStorageItem()
-    
-    console.log(loading)
-  },[])
+  // useEffect(() => {
+  //   const getUserData = async () => {
+  //     setUserData(user);
+  //   };
+  //   getUserData();
+  // }, []);
   return (
-
     <View style={styles.container}>
-   
       <View style={styles.titleSection}>
-      { loading ? <ActivityIndicator size={'small'} color={'#eee'} /> : (
         <Text style={[styles.headerTitle, { color: textColor }]}>
-         { user && `Hello ${user.name}`}
+          Hello {user?.name}
         </Text>
-      )
-      }
         <Pressable
           onPress={() => {
             LayoutAnimation.configureNext(LayoutAnimation.Presets.spring);
@@ -70,20 +52,19 @@ const HomeMessage = ({
         </Pressable>
       </View>
       <Text style={[styles.message, { color: textColor2 }]}>{message}</Text>
- 
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    marginTop:30,
+    marginTop: 30,
     paddingRight: 20,
   },
   titleSection: {
     flexDirection: 'row',
     gap: 15,
-    alignItems: "center",
+    alignItems: 'center',
     justifyContent: 'space-between',
     marginLeft: 20,
   },
@@ -94,7 +75,6 @@ const styles = StyleSheet.create({
   message: {
     fontFamily: 'PoppinsHeader',
     fontSize: 13,
-    fontStyle: 'italic',
     marginTop: 8,
     marginHorizontal: 20,
   },

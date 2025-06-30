@@ -1,7 +1,5 @@
 import { View, Text, StyleSheet } from 'react-native';
 import React, { useContext, useEffect, useState } from 'react';
-import { AuthContext } from '../../../../utils/AuthContext';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const Subscription = ({ innerTextColor, verified }) => {
   return (

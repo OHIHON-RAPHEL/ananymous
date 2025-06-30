@@ -1,40 +1,20 @@
-import { StyleSheet, Text, View, BackHandler, FlatList, Pressable } from 'react-native';
-import React, { useEffect, useState } from 'react';
+import {
+  StyleSheet,
+  Text,
+  View,
+  BackHandler,
+  FlatList,
+  Pressable,
+  KeyboardAvoidingView,
+  Platform,
+} from 'react-native';
+import React, { useContext, useEffect, useState } from 'react';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import FontAwesome from '@expo/vector-icons/FontAwesome';
-
-const tasks = [
-  {
-    id: '1',
-    title: 'Early Morning Water',
-    time: '5 AM',
-  },
-  {
-    id: '2',
-    title: 'Workout',
-    time: '6 AM',
-  },
-  {
-    id: '3',
-    title: 'Coffee Break',
-    time: '10 AM',
-  },
-  {
-    id: '4',
-    title: 'First Meal',
-    time: '12 PM',
-  },
-  {
-    id: '5',
-    title: 'Second Meal',
-    time: '7 PM',
-  },
-  {
-    id: '6',
-    title: 'Weight Loss Drink',
-    time: '8 PM',
-  },
-];
+import { useNavigation } from '@react-navigation/native';
+import AntDesign from '@expo/vector-icons/AntDesign';
+import { AuthContext } from '../../../../utils/AuthContext';
+import Toast from 'react-native-toast-message';
 
 // Helper function to check if the task time has passed today
 function hasTimePassed(timeString) {
@@ -55,79 +35,166 @@ function hasTimePassed(timeString) {
   return currentHour >= hour;
 }
 
-function TaskItem({ title, time , innerTextColor}) {
-  const [isChecked, setIsChecked] = useState(false);
+function TaskItem({
+  title,
+  time,
+  task,
+  initiallyChecked = false,  // new prop
+}) {
+  const [isChecked, setIsChecked] = useState(initiallyChecked);
+  const { user, updateTask } = useContext(AuthContext);
 
-  const isTimePassed = hasTimePassed(time);
+  // If the parent ever re-renders with a different initiallyChecked,
+  // you could also reset here:
+  useEffect(() => {
+    setIsChecked(initiallyChecked);
+  }, [initiallyChecked]);
 
-  // If time has passed: card is orange (#F2A412), icon is mint (#C6F8D5)
-  // Otherwise: card is white (#fff), icon is orange (#F2A412)
-  const backgroundColor = isTimePassed ? '#F2A412' : '#fff';
-  const iconColor = isTimePassed ? '#C6F8D5' : '#F2A412';
+  const handlePress = async () => {
+    if (!hasTimePassed(time) || isChecked) return;
+
+    setIsChecked(true);
+    try {
+      const result = await updateTask({ task, id: user._id });
+      Toast.show({ type: 'success', text1: result.message });
+    } catch (err) {
+      console.warn(err);
+    }
+  };
+
+  const backgroundColor = hasTimePassed(time) ? '#F2A412' : '#fff';
+  const iconColor       = hasTimePassed(time) ? '#C6F8D5' : '#F2A412';
 
   return (
     <View style={[styles.taskItem, { backgroundColor }]}>
-      {isTimePassed ? (
-        <Pressable
-          style={[styles.iconBox, { backgroundColor: iconColor }]}
-          onPress={() => setIsChecked(!isChecked)}
-        >
-          {isChecked && (
-            <FontAwesome name='check' size={16} color='black' />
-          )}
-        </Pressable>
-      ) : (
-        // If time hasn’t passed, just show a non-clickable icon box
-        <View style={[styles.iconBox, { backgroundColor: iconColor }]} />
-      )}
-
-      <Text style={[styles.taskTitle, {fontFamily: 'PoppinsHeader', color: innerTextColor}]}>{title}</Text>
-      <Text style={[styles.taskTime, {fontFamily: 'PoppinsHeader', color: innerTextColor}]}>{time}</Text>
+      <Pressable
+        style={[styles.iconBox, { backgroundColor: iconColor }]}
+        onPress={handlePress}
+      >
+        {isChecked && <FontAwesome name="check" size={16} color="black" />}
+      </Pressable>
+      <Text style={[styles.taskTitle, { color: 'black' }]}>{title}</Text>
+      <Text style={[styles.taskTime, { color: 'black' }]}>{time}</Text>
     </View>
   );
 }
 
-const TodayTasksScreen = ({ setTodaysTaskShow, textColor, innerTextColor , todaysTaskShow}) => {
+const TodayTasksScreen = () => {
+  const navigation = useNavigation();
+  const [healthData, setHealthData] = useState(null);
+  const { user, getHealthScore } = useContext(AuthContext);
 
-  useEffect(()=>{
-     const backAction = () => {
-      // this was true
-
-      if(todaysTaskShow){
-      setTodaysTaskShow(false);
+  useEffect(() => {
+    if (!user) return;
+    (async () => {
+      try {
+        const res = await getHealthScore(user._id);
+        // res.currentUserHealthScore is your object
+        setHealthData(res.currentUserHealthScore);
+      } catch (err) {
+        console.warn(err);
       }
+    })();
+  }, [user]);
 
-      return true
-
-     }
-     
-   
-
-    const backHandler = BackHandler.addEventListener(
-      'hardwareBackPress',
-      backAction
-    );
-
-    return()=> backHandler.remove()
+  const tasks = [
+    {
+      id: '1',
+      title: 'Early Morning Water',
+      time: '5 AM',
+      task: 'morningWater',
+    },
+    {
+      id: '2',
+      title: 'Coffee Break',
+      time: '10 AM',
+      task: 'coffeeBreak',
+    },
+    {
+      id: '3',
+      title: 'First Meal',
+      time: '12 PM',
+      task: 'firstMeal',
+    },
+    {
+      id: '4',
+      title: 'Snacks',
+      time: '3 PM',
+      task: 'snack',
+    },
+    {
+      id: '5',
+      title: 'Second Meal',
+      time: '7 PM',
+      task: 'secondMeal',
+    },
+    {
+      id: '6',
+      title: 'Weight Loss Drink',
+      time: '8 PM',
+      task: 'weightloss',
+    },
+  ];
   
-  },[setTodaysTaskShow])
+  if (!healthData) return null;
 
+  // useEffect(() => {
+  //   const backAction = () => {
+  //     navigation.navigate('Home');
+  //     return true; // Prevents default back action
+  //   };
+
+  //   const backHandler = BackHandler.addEventListener(
+  //     'hardwareBackPress',
+  //     backAction
+  //   );
+
+  //   return () => backHandler.remove();
+  // }, []);
   return (
-    <View style={styles.container}>
-      <Text
-        style={{ color: textColor, fontSize: 20, fontFamily: 'PoppinsHeader' }}
-      >
-        Today's Tasks
-      </Text>
-      <View style={styles.tasksContainer}>
-      <FlatList
-        data={tasks}
-        keyExtractor={(item) => item.id}
-        renderItem={({ item }) => <TaskItem innerTextColor={innerTextColor} {...item} />}
-        contentContainerStyle={styles.listContent}
-      />
+    <KeyboardAvoidingView
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      style={styles.container}
+    >
+      <View style={styles.mainTasksContainer}>
+        <View
+          style={{
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+          }}
+        >
+          <Text
+            style={{
+              color: 'white',
+              fontSize: 20,
+              fontFamily: 'PoppinsHeader',
+            }}
+          >
+            Today's Tasks
+          </Text>
+          <Pressable
+            android_ripple={styles.ripple}
+            onPress={() => navigation.navigate('Home')}
+          >
+            <AntDesign name='closecircle' size={24} color='white' />
+          </Pressable>
+        </View>
+        <View style={styles.tasksContainer}>
+          <FlatList
+            data={tasks}
+            keyExtractor={(item) => item.id}
+            renderItem={({ item }) => {
+              // derive the point field, e.g. "morningWaterPoint"
+              const pointField = `${item.task}Point`;
+              const checked = (healthData[pointField] || 0) > 0;
+
+              return <TaskItem {...item} initiallyChecked={checked} />;
+            }}
+          />
+        </View>
       </View>
-    </View>
+    </KeyboardAvoidingView>
   );
 };
 
@@ -135,14 +202,23 @@ export default TodayTasksScreen;
 
 const styles = StyleSheet.create({
   container: {
-    paddingHorizontal: 20,
-    marginTop: 25,
-    flex: 1
+    // marginHorizontal: 20,
+    // marginTop: 25,
+    height: '100%',
+    backgroundColor: 'black',
+  },
+  mainTasksContainer: {
+    paddingVertical: 30,
+    marginHorizontal: 20,
+    flex: 1,
+    backgroundColor: '#000',
   },
   tasksContainer: {
-    paddingVertical: 20,
+    // paddingVertical: 30,
+    // marginHorizontal: 20,
+    marginTop: 20,
     flex: 1,
-    backgroundColor: '#000', 
+    backgroundColor: '#000',
   },
   listContent: {
     paddingHorizontal: 0,
@@ -172,5 +248,9 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '600',
     color: '#000',
+  },
+  ripple: {
+    color: 'white',
+    borderless: false,
   },
 });

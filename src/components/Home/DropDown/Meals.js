@@ -1,13 +1,11 @@
 import React, { View, Text, StyleSheet, Image, ScrollView } from 'react-native';
 import { Checkbox } from 'react-native-elements';
 import riceImage from '../../../../assets/images/riceImage.png';
-import uncookedRice from '../../../../assets/images/uncooked_rice.jpeg';
-import greenVeggies from '../../../../assets/images/greenVeggies.jpeg';
-import grilledChicken from '../../../../assets/images/grilledChicken2.jpeg';
 import Svg, { Circle } from 'react-native-svg';
 import { Video } from 'expo-av';
 
-const Meals = ({ meal, innerTextColor }) => {
+const Meals = ({ meal, innerTextColor, mealImage }) => {
+  console.log(meal?.pairings);
   return (
     <View style={{ flex: 1, gap: 15 }}>
       {/* <Text style={[styles.content, { color: innerTextColor }]}>
@@ -74,13 +72,23 @@ const Meals = ({ meal, innerTextColor }) => {
         Association of Nigeria
       </Text> */}
       <View style={styles.mainMealContainer}>
-        <Image style={styles.mealImage} source={riceImage} alt='rice image' />
-        <View style={{ width: '50%', justifyContent: 'center' }}>
-          <Text style={{ fontFamily: 'PoppinsHeader', fontSize: 12 }}>
-            Rice,Vegetable and Chicken/diced beef
+        <Image style={styles.mealImage} source={mealImage} alt='rice image' />
+        <View style={{ width: '90%', justifyContent: 'center' }}>
+          <Text
+            style={{
+              fontFamily: 'PoppinsHeader',
+              fontSize: 12,
+              textAlign: 'center',
+            }}
+          >
+            {meal?.basemeal.name},{' '}
+            {meal?.pairings
+              ? meal?.pairings.map((data) => data.name).join(', ')
+              : ''}
+            .
           </Text>
         </View>
-        <View style={styles.circleContainer}>
+        {/* <View style={styles.circleContainer}>
           <Svg width={50} height={50}>
             <Circle
               cx={25}
@@ -92,24 +100,25 @@ const Meals = ({ meal, innerTextColor }) => {
               strokeDasharray={[2, 6]}
             />
           </Svg>
-          {/* Absolutely positioned text on top of the SVG */}
           <View style={styles.textOverlay}>
             <View style={styles.calorieTextContainer}>
-              <Text style={styles.numberText}>577</Text>
+              <Text style={styles.numberText}>{meal?.basemeal.CalorieContent}</Text>
               <Text style={styles.labelText}>kcal</Text>
             </View>
           </View>
-        </View>
+        </View> */}
       </View>
-      <View>
-        <Text style={{ fontFamily: 'PoppinsHeader' }}>
+      <View style={{ marginTop: 4 }}>
+        <Text style={{ fontFamily: 'PoppinsHeader', fontWeight: '700' }}>
           Nutritional Content:
         </Text>
       </View>
       <View style={styles.nutritionContainer}>
-        <View style={styles.mainMealContainer}>
+        <View style={styles.mainMealContainer2}>
           <View style={styles.servingBox}>
-            <Text style={{ fontFamily: 'PoppinsHeader',fontSize: 12 }}>Serving Size</Text>
+            <Text style={{ fontFamily: 'PoppinsHeader', fontSize: 12 }}>
+              Serving Size
+            </Text>
             <View style={styles.circleContainer}>
               <Svg width={50} height={50}>
                 <Circle
@@ -125,19 +134,21 @@ const Meals = ({ meal, innerTextColor }) => {
               {/* Absolutely positioned text on top of the SVG */}
               <View style={styles.textOverlay}>
                 <View style={styles.calorieTextContainer}>
-                  <Text style={styles.numberText}>500</Text>
+                  <Text style={styles.numberText}>
+                    {meal?.basemeal.Carbs + meal?.basemeal.DietaryFiber + meal?.basemeal.Fats + meal?.basemeal.Proteins}
+                  </Text>
                   <Text style={styles.labelText}>grams</Text>
                 </View>
               </View>
             </View>
           </View>
-          <View style={{ width: '60%',paddingRight: 4 }}>
+          <View style={{ width: '60%', paddingRight: 4 }}>
             <Text style={{ fontFamily: 'Poppins', fontSize: 10 }}>
-              Calorie content: <Text style={{ fontWeight: 700 }}>350kcal</Text>,
-              carbs: <Text style={{ fontWeight: 700 }}>100g</Text>, proteins:{' '}
-              <Text style={{ fontWeight: 700 }}>70g</Text>, fats:{' '}
-              <Text style={{ fontWeight: 700 }}>80g</Text>, dietary-fiber:{' '}
-              <Text style={{ fontWeight: 700 }}>10g</Text>
+              Calorie content: <Text style={{ fontWeight: 700 }}>{meal?.basemeal.CalorieContent}kcal</Text>,
+              carbs: <Text style={{ fontWeight: 700 }}>{meal?.basemeal.Carbs}g</Text>, proteins:{' '}
+              <Text style={{ fontWeight: 700 }}>{meal?.basemeal.Proteins}g</Text>, fats:{' '}
+              <Text style={{ fontWeight: 700 }}>{meal?.basemeal.Fats}g</Text>, dietary-fiber:{' '}
+              <Text style={{ fontWeight: 700 }}>{meal?.basemeal.DietaryFiber}g</Text>
             </Text>
           </View>
           <View style={styles.nutritionNameBox}>
@@ -169,13 +180,25 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: 13,
     overflow: 'hidden',
     display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    gap: 15,
+  },
+  mainMealContainer2: {
+    width: '100%',
+    backgroundColor: '#f9f9f9',
+    borderBottomRightRadius: 13,
+    borderBottomLeftRadius: 13,
+    overflow: 'hidden',
+    display: 'flex',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 15,
   },
   mealImage: {
-    width: '20%',
-    height: '100%',
+    width: 150,
+    height: 120,
+    borderRadius: 8,
   },
   circleContainer: {
     width: 50,
@@ -204,7 +227,7 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     gap: 15,
     position: 'relative',
-    marginVertical: 5,
+    marginVertical: 1,
   },
   nutritionNameBox: {
     width: '35%',
@@ -221,7 +244,7 @@ const styles = StyleSheet.create({
   },
   servingBox: {
     height: '100%',
-    backgroundColor: "#c4fddc",
+    backgroundColor: '#c4fddc',
     paddingHorizontal: 15,
     paddingVertical: 5,
     display: 'flex',

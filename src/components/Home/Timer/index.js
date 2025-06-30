@@ -29,7 +29,7 @@ const Timer = ({
   wasRunning,
   setWasRunning,
 }) => {
-  const { getFastingPlan, hoursIntoFast } = useContext(AuthContext);
+  const { getFastingPlan, hoursIntoFast, user } = useContext(AuthContext);
   let [seconds, setSeconds] = useState(0);
   let [minutes, setMinutes] = useState(0);
   let [hours, setHours] = useState(0);
@@ -72,7 +72,7 @@ const Timer = ({
   useEffect(() => {
     const fetchData = async () => {
       try {
-        let ID = await AsyncStorage.getItem('userID');
+        let ID = user?._id
         const planData = await getFastingPlan(ID);
         const fastingHours = planData.data.fastingHours;
 
@@ -200,7 +200,7 @@ const Timer = ({
 
   const checkHoursIntoFast = async (hoursUsed) => {
     try {
-      const ID = await AsyncStorage.getItem('userID');
+      const ID = user?._id
       const hoursPlanData = await hoursIntoFast({ hoursUsed, ID });
       const fastingMessage = hoursPlanData.message;
       await sendPushNotification(expoPushToken, fastingMessage);

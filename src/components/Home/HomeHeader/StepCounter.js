@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 // import { Pedometer } from 'expo-sensors';
 import { StyleSheet, Text, View } from 'react-native';
 // import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
@@ -7,15 +7,16 @@ import { StyleSheet, Text, View } from 'react-native';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Accelerometer } from 'expo-sensors';
 import Constants from 'expo-constants';
+import { AuthContext } from '../../../../utils/AuthContext';
 
 export default function StepCounter({ innerTextColor, textColor }) {
+  const [pedometerAvailability, setPedometerAvailability] = useState('');
   const [stepCount, setStepCount] = useState(0);
-  const[pastStepcount , setPastStepcount] = useState(0)
-  const [steps, setSteps] = useState(0);
+  // const [steps, setSteps] = useState(0);
   const [isCounting, setIsCounting] = useState(false);
   const [lastY, setLastY] = useState(0);
   const [lastTimestamp, setLastTimestamp] = useState(0);
-  
+  const {steps, setSteps} = useContext(AuthContext);
 
   useEffect(() => {
     let subscription;
@@ -23,7 +24,7 @@ export default function StepCounter({ innerTextColor, textColor }) {
       if (result) {
         subscription = Accelerometer.addListener((accelerometerData) => {
           const { y } = accelerometerData;
-          const threshold = 0.5;
+          const threshold = 0.9;
           const timestamp = new Date().getTime();
           if (
             Math.abs(y - lastY) > threshold &&
@@ -48,8 +49,6 @@ export default function StepCounter({ innerTextColor, textColor }) {
       if (subscription) {
         subscription.remove();
       }
-
-    
     };
   }, [isCounting, lastY, lastTimestamp]);
 
@@ -81,8 +80,7 @@ export default function StepCounter({ innerTextColor, textColor }) {
             fontWeight: 'bold',
           }}
         >
-          {steps} 
-         
+          {steps}
         </Text>
       </View>
       <View style={styles.legContainer}>

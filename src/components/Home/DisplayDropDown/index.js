@@ -8,8 +8,9 @@ import {
 import React, { useContext, useEffect, useState } from 'react';
 import DropDown from '../DropDown';
 import { AuthContext } from '../../../../utils/AuthContext';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { CheckBox } from 'react-native-elements';
+import firstMealImage from '../../../../assets/images/firstMealImage.jpg'
+import secondMealImage from '../../../../assets/images/secondMealImage.jpg'
 
 const AllDropDowns = ({
   innerTextColor,
@@ -34,6 +35,7 @@ const AllDropDowns = ({
         dropDownIsActive={dropDownIsActive?.firstMeal}
         setDropDownIsActive={setDropDownIsActive}
         meal={meal}
+        mealImage={firstMealImage}
       />
       <DropDown
         innerTextColor={innerTextColor}
@@ -42,6 +44,7 @@ const AllDropDowns = ({
         dropDownIsActive={dropDownIsActive?.secondMeal}
         setDropDownIsActive={setDropDownIsActive}
         meal={meal}
+        mealImage={secondMealImage}
       />
       <DropDown
         innerTextColor={innerTextColor}
@@ -70,16 +73,15 @@ const DisplayDropDown = ({
   setDropDownIsActive,
   innerBackgroundColoring,
 }) => {
-  const { loading, getMealPlan, getSmoothies } = useContext(AuthContext);
+  const { loading, getMealPlan, getSmoothies,user } = useContext(AuthContext);
   const [meal, setMeal] = useState({});
   const [smoothies, setSmoothies] = useState({});
 
   useEffect(() => {
     const fetchMealAndSmoothiePlan = async () => {
       try {
-        let ID = await AsyncStorage.getItem('userID');
-        const mealPlanData = await getMealPlan(ID);
-        const smoothiesData = await getSmoothies(ID);
+        const mealPlanData = await getMealPlan(user?._id);
+        const smoothiesData = await getSmoothies(user?._id);
         const newDate = new Date();
         const date = new Date(newDate);
         const dateInMilliseconds = date.getTime();

@@ -1,35 +1,41 @@
 import { StyleSheet, Text, View } from 'react-native';
-import React from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { AnimatedCircularProgress } from 'react-native-circular-progress';
+import { AuthContext } from '../../../../utils/AuthContext';
+import { usePreventRemoveContext } from '@react-navigation/native';
 
-const foods = {
-  mon: 'yam',
-  tue: 'egg',
-  wed: 'coffe',
-  thur: 'water'
-
-}
 const HealthScore = ({innerTextColor}) => {
+  const { getHealthScore,user } = useContext(AuthContext);
+  const [grade, setGrade] = useState(0);
+
+  useEffect(() => {
+      const getHealthData = async () => {
+        try {
+          let id = user?._id
+          const healthScoreData = await getHealthScore(id);
+          setGrade(healthScoreData.healthScorePercentage);
+          console.log(healthScoreData.healthScorePercentage);
+        } catch (error) {
+          console.log(error);
+        }
+      };
+      getHealthData();
+    }, [user]);
+
   return (
     <View style={styles.container}>
-      <View style={styles.tasksContainer}>
-        <View style={[styles.taskTab, { width: '100%' }]}>
-          <Text style={styles.text1}> {foods.mon} </Text>
-        </View>
-        <View style={[styles.taskTab, { width: '75%' }]}>
-          <Text style={styles.text1}> {foods.tue} </Text>
-        </View>
-        <View style={[styles.taskTab, { width: '50%' }]}>
-          <Text style={styles.text1}> {foods.wed} </Text>
-        </View>
+      {/* <View style={styles.tasksContainer}>
+        <View style={[styles.taskTab, { width: '100%' }]}></View>
+        <View style={[styles.taskTab, { width: '75%' }]}></View>
+        <View style={[styles.taskTab, { width: '50%' }]}></View>
         <View style={[styles.taskTab, { width: '25%' }]}></View>
-      </View>
-      <View>
+      </View> */}
+      <View style={{width:'100%'}}>
         <View style={styles.circleContainer}>
           <AnimatedCircularProgress
             size={65} // diameter of the circle
             width={7} // thickness of the circle
-            fill={20} // percentage to fill
+            fill={grade} // percentage to fill
             tintColor='#7FFF00' // color of the filled portion
             backgroundColor='#e0e0e0'
             rotation={0} // start the circle at the top
@@ -47,7 +53,7 @@ export default HealthScore;
 
 const styles = StyleSheet.create({
   container: {
-    width: '42%',
+    width: '31%',
     height: 110,
     backgroundColor: 'white',
     borderRadius: 15,
@@ -69,10 +75,5 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  text1:{
-    fontSize: 10,
-    textAlign: 'center',
-    fontWeight: 'bold'
   }
 });

@@ -1,9 +1,9 @@
 import { View, Text, StyleSheet, Image, ScrollView } from 'react-native';
 import React from 'react';
 import { Video } from 'expo-av';
-import goldenZestElixirImg from '../../../../assets/images/goldenZestElixir.jpeg'
+import goldenZestElixirImg from '../../../../assets/images/smoothiesImage.png'
 
-const remoteSource = 'https://www.w3schools.com/html/mov_bbb.mp4';
+const remoteSource = 'https://res.cloudinary.com/dltwxrndj/video/upload/v1750801898/IMG_0906_ihwaug.mov';
 
 const Smoothie = ({ innerTextColor, smoothies }) => {
   return (
@@ -100,11 +100,11 @@ const Smoothie = ({ innerTextColor, smoothies }) => {
           <Image style={styles.mealImage} source={goldenZestElixirImg} alt='smoothie image' />
           <View style={{ width: '50%', justifyContent: 'center' }}>
             <Text style={{ fontFamily: 'PoppinsHeader', fontSize: 12 }}>
-              Golden Zest Elixir
+              {smoothies.weightLossDrink.name}
             </Text>
           </View>
         </View>
-        <View>
+        <View style={{marginTop: 4}}>
           <Text style={{ fontFamily: 'PoppinsHeader' }}>
             Ingredients and preparation:
           </Text>
@@ -114,13 +114,14 @@ const Smoothie = ({ innerTextColor, smoothies }) => {
             source={{ uri: remoteSource }}
             rate={1.0}
             volume={1.0}
-            isMuted={false}
-            resizeMode='contain'
+            isMuted={true}
+            resizeMode='cover'
             shouldPlay
             isLooping
             style={styles.video}
           />
         </View>
+        <Text style={{ fontFamily: 'PoppinsHeader', fontSize: 12,marginTop: 3 }}>Note!! Don't add pineapple if you have ulcer</Text>
       </View>
   );
 };
@@ -150,11 +151,13 @@ const styles = StyleSheet.create({
   videoContainer: {
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: 8
+    marginTop: 1,
+    width: '100%'
   },
   video: {
     width: '100%',
-    height: 100,
+    height: 200,
+    borderRadius: 8
   },
 });
 

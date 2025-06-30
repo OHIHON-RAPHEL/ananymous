@@ -20,18 +20,16 @@ const Content = ({ innerTextColor, textColor, backgroundColoring,editProfileModa
     subscriptionExpiring: "",
   });
 
-  const { verifyPlan } = useContext(AuthContext);
+  const { verifyPlan,user } = useContext(AuthContext);
   const [verified, setVerified] = useState(false);
 
   useEffect(() => {
     const verifyTrans = async () => {
       try {
-        let ID = await AsyncStorage.getItem("userID");
-        console.log(ID)
+        let ID = user?._id
         const planData = await verifyPlan(ID);
         if (planData.status === false) {
           setVerified(false);
-          
         } else {
           setVerified(true);
         }
@@ -54,7 +52,6 @@ const Content = ({ innerTextColor, textColor, backgroundColoring,editProfileModa
       >
         Account Settings
       </Text> */}
-      
       <View style={styles.contents}>
         {/* <HealthPlans
           innerTextColor={innerTextColor}
@@ -85,24 +82,18 @@ const Content = ({ innerTextColor, textColor, backgroundColoring,editProfileModa
 
 const styles = StyleSheet.create({
   container: {
-   marginTop: 100,
+    marginTop: 20,
     marginLeft: 25,
     marginBottom: 40,
-    padding:10,
-    flex:1,
-  //  backgroundColor:'blue',
-  //  height:'100%'
-    
   },
   title: {
     fontSize: 19,
     fontFamily: "PoppinsHeader",
   },
   contents: {
-   //  height: '100%',
-     marginTop: 25,
+    // height: '70%',
+    marginTop: 25,
     gap: 30,
-   // backgroundColor: 'pink'
   },
   buttons: {
     gap: 10,

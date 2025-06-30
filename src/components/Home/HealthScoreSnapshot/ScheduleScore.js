@@ -1,9 +1,25 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import React from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import Feather from '@expo/vector-icons/Feather';
 import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
+import { AuthContext } from '../../../../utils/AuthContext';
 
 const ScheduleScore = ({isCalendarModalVisible,setIsCalendarModalVisible}) => {
+  const [healthDataDate, setHealthDataDate] = useState(null);
+    const { user, getHealthScoreDay } = useContext(AuthContext);
+  
+    useEffect(() => {
+      if (!user) return;
+      (async () => {
+        try {
+          const res = await getHealthScoreDay(user._id);
+          // res.currentUserHealthScore is your object
+          setHealthDataDate(res.dayCount);
+        } catch (err) {
+          console.warn(err);
+        }
+      })();
+    }, [user]);
   return (
     <View style={styles.container}>
       <View style={{ marginLeft: 8, marginTop: 5 }}>
@@ -16,7 +32,7 @@ const ScheduleScore = ({isCalendarModalVisible,setIsCalendarModalVisible}) => {
       </Pressable>
       <View style={styles.dayBox}>
         <Text style={{fontWeight: 'bold'}}>Day</Text>
-        <Text style={{color: "#f2a412", fontWeight: 'bold', fontSize: 18}}>5/30</Text>
+        <Text style={{color: "#f2a412", fontWeight: 'bold', fontSize: 18}}>{healthDataDate}/30</Text>
       </View>
     </View>
   );
@@ -26,7 +42,7 @@ export default ScheduleScore;
 
 const styles = StyleSheet.create({
   container: {
-    width: '25%',
+    width: '31%',
     height: 110,
     backgroundColor: 'white',
     borderRadius: 15,

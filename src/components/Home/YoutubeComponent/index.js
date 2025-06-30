@@ -125,7 +125,7 @@ const YoutubeComponent = ({ textColor2 }) => {
           onChangeState={onStateChanged}
         />
       </View>
-      <Text style={[styles.message, { color: textColor2 }]}>Enjoy workout videos handpicked and endorsed by our expert Fitness Instructors !</Text>
+      <Text style={[styles.message, { color: textColor2 }]}>Enjoy workout videos handpicked and endorsed by our expert Fitness Instructor</Text>
     </View>
   );
 };
@@ -171,7 +171,6 @@ const styles = StyleSheet.create({
     fontSize: 13,
     marginTop: 10,
     marginHorizontal: 20,
-    fontStyle: 'italic'
   },
 });
 

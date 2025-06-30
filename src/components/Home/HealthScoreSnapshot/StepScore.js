@@ -1,11 +1,13 @@
 import { StyleSheet, Text, View } from 'react-native';
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { AnimatedCircularProgress } from 'react-native-circular-progress';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import Foundation from '@expo/vector-icons/Foundation';
+import { AuthContext } from '../../../../utils/AuthContext';
 
 const StepScore = ({ innerTextColor }) => {
-  const [steps, setSteps] = useState(7500);
+  // const [steps, setSteps] = useState(7500);
+  const {steps} = useContext(AuthContext);
   const fillPercentage = (steps / 10000) * 100;
   return (
     <View style={styles.container}>
@@ -65,7 +67,7 @@ export default StepScore;
 
 const styles = StyleSheet.create({
   container: {
-    width: '25%',
+    width: '31%',
     height: 110,
     borderRadius: 15,
     flexDirection: 'colomn',

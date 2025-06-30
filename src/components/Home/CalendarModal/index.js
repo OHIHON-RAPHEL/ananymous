@@ -4,7 +4,6 @@ import { StatusBar } from "expo-status-bar";
 import { useContext, useEffect, useState } from "react";
 import DisplayCalendarDropDown from "./DisplayCalendarDropDown";
 import { AuthContext } from "../../../../utils/AuthContext";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const CalendarModal = ({
   isLight,
@@ -15,7 +14,7 @@ const CalendarModal = ({
   textColor,
   backgroundColoring,
 }) => {
-  const { getMealByDate, getSmoothieByDate, getMealPlan } = useContext(AuthContext);
+  const { getMealByDate, getSmoothieByDate, getMealPlan,user } = useContext(AuthContext);
   const [meal, setMeal] = useState([]);
   const [smoothie, setSmoothie] = useState([]);
   const [firstDate, setFirstDate] = useState('')
@@ -23,7 +22,7 @@ const CalendarModal = ({
   useEffect(() => {
     const getDayMealSmoothie = async () => {
       try {
-        let id = await AsyncStorage.getItem("userID");
+        let id = user?._id
         const selectedDay = new Date();
         const dayMealData = await getMealByDate({ selectedDay, id });
         const daySmoothieData = await getSmoothieByDate({ selectedDay, id });

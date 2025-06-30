@@ -2,17 +2,16 @@ import { Image, StyleSheet, Text, View } from "react-native";
 import React, { useContext, useEffect, useState } from "react";
 import calendarDayImg from "../../../../assets/images/calendarDayImg.png";
 import { AuthContext } from "../../../../utils/AuthContext";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const CalendarTabOne = ({textColor,innerTextColor}) => {
-  const { getMealPlan } = useContext(AuthContext);
+  const { getMealPlan,user } = useContext(AuthContext);
   const [meals,setMeals] = useState('')
   const [currentMealIndex, setCurrentMealIndex] = useState(null);
 
   useEffect(() => {
     const getMeals = async () => {
       try {
-        let id = await AsyncStorage.getItem("userID");
+        let id = user?._id
         const selectedDay = new Date();
         const getMealPlanData = await getMealPlan(id);
 

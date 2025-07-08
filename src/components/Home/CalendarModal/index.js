@@ -27,8 +27,8 @@ const CalendarModal = ({
         const dayMealData = await getMealByDate({ selectedDay, id });
         const daySmoothieData = await getSmoothieByDate({ selectedDay, id });
         const getMealPlanData = await getMealPlan(id)
-        console.log(getMealPlanData[0][2].date)
-        setFirstDate(getMealPlanData[0][2].date)
+        console.log(getMealPlanData[0][2]?.date)
+        setFirstDate(getMealPlanData[0][2]?.date)
         setSmoothie(daySmoothieData.data);
         setMeal(dayMealData.data);
       } catch (error) {

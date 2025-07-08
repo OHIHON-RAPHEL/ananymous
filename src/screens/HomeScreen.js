@@ -243,7 +243,7 @@ const HomeScreen = () => {
         isSettingsModalVisible={isSettingsModalVisible}
       />
         <ScrollView
-          nestedScrollEnabled
+          // nestedScrollEnabled
           refreshControl={
             <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
           }
@@ -430,7 +430,7 @@ const HomeScreen = () => {
 
 const styles = StyleSheet.create({
   container: {
-    // height: "100%",
+    height: "100%",
     paddingBottom: 40,
     marginTop: 10,
     overflow: 'hidden',
@@ -439,7 +439,7 @@ const styles = StyleSheet.create({
   },
   tasksContainer: {
     marginTop: 10,
-    height: 800,
+    // height: 800,
     // backgroundColor: 'red'
   },
   timerBackground: {

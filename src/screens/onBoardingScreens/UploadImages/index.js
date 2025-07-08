@@ -7,26 +7,21 @@ import {
   Text,
   View,
 } from 'react-native';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import FontAwesome5 from '@expo/vector-icons/FontAwesome5';
 import * as ImagePicker from 'expo-image-picker';
 import { useNavigation } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { AuthContext } from '../../../../utils/AuthContext';
 
 const UploadImages = () => {
   const navigation = useNavigation();
 
-  useEffect(() => {
-    const fetchData = async () => {
-      const data = await AsyncStorage.getItem('questionAnswers');
-      console.log(data);
-    };
-    fetchData();
-  }, []);
-
   const [firstImage, setFirstImage] = useState(null);
   const [secondImage, setSecondImage] = useState(null);
   const [thirdImage, setThirdImage] = useState(null);
+
+  const { saveUploadedImages } = useContext(AuthContext);
 
   const pickImage = async ({ setImage }) => {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -48,13 +43,57 @@ const UploadImages = () => {
       setImage(result.assets[0].uri);
     }
   };
+
+  const saveImages = async () => {
+    const formData = new FormData();
+    const storedData = await AsyncStorage.getItem('userData');
+    const userData = storedData ? JSON.parse(storedData) : null;
+    console.log(userData);
+    const email = userData.email;
+
+    formData.append('email', email); // Replace with actual user ID from context or storage
+
+    if (firstImage) {
+      formData.append('images', {
+        uri: firstImage,
+        name: 'image1.jpg',
+        type: 'image/jpeg',
+      });
+    }
+    if (secondImage) {
+      formData.append('images', {
+        uri: secondImage,
+        name: 'image2.jpg',
+        type: 'image/jpeg',
+      });
+    }
+    if (thirdImage) {
+      formData.append('images', {
+        uri: thirdImage,
+        name: 'image3.jpg',
+        type: 'image/jpeg',
+      });
+    }
+    console.log(formData._parts[0]);
+
+    try {
+      const response = await saveUploadedImages({ formData });
+
+      const result = await response.json();
+      console.log('Upload result:', result);
+      // navigation.navigate('generatingPlan');
+    } catch (error) {
+      console.error('Image upload failed:', error);
+    }
+  };
+
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       style={styles.container}
     >
       <View style={{ marginTop: 20, alignItems: 'center' }}>
-        <Text style={{ color: 'white', fontSize: 35, fontWeight: 'bold' }}>
+        <Text style={{ color: 'white', fontSize: 30, fontWeight: 'bold' }}>
           Image/Video
         </Text>
       </View>
@@ -115,7 +154,7 @@ const UploadImages = () => {
       <Text
         style={{
           color: 'white',
-          fontSize: 30,
+          fontSize: 25,
           fontWeight: 'bold',
           textAlign: 'center',
           marginTop: 15,
@@ -133,9 +172,7 @@ const UploadImages = () => {
         <Text style={{ color: '#f2a412' }}>SKIP</Text>
         <Pressable
           style={styles.button}
-          onPress={() => {
-            navigation.navigate('generatingPlan');
-          }}
+          onPress={() => navigation.navigate('generatingPlan')}
           android_ripple={styles.ripple}
         >
           <Text style={styles.buttonTitle}>Next</Text>

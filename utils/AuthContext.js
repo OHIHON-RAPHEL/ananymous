@@ -131,6 +131,8 @@ export const AuthProvider = ({ children }) => {
 
   const registerUser = async () => {
     const dataToken = await AsyncStorage.getItem('user');
+    const decoded = jwtDecode(dataToken);
+    setUser(decoded);
     setUserToken(dataToken);
   };
 
@@ -169,7 +171,8 @@ export const AuthProvider = ({ children }) => {
         } = await Axios.get(`${BASE_URL}/users/logout`);
         if (status === 'success') {
           setUserToken(null);
-          await AsyncStorage.removeItem('userData');
+          setUser(null)
+          // await AsyncStorage.removeItem('userData');
           await AsyncStorage.removeItem('user');
           await AsyncStorage.removeItem('userID');
         }
@@ -391,6 +394,27 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  const saveUploadedImages = async({formData}) => {
+    try {
+      const { data } = await Axios.post(
+        `${BASE_URL}/users/uploadImages`,
+        formData,
+        {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+        transformRequest: (data, headers) => {
+          return data;
+        },
+      }
+      );
+      console.log(data);
+      return data;
+    } catch (error) {
+      throw new Error(error);
+    }
+  }
+
   return (
     <AuthContext.Provider
       value={{
@@ -423,7 +447,8 @@ export const AuthProvider = ({ children }) => {
         updateTask,
         steps,
         setSteps,
-        getHealthScoreDay
+        getHealthScoreDay,
+        saveUploadedImages
       }}
     >
       {children}

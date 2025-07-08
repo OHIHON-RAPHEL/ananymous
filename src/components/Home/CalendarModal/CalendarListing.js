@@ -1,13 +1,13 @@
-import { useContext, useEffect, useState } from "react";
-import { View, Text } from "react-native";
-import { CalendarList } from "react-native-calendars";
-import { AuthContext } from "../../../../utils/AuthContext";
+import { useContext, useEffect, useState } from 'react';
+import { View, Text } from 'react-native';
+import { CalendarList } from 'react-native-calendars';
+import { AuthContext } from '../../../../utils/AuthContext';
 
 const CalendarHeader = ({ textColor, months, date }) => {
   return (
     <View
       style={{
-        width: "100%",
+        width: '100%',
       }}
     >
       <Text style={{ color: textColor, fontSize: 18 }}>
@@ -17,57 +17,66 @@ const CalendarHeader = ({ textColor, months, date }) => {
   );
 };
 
-const CalendarListing = ({ textColor, backgroundColoring, isLight,meal,setMeal, smoothie, setSmoothie, firstDate }) => {
+const CalendarListing = ({
+  textColor,
+  backgroundColoring,
+  isLight,
+  meal,
+  setMeal,
+  smoothie,
+  setSmoothie,
+  firstDate,
+}) => {
   const theme = {
-    backgroundColor: "#000",
+    backgroundColor: '#000',
     calendarBackground: backgroundColoring,
-    textSectionTitleColor: "brown",
-    textSectionTitleDisabledColor: "green",
-    selectedDayBackgroundColor: "#575353",
-    selectedDayTextColor: "white",
-    indicatorColor: "pink",
+    textSectionTitleColor: 'brown',
+    textSectionTitleDisabledColor: 'green',
+    selectedDayBackgroundColor: '#575353',
+    selectedDayTextColor: 'white',
+    indicatorColor: 'pink',
     dayTextColor: textColor,
-    textDisabledColor: isLight ? "#d9d9d9" : "#423e3e",
+    textDisabledColor: isLight ? '#d9d9d9' : '#423e3e',
     monthTextColor: textColor,
-    textDayFontFamily: "Poppins",
+    textDayFontFamily: 'Poppins',
     textDayFontSize: 16.4,
     textMonthFontSize: 18,
-    textMonthFontFamily: "PoppinsHeader",
+    textMonthFontFamily: 'PoppinsHeader',
   };
-  const { getMealByDate, getSmoothieByDate,user } = useContext(AuthContext);
+  const { getMealByDate, getSmoothieByDate, user } = useContext(AuthContext);
   const date = new Date();
-  const currentDate = date.toISOString().split("T")[0]
+  const currentDate = date.toISOString().split('T')[0];
   const months = [
-    "January",
-    "Febuary",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "Octorber",
-    "November",
-    "December"
+    'January',
+    'Febuary',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'Octorber',
+    'November',
+    'December',
   ];
   const markedDates = {};
-  const [selectedday, setSelectedDay] = useState("");
-  const [minDate, setMinDate] = useState("");
-  const [maxDate, setMaxDate] = useState("");
+  const [selectedday, setSelectedDay] = useState('');
+  const [minDate, setMinDate] = useState('');
+  const [maxDate, setMaxDate] = useState('');
 
   const getMealForDay = async (day) => {
     // console.log(day)
-    setSelectedDay(day.dateString)
-    let selectedDay = day.dateString
+    setSelectedDay(day.dateString);
+    let selectedDay = day.dateString;
     try {
-      let id = user?._id
-      const dayMealData = await getMealByDate({selectedDay, id})
-      const daySmoothieData = await getSmoothieByDate({selectedDay, id})
-      setSmoothie(daySmoothieData.data)
-      setMeal(dayMealData.data)
+      let id = user?._id;
+      const dayMealData = await getMealByDate({ selectedDay, id });
+      const daySmoothieData = await getSmoothieByDate({ selectedDay, id });
+      setSmoothie(daySmoothieData.data);
+      setMeal(dayMealData.data);
     } catch (error) {
-      console.log(error)
+      console.log(error);
     }
   };
 
@@ -75,11 +84,11 @@ const CalendarListing = ({ textColor, backgroundColoring, isLight,meal,setMeal, 
   const year = date.getFullYear();
 
   useEffect(() => {
-    const inputDate = new Date(); // replace this with your input date
-    const minDateStr = inputDate.toISOString().split("T")[0];
+    const inputDate = firstDate ? new Date(firstDate) : new Date();
+    const minDateStr = inputDate.toISOString().split('T')[0];
     const maxDate = new Date(inputDate);
     maxDate.setDate(maxDate.getDate() + 29);
-    const maxDateStr = maxDate.toISOString().split("T")[0];
+    const maxDateStr = maxDate.toISOString().split('T')[0];
     setMinDate(minDateStr);
     setMaxDate(maxDateStr);
   }, []);
@@ -117,7 +126,7 @@ const CalendarListing = ({ textColor, backgroundColoring, isLight,meal,setMeal, 
     <View>
       <CalendarList
         onVisibleMonthsChange={(data) => {
-          console.log("now these data are visible", data.dateString);
+          console.log('now these data are visible', data.dateString);
         }}
         pastScrollRange={0}
         futureScrollRange={1}
@@ -127,32 +136,36 @@ const CalendarListing = ({ textColor, backgroundColoring, isLight,meal,setMeal, 
         )}
         disableAllTouchEventsForDisabledDays={true}
         theme={theme}
-        monthFormat={"MMMM"}
+        monthFormat={'MMMM'}
         hideDayNames={true}
         minDate={minDate}
         maxDate={maxDate}
         // minDate={`${date}`}
         // maxDate={`${new Date(year, date.getMonth(), date.getDate() + 28)}`}
-        markingType={"custom"}
+        markingType={'custom'}
         markedDates={{
           [`${currentDate}`]: {
             customStyles: {
               container: {
-                backgroundColor: "#f2a412",
+                backgroundColor: '#f2a412',
                 borderRadius: 50,
-                textAlign: "center",
+                textAlign: 'center',
                 paddingBottom: 4,
               },
               text: {
-                fontFamily: "Poppins",
-                color: "black",
-                textAlign: "center",
+                fontFamily: 'Poppins',
+                color: 'black',
+                textAlign: 'center',
                 fontSize: 16.4,
               },
             },
           },
           ...markedDates,
-          [selectedday]: {selected: true, disableTouchEvent: true, selectedDotColor: 'red'}
+          [selectedday]: {
+            selected: true,
+            disableTouchEvent: true,
+            selectedDotColor: 'red',
+          },
         }}
         onDayPress={(day) => getMealForDay(day)}
       />

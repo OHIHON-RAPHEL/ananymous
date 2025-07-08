@@ -10,6 +10,7 @@ import {
 import React from 'react';
 import TextImage from '../../../../assets/images/check.png';
 import FontAwesome from '@expo/vector-icons/FontAwesome';
+import communityImg from '../../../../assets/images/communityImage.png';
 
 const communitiesData = [
   {
@@ -76,59 +77,66 @@ const CommunityModal = ({
             },
           ]}
         >
-          <View>
-            <Text style={[styles.communitiesTitle, { color: innerTextColor }]}>
-              Our Communities
-            </Text>
-            <Text style={[styles.communitiesSub, { color: innerTextColor }]}>
-              Communities and Challenges
-            </Text>
+          <View style={styles.imageContainer}>
+            <Image source={communityImg} style={styles.image} />
           </View>
-          <View
-            style={{
-              marginTop: 20,
-              gap: 10,
-              flexWrap: 'wrap',
-              flexDirection: 'row',
-              justifyContent: 'space-between',
-            }}
-          >
-            {communitiesData.map((community, index) => (
-              <Pressable
-                key={index}
-                style={[
-                  styles.communityBox,
-                  { backgroundColor: community.color },
-                ]}
-                android_ripple={styles.ripple}
+          <View style={{marginHorizontal: 25}}>
+            <View>
+              <Text
+                style={[styles.communitiesTitle, { color: innerTextColor }]}
               >
-                {/* <Image source={community.image} style={styles.image} /> */}
-                <Text style={styles.communityTitle}>{community.title}</Text>
-              </Pressable>
-            ))}
-          </View>
-          <Pressable
-            onPress={() =>
-              Linking.openURL(
-                'https://chat.whatsapp.com/CjGIIXmod6C3jHm2Ru1Znn'
-              )
-            }
-            android_ripple={styles.ripple}
-            style={[styles.joinButton]}
-          >
-            <Text style={styles.joinButtonText}>
-              Join our Main Community here
-            </Text>
-          </Pressable>
-          <View style={styles.socialIcons}>
-            <View style={styles.iconBox}>
-              <FontAwesome name='facebook' size={16} color='black' />
+                Our Communities
+              </Text>
+              <Text style={[styles.communitiesSub, { color: innerTextColor }]}>
+                Communities and Challenges
+              </Text>
             </View>
-            <View style={styles.iconBox}>
-              <FontAwesome name='linkedin' size={16} color='black' />
+            <View
+              style={{
+                marginTop: 20,
+                gap: 10,
+                flexWrap: 'wrap',
+                flexDirection: 'row',
+                justifyContent: 'space-between',
+              }}
+            >
+              {communitiesData.map((community, index) => (
+                <Pressable
+                  key={index}
+                  style={[
+                    styles.communityBox,
+                    { backgroundColor: community.color },
+                  ]}
+                  android_ripple={styles.ripple}
+                >
+                  {/* <Image source={community.image} style={styles.image} /> */}
+                  <Text style={styles.communityTitle}>{community.title}</Text>
+                </Pressable>
+              ))}
             </View>
-            <View style={styles.iconBox}>
-              <FontAwesome name='instagram' size={16} color='black' />
+            <Pressable
+              onPress={() =>
+                Linking.openURL(
+                  'https://chat.whatsapp.com/CjGIIXmod6C3jHm2Ru1Znn'
+                )
+              }
+              android_ripple={styles.ripple}
+              style={[styles.joinButton]}
+            >
+              <Text style={styles.joinButtonText}>
+                Join our Main Community here
+              </Text>
+            </Pressable>
+            <View style={styles.socialIcons}>
+              <View style={styles.iconBox}>
+                <FontAwesome name='facebook' size={16} color='black' />
+              </View>
+              <View style={styles.iconBox}>
+                <FontAwesome name='linkedin' size={16} color='black' />
+              </View>
+              <View style={styles.iconBox}>
+                <FontAwesome name='instagram' size={16} color='black' />
+              </View>
             </View>
           </View>
         </View>
@@ -142,17 +150,18 @@ export default CommunityModal;
 const styles = StyleSheet.create({
   modalContainer: {
     width: '100%',
-    // height: '75%',
-    borderTopRightRadius: 20,
-    borderTopLeftRadius: 20,
+    height: '70%',
+    borderTopRightRadius: 50,
+    borderTopLeftRadius: 50,
     borderbottomRightRadius: 20,
     borderbottomLeftRadius: 20,
     position: 'absolute',
+    overflow: "hidden",
     // bottom: '-25%',
     bottom: 0,
     zIndex: 2,
-    paddingVertical: 40,
-    paddingHorizontal: 25,
+    paddingBottom: 20,
+    // paddingHorizontal: 25,
   },
   modalContainerBackground: {
     position: 'absolute',
@@ -227,5 +236,13 @@ const styles = StyleSheet.create({
   ripple: {
     color: 'white',
     borderless: false,
+  },
+  image: {
+    width: '100%',
+    height: '100%',
+  },
+  imageContainer: {
+    width: '100%',
+    height: '47%',
   },
 });

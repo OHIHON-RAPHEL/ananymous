@@ -58,7 +58,7 @@ const HomeMessage = ({
 
 const styles = StyleSheet.create({
   container: {
-    marginTop: 30,
+    marginTop: 15,
     paddingRight: 20,
   },
   titleSection: {

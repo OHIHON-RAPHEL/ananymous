@@ -51,6 +51,7 @@ const MeModal = ({
             backgroundColoring={backgroundColoring}
             editProfileModalShow={editProfileModalShow}
             setEditProfileModalShow={setEditProfileModalShow}
+            setIsSettingsModalVisible={setIsSettingsModalVisible}
           />
         </View>
       </Modal>

@@ -20,6 +20,7 @@ const ScheduleScore = ({isCalendarModalVisible,setIsCalendarModalVisible}) => {
         }
       })();
     }, [user]);
+    
   return (
     <View style={styles.container}>
       <View style={{ marginLeft: 8, marginTop: 5 }}>

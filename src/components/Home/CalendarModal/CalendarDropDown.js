@@ -121,7 +121,7 @@ const CalendarDropDown = ({
         >
           {title === 'Weight Loss Drink' ? (
             <>
-              {smoothie[0].length === 0 ? (
+              {smoothie[0]?.length === 0 ? (
                 <ActivityIndicator size='small' color={innerTextColor} />
               ) : (
                 <View style={{ gap: 15 }}>
@@ -140,7 +140,7 @@ const CalendarDropDown = ({
               {meal ? (
                 <>
                   {title === 'Snacks' ? (
-                    meal.length === 0 ? (
+                    meal?.length === 0 ? (
                       <ErrorMsg innerTextColor={innerTextColor} />
                     ) : (
                       <>

@@ -3,9 +3,9 @@ import React from 'react';
 import List from './List';
 import { faWhatsapp } from '@fortawesome/free-brands-svg-icons';
 import { faPhone } from '@fortawesome/free-solid-svg-icons';
-import CoachPrecious from '../../../../assets/images/CoachPrecious.jpg';
-import ChelseaInstructor from '../../../../assets/images/ChelseaInstructor.jpg';
-import NutritionistChinaza from '../../../../assets/images/NutritionistChinaza.jpg';
+import CoachPrecious from '../../../../assets/images/PreciousImg.jpeg';
+import QueenImage from '../../../../assets/images/QueenImg.png';
+import ClaireImage from '../../../../assets/images/claireImg.png';
 import SupportUche from '../../../../assets/images/SupportUche.jpg';
 
 const coaches = [
@@ -14,31 +14,31 @@ const coaches = [
     role: 'Head Coach',
     image: CoachPrecious,
     about:
-      'Precious leads the coaching team with a focus on creating personalized fitness plans that motivate and inspire users to reach their fitness and wellness goals.',
-    whatsapLink: 'https://wa.me/234803980562',
+      'Coach Precious leads Fitness Space with motivating, personalized routines to help women lose weight, tone up, and build confidence.',
+    whatsapLink: 'https://wa.me/2348039805628',
   },
   {
-    name: 'Chinaza',
+    name: 'Claire',
     role: 'Nutritionist',
-    image: NutritionistChinaza,
+    image: ClaireImage,
     about:
-      'Chinaza provides expert nutritional guidance, helping users make informed food choices that support their overall wellness and fitness objectives.',
+      'Claire, Fitness Space’s Nutritionist, crafts balanced, high-fiber meal plans that support weight loss, wellness, and sustainable healthy eating.',
     whatsapLink: 'https://wa.me/2348149067259',
   },
   {
-    name: 'Chelsea',
-    role: 'Fitness Instructor',
-    image: ChelseaInstructor,
+    name: 'Queen',
+    role: 'Workout Coach',
+    image: QueenImage,
     about:
-      "Chelsea designs and leads engaging workout routines that are tailored to each user's fitness level, ensuring safe and effective exercise practices.",
+      "Queen energizes Fitness Space workouts, guiding users through daily challenges and home exercises with faith, passion, and motivation.",
     whatsapLink: 'https://wa.me/2348161847597',
   },
   {
     name: 'Uche',
-    role: 'Customer Support',
+    role: 'User Support',
     image: SupportUche,
     about:
-      'Uche offers dedicated support, addressing user inquiries and ensuring a smooth and satisfying user experience towards helping users stay committed to their fitness and wellness journey.',
+      'Uche leads customer care at Fitness Space, providing timely, personalized support to help users stay consistent and reach goals.',
     whatsapLink: 'https://wa.me/2348054573444',
   },
 ];

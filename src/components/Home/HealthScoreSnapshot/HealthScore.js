@@ -2,25 +2,24 @@ import { StyleSheet, Text, View } from 'react-native';
 import React, { useContext, useEffect, useState } from 'react';
 import { AnimatedCircularProgress } from 'react-native-circular-progress';
 import { AuthContext } from '../../../../utils/AuthContext';
-import { usePreventRemoveContext } from '@react-navigation/native';
+import { useIsFocused } from '@react-navigation/native';
 
 const HealthScore = ({innerTextColor}) => {
   const { getHealthScore,user } = useContext(AuthContext);
   const [grade, setGrade] = useState(0);
+  const isFocused = useIsFocused(); 
 
-  useEffect(() => {
-      const getHealthData = async () => {
-        try {
-          let id = user?._id
-          const healthScoreData = await getHealthScore(id);
-          setGrade(healthScoreData.healthScorePercentage);
-          console.log(healthScoreData.healthScorePercentage);
-        } catch (error) {
-          console.log(error);
-        }
-      };
-      getHealthData();
-    }, [user]);
+ useEffect(() => {
+    if (!user || !isFocused) return;                        // only when focused
+    (async () => {
+      try {
+        const healthScoreData = await getHealthScore(user._id);
+        setGrade(healthScoreData.healthScorePercentage);
+      } catch (error) {
+        console.warn(error);
+      }
+    })();
+  }, [user, isFocused]);
 
   return (
     <View style={styles.container}>

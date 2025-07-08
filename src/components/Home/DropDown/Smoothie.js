@@ -100,7 +100,7 @@ const Smoothie = ({ innerTextColor, smoothies }) => {
           <Image style={styles.mealImage} source={goldenZestElixirImg} alt='smoothie image' />
           <View style={{ width: '50%', justifyContent: 'center' }}>
             <Text style={{ fontFamily: 'PoppinsHeader', fontSize: 12 }}>
-              {smoothies.weightLossDrink.name}
+              {smoothies?.weightLossDrink.name}
             </Text>
           </View>
         </View>

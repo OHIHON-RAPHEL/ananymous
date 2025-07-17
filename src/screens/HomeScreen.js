@@ -105,7 +105,7 @@ const HomeScreen = () => {
   const [wasRunning, setWasRunning] = useState(false);
 
   const [message, setMessage] = useState(
-    `Join a community of over  2000 health-driven individuals in our ongoing fasting challenge !`
+    `Join 15,000+ users building a healthier lifestyle through daily habits that promote real weight loss and all-round wellness.`
   );
 
   // Modals

@@ -7,7 +7,7 @@ import {
   Image,
 } from "react-native";
 import Content from "./Content";
-import FitnessTeam from "../../../../assets/images/fitnessTeam2.jpeg";
+import FitnessTeam from "../../../../assets/images/coachGroup.jpg";
 
 const CoachesModal = ({
   isLight,

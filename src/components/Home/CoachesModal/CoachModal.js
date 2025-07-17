@@ -1,7 +1,16 @@
-import { Image, Linking, Modal, Pressable, StyleSheet, Text, View } from "react-native";
-import React from "react";
-import { SafeAreaView } from "react-native-safe-area-context";
-import AntDesign from "@expo/vector-icons/AntDesign";
+import {
+  Image,
+  Linking,
+  Modal,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import React from 'react';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import AntDesign from '@expo/vector-icons/AntDesign';
+import FontAwesome from '@expo/vector-icons/FontAwesome';
 
 const CoachModal = ({
   coachModalShow,
@@ -15,7 +24,7 @@ const CoachModal = ({
   return (
     <SafeAreaView>
       <Modal
-        animationType="fade"
+        animationType='fade'
         style={styles.modalContainer}
         transparent
         onRequestClose={() => setCoachModalShow(!coachModalShow)}
@@ -26,16 +35,33 @@ const CoachModal = ({
           style={styles.inner}
         ></Pressable>
         <View style={styles.outer}>
-          <Pressable android_ripple={styles.ripple} onPress={() => setCoachModalShow(false)} style={{position: 'relative'}}>
-            <AntDesign style={{position: 'absolute',right: 10, top: 8}} name="closecircle" size={26} color="black" />
+          <Pressable
+            android_ripple={styles.ripple}
+            onPress={() => setCoachModalShow(false)}
+            style={{ position: 'relative', zIndex: 100 }}
+          >
+            <AntDesign
+              style={{ position: 'absolute', right: 10, top: 8 }}
+              name='closecircle'
+              size={26}
+              color='black'
+            />
           </Pressable>
           <View style={styles.details}>
-            <Text style={styles.header}>{name} - {role}</Text>
+            {/* <Text style={styles.header}>{name} - {role}</Text> */}
             <Image style={styles.image} source={image} />
+            <Text style={{fontSize: 22,fontWeight: 600,marginTop: 10,fontFamily: "PoppinsHeader"}}>{name}</Text>
+            <Text style={{fontSize: 16}}>{role}</Text>
             <Text style={styles.about}>{about}</Text>
-            <Pressable onPress={() => Linking.openURL(whatsapLink)} style={styles.whatsapButton}>
-                <Text style={styles.contactButton}>Contact</Text>
+            <View style={{width: '100%',paddingHorizontal: 15}}>
+              <Pressable
+              onPress={() => Linking.openURL(whatsapLink)}
+              style={styles.whatsapButton}
+            >
+              <FontAwesome name='whatsapp' size={20} color='white' />
+              <Text style={styles.contactButton}>Message On WhatsApp</Text>
             </Pressable>
+            </View>
           </View>
         </View>
       </Modal>
@@ -47,59 +73,63 @@ export default CoachModal;
 
 const styles = StyleSheet.create({
   modalContainer: {
-    position: "relative",
+    position: 'relative',
   },
   inner: {
-    height: "100%",
-    backgroundColor: "black",
+    height: '100%',
+    backgroundColor: 'black',
     opacity: 0.8,
   },
   outer: {
-    backgroundColor: "white",
+    backgroundColor: 'white',
     borderRadius: 10,
-    width: "80%",
-    height: "34%",
-    top: "33%",
-    left: "10%",
-    position: "absolute",
+    width: '90%',
+    height: '80%',
+    top: '10%',
+    left: '5%',
+    position: 'absolute',
   },
   ripple: {
-    color: "white",
+    color: 'white',
     borderless: false,
   },
   details: {
-    justifyContent: 'center',
+    // justifyContent: 'center',
     alignItems: 'center',
-    marginTop: 20
+    height: '100%',
   },
   header: {
     fontFamily: 'PoppinsHeader',
     fontWeight: '700',
-    fontSize: 16
+    fontSize: 16,
   },
   image: {
-    width: 70,
-    height: 70,
-    borderRadius: 35,
-    marginTop: 10
+    width: '100%',
+    height: '50%',
   },
   about: {
-    paddingHorizontal: 50,
-    fontSize: 12,
+    paddingHorizontal: 15,
+    fontSize: 14,
     fontWeight: '400',
     marginTop: 10,
-    color: "#A6A6A6",
-    textAlign: 'center'
+    color: 'gray',
+    textAlign: 'center',
   },
   whatsapButton: {
-    backgroundColor: '#f2a412',
+    backgroundColor: '#1C3932',
     marginTop: 15,
     borderRadius: 10,
-    paddingHorizontal: 90,
-    paddingVertical: 8
+    width: '100%',
+    paddingVertical: 12,
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 8,
   },
   contactButton: {
-    fontSize: 12,
-    fontWeight: '700'
-  }
+    fontSize: 14,
+    fontWeight: '700',
+    color: 'white'
+  },
 });

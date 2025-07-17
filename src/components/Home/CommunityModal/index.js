@@ -17,21 +17,25 @@ const communitiesData = [
     title: 'No Soda Gang',
     color: '#c4fddc',
     image: TextImage,
+    link: "https://chat.whatsapp.com/G2U8PJWi7pM9F7cHvgDVeH"
   },
   {
-    title: '10K Daily Steps',
+    title: '10K Daily Steps gang',
     color: '#e8a8fa',
     image: TextImage,
+    link: "https://chat.whatsapp.com/HWOSJLYywTXII7OlwIPhYu"
   },
   {
     title: 'No Fried Foods Trybe',
     color: '#fdd384',
     image: TextImage,
+    link: "https://chat.whatsapp.com/K17vzHATcaH18jPEfMAqlW"
   },
   {
-    title: 'Nutrient Fasting Group',
+    title: 'Nutrients Fasting Group',
     color: '#c4fddc',
     image: TextImage,
+    link: "https://chat.whatsapp.com/L1tWIsHPAw95SKXSmiXT2Q"
   },
 ];
 
@@ -108,6 +112,7 @@ const CommunityModal = ({
                     { backgroundColor: community.color },
                   ]}
                   android_ripple={styles.ripple}
+                  onPress={() => Linking.openURL(community.link)}
                 >
                   {/* <Image source={community.image} style={styles.image} /> */}
                   <Text style={styles.communityTitle}>{community.title}</Text>
@@ -117,7 +122,7 @@ const CommunityModal = ({
             <Pressable
               onPress={() =>
                 Linking.openURL(
-                  'https://chat.whatsapp.com/CjGIIXmod6C3jHm2Ru1Znn'
+                  'https://chat.whatsapp.com/KMpdXSiVDnq4AJ4FGXwUoV'
                 )
               }
               android_ripple={styles.ripple}

@@ -14,7 +14,7 @@ const coaches = [
     role: 'Head Coach',
     image: CoachPrecious,
     about:
-      'Coach Precious leads Fitness Space with motivating, personalized routines to help women lose weight, tone up, and build confidence.',
+      'Precious is the Head Coach at Fitness Space, helping users with easy to follow fitness and wellness routines, motivating energy, and personalized coaching. She’s passionate about helping women lose weight, tone their bodies, and build confidence from the comfort of their homes. Coach Presh ensures every workout is effective, safe, and empowering for women. She reads for fun.',
     whatsapLink: 'https://wa.me/2348039805628',
   },
   {
@@ -22,7 +22,7 @@ const coaches = [
     role: 'Nutritionist',
     image: ClaireImage,
     about:
-      'Claire, Fitness Space’s Nutritionist, crafts balanced, high-fiber meal plans that support weight loss, wellness, and sustainable healthy eating.',
+      'Claire is the in-house Nutritionist at Fitness Space, dedicated to creating healthy, high fiber and balanced meal plans tailored to each client’s weight loss goals. She focuses on portion control, digestive wellness, and food that fuels the body without restricting joy. Claire helps clients eat smarter, not less. She makes healthy eating simple, enjoyable, and sustainable.',
     whatsapLink: 'https://wa.me/2348149067259',
   },
   {
@@ -30,7 +30,7 @@ const coaches = [
     role: 'Workout Coach',
     image: QueenImage,
     about:
-      "Queen energizes Fitness Space workouts, guiding users through daily challenges and home exercises with faith, passion, and motivation.",
+      'Queen is the brain behind every sweat session in the Fitness Space community. She helps users with effective home workouts and keeps them motivated through daily tasks and challenges. Queen loves God.',
     whatsapLink: 'https://wa.me/2348161847597',
   },
   {
@@ -38,7 +38,7 @@ const coaches = [
     role: 'User Support',
     image: SupportUche,
     about:
-      'Uche leads customer care at Fitness Space, providing timely, personalized support to help users stay consistent and reach goals.',
+      'Uche heads the customer care unit Fitness Space and is committed to helping every user get the support they need during their journey. Uche’s warm and friendly approach ensures users get timely responses, personalized assistance, and the motivation they need to stay consistent and reach their wellness and fitness goals.',
     whatsapLink: 'https://wa.me/2348054573444',
   },
 ];

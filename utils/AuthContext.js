@@ -171,7 +171,7 @@ export const AuthProvider = ({ children }) => {
         } = await Axios.get(`${BASE_URL}/users/logout`);
         if (status === 'success') {
           setUserToken(null);
-          setUser(null)
+          setUser(null);
           // await AsyncStorage.removeItem('userData');
           await AsyncStorage.removeItem('user');
           await AsyncStorage.removeItem('userID');
@@ -349,7 +349,12 @@ export const AuthProvider = ({ children }) => {
   const getSuggestedWorkouts = async () => {
     try {
       const { data } = await Axios.get(
-        `${BASE_URL}/workouts/sugested-workouts`
+        `${BASE_URL}/workouts/suggested-workouts`,
+        {
+          headers: {
+            Authorization: `Bearer ${userToken}`,
+          },
+        }
       );
       return data;
     } catch (error) {
@@ -394,26 +399,26 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  const saveUploadedImages = async({formData}) => {
+  const saveUploadedImages = async ({ formData }) => {
     try {
       const { data } = await Axios.post(
         `${BASE_URL}/users/uploadImages`,
         formData,
         {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
-        transformRequest: (data, headers) => {
-          return data;
-        },
-      }
+          headers: {
+            'Content-Type': 'multipart/form-data',
+          },
+          transformRequest: (data, headers) => {
+            return data;
+          },
+        }
       );
       console.log(data);
       return data;
     } catch (error) {
       throw new Error(error);
     }
-  }
+  };
 
   return (
     <AuthContext.Provider
@@ -448,7 +453,7 @@ export const AuthProvider = ({ children }) => {
         steps,
         setSteps,
         getHealthScoreDay,
-        saveUploadedImages
+        saveUploadedImages,
       }}
     >
       {children}

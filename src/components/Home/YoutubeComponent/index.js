@@ -12,7 +12,7 @@ import YoutubeIframe from 'react-native-youtube-iframe';
 import { AuthContext } from '../../../../utils/AuthContext';
 
 const YoutubeComponent = ({ textColor2 }) => {
-  const { getSuggestedWorkouts } = useContext(AuthContext);
+  const { getSuggestedWorkouts,user } = useContext(AuthContext);
   const [videoIds, setVideoIds] = useState([]);
 
   // const videoIds = [
@@ -36,7 +36,8 @@ const YoutubeComponent = ({ textColor2 }) => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const workOutData = await getSuggestedWorkouts();
+        const id = user?._id
+        const workOutData = await getSuggestedWorkouts(id);
         setVideoIds(workOutData.suggestedWorkouts);
         console.log(workOutData.suggestedWorkouts);
       } catch (error) {

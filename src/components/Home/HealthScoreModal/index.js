@@ -6,7 +6,7 @@ import {
   Text,
   ImageBackground,
 } from 'react-native';
-import healthScore from '../../../../assets/images/healthScore.png';
+// import healthScore from '../../../../assets/images/healthScore.png';
 import Content from './Content';
 
 const HealthScoreModal = ({
@@ -77,10 +77,10 @@ const styles = StyleSheet.create({
   },
   modalContainer: {
     width: '100%',
-    // height: '65%',
+    height: '65%',
     borderTopRightRadius: 50,
     borderTopLeftRadius: 50,
-    // bottom: '-35%',
+    bottom: '-35%',
     bottom: 0,
     position: 'absolute',
     zIndex: 2,

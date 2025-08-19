@@ -1,9 +1,15 @@
 import { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, Image, Pressable } from 'react-native';
-import christian from '../../../../../assets/images/christian.png';
-import muslim from '../../../../../assets/images/muslim.png';
-import african from '../../../../../assets/images/african.png';
-import others from '../../../../../assets/images/others.png';
+import { View, Text, StyleSheet, Pressable } from 'react-native';
+import { Image } from 'expo-image';
+
+const CLOUDINARY_BASE_AFRICAN =
+  'https://res.cloudinary.com/duuzix1zh/image/upload/v1726515703/african_nozpqq.png';
+const CLOUDINARY_BASE_CHRISTIAN =
+  'https://res.cloudinary.com/duuzix1zh/image/upload/v1726515705/christian_hozopj.png';
+const CLOUDINARY_BASE_MUSLIM =
+  'https://res.cloudinary.com/duuzix1zh/image/upload/v1726515711/muslim_vqvrwf.png';
+const CLOUDINARY_BASE_OTHERS =
+  'https://res.cloudinary.com/duuzix1zh/image/upload/v1726515711/others_ub7lvd.png';
 
 const Tab = ({ src, title, active, setIsActive, name }) => {
   return (
@@ -42,7 +48,12 @@ const Tab = ({ src, title, active, setIsActive, name }) => {
         });
       }}
     >
-      <Image style={styles.image} source={src} />
+      <Image
+        source={{ uri: src }}
+        style={styles.image}
+        transition={200}
+        cachePolicy='immutable'
+      />
       <Text style={styles.tabTitle}>{title}</Text>
     </Pressable>
   );
@@ -83,28 +94,28 @@ const Input = ({ questionAnswers, setQuestionAnswers }) => {
         <Tab
           title={'Christian'}
           name={'christian'}
-          src={christian}
+          src={CLOUDINARY_BASE_CHRISTIAN}
           active={isActive.christian}
           setIsActive={setIsActive}
         />
         <Tab
           title={'Muslim'}
           name={'muslim'}
-          src={muslim}
+          src={CLOUDINARY_BASE_MUSLIM}
           active={isActive.muslim}
           setIsActive={setIsActive}
         />
         <Tab
           title={'African Native'}
           name={'nativeAfrican'}
-          src={african}
+          src={CLOUDINARY_BASE_AFRICAN}
           active={isActive.nativeAfrican}
           setIsActive={setIsActive}
         />
         <Tab
           title={'Others'}
           name={'others'}
-          src={others}
+          src={CLOUDINARY_BASE_OTHERS}
           active={isActive.others}
           setIsActive={setIsActive}
         />

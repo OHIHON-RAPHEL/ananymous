@@ -1,5 +1,4 @@
 import {
-  Image,
   Linking,
   Modal,
   Pressable,
@@ -8,34 +7,33 @@ import {
   View,
 } from 'react-native';
 import React from 'react';
-import TextImage from '../../../../assets/images/check.png';
 import FontAwesome from '@expo/vector-icons/FontAwesome';
-import communityImg from '../../../../assets/images/communityImage.png';
+// import communityImg from '../../../../assets/images/communityImage.png';
+import { Image } from 'expo-image';
+
+const CLOUDINARY_BASE_COMMUNITY =
+  'https://res.cloudinary.com/duuzix1zh/image/upload/v1755009960/communityImage_ahxr45.png';
 
 const communitiesData = [
   {
     title: 'No Soda Gang',
     color: '#c4fddc',
-    image: TextImage,
-    link: "https://chat.whatsapp.com/G2U8PJWi7pM9F7cHvgDVeH"
+    link: 'https://chat.whatsapp.com/G2U8PJWi7pM9F7cHvgDVeH',
   },
   {
     title: '10K Daily Steps gang',
     color: '#e8a8fa',
-    image: TextImage,
-    link: "https://chat.whatsapp.com/HWOSJLYywTXII7OlwIPhYu"
+    link: 'https://chat.whatsapp.com/HWOSJLYywTXII7OlwIPhYu',
   },
   {
     title: 'No Fried Foods Trybe',
     color: '#fdd384',
-    image: TextImage,
-    link: "https://chat.whatsapp.com/K17vzHATcaH18jPEfMAqlW"
+    link: 'https://chat.whatsapp.com/K17vzHATcaH18jPEfMAqlW',
   },
   {
     title: 'Nutrients Fasting Group',
     color: '#c4fddc',
-    image: TextImage,
-    link: "https://chat.whatsapp.com/L1tWIsHPAw95SKXSmiXT2Q"
+    link: 'https://chat.whatsapp.com/L1tWIsHPAw95SKXSmiXT2Q',
   },
 ];
 
@@ -82,9 +80,14 @@ const CommunityModal = ({
           ]}
         >
           <View style={styles.imageContainer}>
-            <Image source={communityImg} style={styles.image} />
+            <Image
+              source={{ uri: CLOUDINARY_BASE_COMMUNITY }}
+              style={styles.image}
+              transition={200}
+              cachePolicy='immutable'
+            />
           </View>
-          <View style={{marginHorizontal: 25}}>
+          <View style={{ marginHorizontal: 25 }}>
             <View>
               <Text
                 style={[styles.communitiesTitle, { color: innerTextColor }]}
@@ -161,7 +164,7 @@ const styles = StyleSheet.create({
     borderbottomRightRadius: 20,
     borderbottomLeftRadius: 20,
     position: 'absolute',
-    overflow: "hidden",
+    overflow: 'hidden',
     // bottom: '-25%',
     bottom: 0,
     zIndex: 2,

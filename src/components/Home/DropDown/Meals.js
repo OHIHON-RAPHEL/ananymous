@@ -1,78 +1,20 @@
-import React, { View, Text, StyleSheet, Image, ScrollView } from 'react-native';
+import React, { View, Text, StyleSheet, ScrollView } from 'react-native';
 import { Checkbox } from 'react-native-elements';
-import riceImage from '../../../../assets/images/riceImage.png';
 import Svg, { Circle } from 'react-native-svg';
 import { Video } from 'expo-av';
+import { Image } from 'expo-image';
 
 const Meals = ({ meal, innerTextColor, mealImage }) => {
   console.log(meal?.pairings);
   return (
     <View style={{ flex: 1, gap: 15 }}>
-      {/* <Text style={[styles.content, { color: innerTextColor }]}>
-        {meal?.basemeal.serving_size.portionSizes}{' '}
-        {meal?.basemeal.serving_size.unitOfMeasurement} of {meal?.basemeal.name}{' '}
-        with{' '}
-        {meal?.pairings ? meal?.pairings.map(data => data.name).join(', ') : ''}
-      </Text>
-      <View style={{ gap: 7 }}>
-        <Text
-          style={[
-            styles.content,
-            { color: innerTextColor, fontFamily: 'PoppinsHeader' },
-          ]}
-        >
-          Nutrition content:
-        </Text>
-        <Text style={[styles.content, { color: innerTextColor }]}>
-          <Text
-            style={{
-              color: innerTextColor,
-              fontFamily: 'PoppinsHeader',
-            }}
-          >
-            1: {meal?.basemeal.name}:
-          </Text>{' '}
-          Calorie content: {meal?.basemeal.CalorieContent}kcal, carbs: {meal?.basemeal.Carbs}g,
-          proteins: {meal?.basemeal.Proteins}
-          g, fats: {meal?.basemeal.Fats}g, dietary-fiber:{' '}
-          {meal?.basemeal.DietaryFiber}g.
-        </Text>
-        {meal?.pairings
-          ? meal?.pairings?.map((data, i) => {
-              return (
-                <Text
-                  style={[styles.content, { color: innerTextColor }]}
-                  key={i}
-                >
-                  <Text
-                    style={{
-                      color: innerTextColor,
-                      fontFamily: 'PoppinsHeader',
-                    }}
-                  >
-                    {i + 2}: {data.name}:
-                  </Text>{' '}
-                  serving size: {data['serving size']}g, Calorie content: {data?.CalorieContent}
-                  kcal: carbs: {data?.Carbs}g, proteins: {data?.Proteins}
-                  g, fats: {data?.Fats}g, dietary-fiber: {data?.DietaryFiber}
-                  g.
-                </Text>
-              );
-            })
-          : ''}
-      </View>
-      <Text
-        style={[
-          styles.content,
-          { color: innerTextColor, fontFamily: 'PoppinsHeader' },
-        ]}
-      >
-        Meals endorsed by Ms. Okpoko Chioma Frances, a distinguished
-        nutritionist, registered dietitian, and valued member of the Dieticians
-        Association of Nigeria
-      </Text> */}
       <View style={styles.mainMealContainer}>
-        <Image style={styles.mealImage} source={mealImage} alt='rice image' />
+        <Image
+          source={{ uri: mealImage }}
+          style={styles.mealImage}
+          transition={200}
+          cachePolicy='immutable'
+        />
         <View style={{ width: '90%', justifyContent: 'center' }}>
           <Text
             style={{
@@ -135,7 +77,10 @@ const Meals = ({ meal, innerTextColor, mealImage }) => {
               <View style={styles.textOverlay}>
                 <View style={styles.calorieTextContainer}>
                   <Text style={styles.numberText}>
-                    {meal?.basemeal.Carbs + meal?.basemeal.DietaryFiber + meal?.basemeal.Fats + meal?.basemeal.Proteins}
+                    {meal?.basemeal.Carbs +
+                      meal?.basemeal.DietaryFiber +
+                      meal?.basemeal.Fats +
+                      meal?.basemeal.Proteins}
                   </Text>
                   <Text style={styles.labelText}>grams</Text>
                 </View>
@@ -144,11 +89,22 @@ const Meals = ({ meal, innerTextColor, mealImage }) => {
           </View>
           <View style={{ width: '60%', paddingRight: 4 }}>
             <Text style={{ fontFamily: 'Poppins', fontSize: 10 }}>
-              Calorie content: <Text style={{ fontWeight: 700 }}>{meal?.basemeal.CalorieContent}kcal</Text>,
-              carbs: <Text style={{ fontWeight: 700 }}>{meal?.basemeal.Carbs}g</Text>, proteins:{' '}
-              <Text style={{ fontWeight: 700 }}>{meal?.basemeal.Proteins}g</Text>, fats:{' '}
-              <Text style={{ fontWeight: 700 }}>{meal?.basemeal.Fats}g</Text>, dietary-fiber:{' '}
-              <Text style={{ fontWeight: 700 }}>{meal?.basemeal.DietaryFiber}g</Text>
+              Calorie content:{' '}
+              <Text style={{ fontWeight: 700 }}>
+                {meal?.basemeal.CalorieContent}kcal
+              </Text>
+              , carbs:{' '}
+              <Text style={{ fontWeight: 700 }}>{meal?.basemeal.Carbs}g</Text>,
+              proteins:{' '}
+              <Text style={{ fontWeight: 700 }}>
+                {meal?.basemeal.Proteins}g
+              </Text>
+              , fats:{' '}
+              <Text style={{ fontWeight: 700 }}>{meal?.basemeal.Fats}g</Text>,
+              dietary-fiber:{' '}
+              <Text style={{ fontWeight: 700 }}>
+                {meal?.basemeal.DietaryFiber}g
+              </Text>
             </Text>
           </View>
           <View style={styles.nutritionNameBox}>

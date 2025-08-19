@@ -1,5 +1,4 @@
 import {
-  Image,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -8,9 +7,12 @@ import {
   View,
 } from "react-native";
 import React from "react";
-import FitImage from "../../../../assets/images/fitHome.jpg";
+// import FitImage from "../../../../assets/images/fitHome.jpg";
 import { FullWindowOverlay } from "react-native-screens";
 import { useNavigation } from "@react-navigation/native";
+import { Image } from 'expo-image';
+
+const CLOUDINARY_BASE_FIT = 'https://res.cloudinary.com/duuzix1zh/image/upload/v1726515709/fitHome_gu4ihr.jpg';
 
 const FitHome = ({ counter, setCounter }) => {
   const navigation = useNavigation()
@@ -20,7 +22,12 @@ const FitHome = ({ counter, setCounter }) => {
       style={styles.container}
     >
       <View style={styles.imageContainer}>
-        <Image style={styles.image} source={FitImage} alt="fit image" />
+        <Image
+                source={{ uri: CLOUDINARY_BASE_FIT }}
+                style={styles.image}
+                transition={200}
+                cachePolicy='immutable'
+                />
       </View>
       <View style={styles.secondContainer}>
         <Text style={styles.getFitText}>Get fit at <Text style={{color: '#f2a412'}}>home</Text></Text>

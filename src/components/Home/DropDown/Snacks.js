@@ -1,19 +1,22 @@
 import React from 'react';
-import snackImage from '../../../../assets/images/snackImage.jpg';
-import { StyleSheet, View, Text, Image } from 'react-native';
+// import snackImage from '../../../../assets/images/snackImage.jpg';
+import { StyleSheet, View, Text } from 'react-native';
+import { Image } from 'expo-image';
+
+const CLOUDINARY_BASE =
+  'https://res.cloudinary.com/duuzix1zh/image/upload/v1755014820/snackImage_ei9yjo.jpg';
 
 const Snacks = ({ meal, innerTextColor }) => {
-
   const snacksData = [
-  {
-    name: meal[0]?.snack1,
-    image: snackImage,
-  },
-  {
-    name: meal[1]?.snack2,
-    image: snackImage,
-  },
-];
+    {
+      name: meal[0]?.snack1,
+      image: CLOUDINARY_BASE,
+    },
+    {
+      name: meal[1]?.snack2,
+      image: CLOUDINARY_BASE,
+    },
+  ];
   return (
     <View style={{ flex: 1, gap: 5 }}>
       {/* <Text style={[styles.content, { color: innerTextColor }]}>
@@ -42,9 +45,10 @@ const Snacks = ({ meal, innerTextColor }) => {
         {snacksData.map((nutrition, index) => (
           <View key={index} style={styles.mainMealContainer}>
             <Image
+              source={{ uri: nutrition.image }}
               style={styles.mealImage}
-              source={nutrition.image}
-              alt='image'
+              transition={200}
+              cachePolicy='immutable'
             />
             <View style={{ width: '50%', justifyContent: 'center' }}>
               <Text style={{ fontFamily: 'PoppinsHeader', fontSize: 12 }}>

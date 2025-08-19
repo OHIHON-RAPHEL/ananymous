@@ -1,5 +1,4 @@
 import {
-  Image,
   Linking,
   Modal,
   Pressable,
@@ -11,6 +10,7 @@ import React from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import AntDesign from '@expo/vector-icons/AntDesign';
 import FontAwesome from '@expo/vector-icons/FontAwesome';
+import { Image } from 'expo-image';
 
 const CoachModal = ({
   coachModalShow,
@@ -49,18 +49,32 @@ const CoachModal = ({
           </Pressable>
           <View style={styles.details}>
             {/* <Text style={styles.header}>{name} - {role}</Text> */}
-            <Image style={styles.image} source={image} />
-            <Text style={{fontSize: 22,fontWeight: 600,marginTop: 10,fontFamily: "PoppinsHeader"}}>{name}</Text>
-            <Text style={{fontSize: 16}}>{role}</Text>
-            <Text style={styles.about}>{about}</Text>
-            <View style={{width: '100%',paddingHorizontal: 15}}>
-              <Pressable
-              onPress={() => Linking.openURL(whatsapLink)}
-              style={styles.whatsapButton}
+            <Image
+              source={{ uri: image }}
+              style={styles.image}
+              transition={200}
+              cachePolicy='immutable'
+            />
+            <Text
+              style={{
+                fontSize: 22,
+                fontWeight: 600,
+                marginTop: 10,
+                fontFamily: 'PoppinsHeader',
+              }}
             >
-              <FontAwesome name='whatsapp' size={20} color='white' />
-              <Text style={styles.contactButton}>Message On WhatsApp</Text>
-            </Pressable>
+              {name}
+            </Text>
+            <Text style={{ fontSize: 16 }}>{role}</Text>
+            <Text style={styles.about}>{about}</Text>
+            <View style={{ width: '100%', paddingHorizontal: 15 }}>
+              <Pressable
+                onPress={() => Linking.openURL(whatsapLink)}
+                style={styles.whatsapButton}
+              >
+                <FontAwesome name='whatsapp' size={20} color='white' />
+                <Text style={styles.contactButton}>Message On WhatsApp</Text>
+              </Pressable>
             </View>
           </View>
         </View>
@@ -130,6 +144,6 @@ const styles = StyleSheet.create({
   contactButton: {
     fontSize: 14,
     fontWeight: '700',
-    color: 'white'
+    color: 'white',
   },
 });

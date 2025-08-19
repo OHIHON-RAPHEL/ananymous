@@ -33,6 +33,7 @@ import AiBibi from '../screens/onBoardingScreens/AiBibi';
 import UploadImages from '../screens/onBoardingScreens/UploadImages';
 import TodayTasksScreen from '../components/Home/TodayTasksScreen';
 import UploadImageScreen from '../components/Home/MeModal/UploadImageScreen';
+import LoadingScreen from '../screens/LoadingScreen';
 
 const Stack = createStackNavigator();
 
@@ -176,12 +177,25 @@ const AppContent = () => {
 };
 
 const Navigator = () => {
-  const { index, setIndex, userToken } = useContext(AuthContext);
+  const { index, setIndex, userToken, loadHomeData, homeLoading, homeData } = useContext(AuthContext);
+
+  React.useEffect(() => {
+    if (userToken && !homeData) { // only if not already loaded
+    loadHomeData();
+  }
+  }, [userToken,homeData]);
 
   return (
     <NavigationContainer>
+      {/* {userToken === null ? (
+        <Access index={index} setIndex={setIndex} />
+      ) : (
+        <AppContent />
+      )} */}
       {userToken === null ? (
         <Access index={index} setIndex={setIndex} />
+      ) : homeLoading || !homeData ? (
+        <LoadingScreen />
       ) : (
         <AppContent />
       )}

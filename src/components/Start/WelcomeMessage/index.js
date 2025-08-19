@@ -1,8 +1,5 @@
 import { View, Text, StyleSheet, ActivityIndicator } from "react-native";
 // import  { useContext } from 'react';
-// import { register } from 'swiper/element/bundle';
-// import { register } from 'swiper/element';
-// register();
 import Swiper from "react-native-swiper";
 // import { AuthContext } from '../../../../utils/AuthContext';
 

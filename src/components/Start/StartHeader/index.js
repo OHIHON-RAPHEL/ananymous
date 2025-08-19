@@ -9,7 +9,6 @@ const StartHeader = ({ index }) => {
     if (index === 1) setIsSliding(true);
   }, [index, setIsSliding]);
 
-
   return (
     <View style={styles.container}>
       <View style={styles.outerSlide}>

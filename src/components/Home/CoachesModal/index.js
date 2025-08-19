@@ -4,10 +4,13 @@ import {
   StyleSheet,
   Pressable,
   ImageBackground,
-  Image,
-} from "react-native";
-import Content from "./Content";
-import FitnessTeam from "../../../../assets/images/coachGroup.jpg";
+} from 'react-native';
+import Content from './Content';
+import { Image } from 'expo-image';
+// import FitnessTeam from '../../../../assets/images/coachGroup.jpg';
+
+const CLOUDINARY_BASE_FITNESS =
+  'https://res.cloudinary.com/duuzix1zh/image/upload/v1755008371/coachGroup_togsff.jpg';
 
 const CoachesModal = ({
   isLight,
@@ -16,13 +19,13 @@ const CoachesModal = ({
   textColor,
   backgroundColoring,
   isCoachesModalVisible,
-  setIsCoachesModalVisible
+  setIsCoachesModalVisible,
 }) => {
   return (
     <Modal
-      animationType="slide"
+      animationType='slide'
       onRequestClose={() => {
-        console.log("Modal has been closed from navigation.");
+        console.log('Modal has been closed from navigation.');
         setIsCoachesModalVisible(!isCoachesModalVisible);
       }}
       transparent={true}
@@ -36,8 +39,8 @@ const CoachesModal = ({
           styles.modalContainerBackground,
           {
             backgroundColor: isLight
-              ? "rgba(0, 0, 0, 0.58)"
-              : "rgba(0, 0, 0, 0.78)",
+              ? 'rgba(0, 0, 0, 0.58)'
+              : 'rgba(0, 0, 0, 0.78)',
           },
         ]}
       ></Pressable>
@@ -51,7 +54,12 @@ const CoachesModal = ({
         ]}
       >
         <View style={styles.imageContainer}>
-          <Image source={FitnessTeam} style={styles.image} />
+          <Image
+            source={{ uri: CLOUDINARY_BASE_FITNESS }}
+            style={styles.image}
+            transition={200}
+            cachePolicy='immutable'
+          />
         </View>
         <Content
           textColor={textColor}
@@ -66,31 +74,31 @@ const CoachesModal = ({
 
 const styles = StyleSheet.create({
   modalContainerBackground: {
-    position: "absolute",
+    position: 'absolute',
     top: 0,
     left: 0,
     right: 0,
-    width: "100%",
-    height: "100%",
+    width: '100%',
+    height: '100%',
     zIndex: 1,
   },
   modalContainer: {
-    width: "100%",
-    height: "65%",
+    width: '100%',
+    height: '65%',
     borderTopRightRadius: 50,
     borderTopLeftRadius: 50,
-    bottom: "-35%",
+    bottom: '-35%',
     zIndex: 2,
-    overflow: "hidden",
+    overflow: 'hidden',
   },
   image: {
-    width: "100%",
-    height: "100%",
+    width: '100%',
+    height: '100%',
   },
   imageContainer: {
     width: '100%',
-    height: '47%'
-  }
+    height: '47%',
+  },
 });
 
 export default CoachesModal;

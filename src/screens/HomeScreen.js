@@ -15,14 +15,6 @@ import HomeMessage from '../components/Home/HomeMessage';
 import { useCallback, useEffect, useState } from 'react';
 import Timer from '../components/Home/Timer';
 import StartFastingBtn from '../components/Home/StartFastingBtn';
-import Tasks from '../components/Home/Tasks';
-// import { FontAwesomeIcon } from "@fortawesome/react-native-fontawesome";
-// import { faArrowRight } from "@fortawesome/free-solid-svg-icons";
-import HomeTab from '../components/Home/HomeTab';
-import health from '../../assets/images/health.png';
-import lightHealth from '../../assets/images/lightHealth.png';
-import community from '../../assets/images/community.png';
-import lightCommunity from '../../assets/images/lightCommunity.png';
 import DisplayDropDown from '../components/Home/DisplayDropDown';
 import SettingsModal from '../components/Home/MeModal';
 import HealthScoreModal from '../components/Home/HealthScoreModal';
@@ -439,6 +431,8 @@ const styles = StyleSheet.create({
   },
   tasksContainer: {
     marginTop: 10,
+    overflow: 'scroll',
+    height: '93%'
     // height: 800,
     // backgroundColor: 'red'
   },

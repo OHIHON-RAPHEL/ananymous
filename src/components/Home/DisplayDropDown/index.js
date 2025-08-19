@@ -3,14 +3,13 @@ import {
   Text,
   StyleSheet,
   ActivityIndicator,
-  ScrollView,
 } from 'react-native';
 import React, { useContext, useEffect, useState } from 'react';
 import DropDown from '../DropDown';
 import { AuthContext } from '../../../../utils/AuthContext';
-import { CheckBox } from 'react-native-elements';
-import firstMealImage from '../../../../assets/images/firstMealImage.jpg'
-import secondMealImage from '../../../../assets/images/secondMealImage.jpg'
+
+const CLOUDINARY_BASE_FIRST  = 'https://res.cloudinary.com/duuzix1zh/image/upload/v1755012245/firstMealImage_uikv9g.jpg';
+const CLOUDINARY_BASE_SECOND = 'https://res.cloudinary.com/duuzix1zh/image/upload/v1755015347/secondMealImage_cbh19j.jpg';
 
 const AllDropDowns = ({
   innerTextColor,
@@ -20,36 +19,30 @@ const AllDropDowns = ({
   meal,
   smoothies,
 }) => {
-  const [checked, setChecked] = useState(false);
-
-  const handleCheck = () => {
-    setChecked(!checked);
-  };
-
   return (
     <>
       <DropDown
         innerTextColor={innerTextColor}
         isLight={isLight}
-        title={'First Meal'}
+        title="First Meal"
         dropDownIsActive={dropDownIsActive?.firstMeal}
         setDropDownIsActive={setDropDownIsActive}
         meal={meal}
-        mealImage={firstMealImage}
+        mealImage={CLOUDINARY_BASE_FIRST}
       />
       <DropDown
         innerTextColor={innerTextColor}
         isLight={isLight}
-        title={'Second Meal'}
+        title="Second Meal"
         dropDownIsActive={dropDownIsActive?.secondMeal}
         setDropDownIsActive={setDropDownIsActive}
         meal={meal}
-        mealImage={secondMealImage}
+        mealImage={CLOUDINARY_BASE_SECOND}
       />
       <DropDown
         innerTextColor={innerTextColor}
         isLight={isLight}
-        title={'Weight Loss Drink'}
+        title="Weight Loss Drink"
         dropDownIsActive={dropDownIsActive?.weightLossDrink}
         setDropDownIsActive={setDropDownIsActive}
         smoothies={smoothies}
@@ -57,7 +50,7 @@ const AllDropDowns = ({
       <DropDown
         innerTextColor={innerTextColor}
         isLight={isLight}
-        title={'Snacks'}
+        title="Snacks"
         dropDownIsActive={dropDownIsActive?.snacks}
         setDropDownIsActive={setDropDownIsActive}
         meal={meal}
@@ -73,83 +66,92 @@ const DisplayDropDown = ({
   setDropDownIsActive,
   innerBackgroundColoring,
 }) => {
-  const { loading, getMealPlan, getSmoothies,user } = useContext(AuthContext);
-  const [meal, setMeal] = useState({});
-  const [smoothies, setSmoothies] = useState({});
+  const { homeData, loading, loadHomeData } = useContext(AuthContext);
 
+  const [mealForToday, setMealForToday] = useState(null);   // array or null
+  const [smoothieForWeek, setSmoothieForWeek] = useState(null);
+  const [deriveLoading, setDeriveLoading] = useState(false);
+  const [error, setError] = useState(null);
+
+  // Kick off fetch once if needed
   useEffect(() => {
-    const fetchMealAndSmoothiePlan = async () => {
-      try {
-        const mealPlanData = await getMealPlan(user?._id);
-        const smoothiesData = await getSmoothies(user?._id);
-        const newDate = new Date();
-        const date = new Date(newDate);
-        const dateInMilliseconds = date.getTime();
-        const formattedToday = date.getDate();
-        const formattedMonth = date.getMonth();
-        // console.log(formattedToday)
-        // Format today's date to match the date format in your meal plan data
-        // const formattedToday = today.toISOString(); // Adjust the formatting as needed
+    if (!homeData && typeof loadHomeData === 'function' && !loading) {
+      loadHomeData();
+    }
+  }, [homeData, loading, loadHomeData]);
 
-        // // Find the meal plan with the date corresponding to today's date
-        const todayMealPlan = mealPlanData.find((plan) => {
-          let newDate = new Date(plan[2].date);
-          let getDay = newDate.getDate();
-          let getMonth = newDate.getMonth();
-          // console.log(getDay)
-          return getDay === formattedToday && getMonth === formattedMonth;
-        });
+  // Derive today’s items once homeData is present
+  useEffect(() => {
+    if (!homeData) return;
 
-        //   let todaySmoothiesPlan = null;
+    const derive = () => {
+      setDeriveLoading(true);
+      setError(null);
 
-        // // Find the smoothie plan that falls within the range of today's date
-        // for (let i = 0; i < smoothiesData.length; i++) {
-        //   const smoothieDate = new Date(smoothiesData[i].dateGenerated);
-        //   const smoothieDay = smoothieDate.getDate();
-        //   const smoothieMonth = smoothieDate.getMonth();
+      const mealPlanData  = homeData?.mealPlan  || [];
+      const smoothiesData = homeData?.smoothies || [];
 
-        //   if (smoothieMonth === formattedMonth) {
-        //     const dayDifference = formattedToday - smoothieDay;
-        //     // Check if the smoothie falls within the 7-day interval
-        //     if (dayDifference >= 0 && dayDifference < 7) {
-        //       todaySmoothiesPlan = smoothiesData[i];
-        //       break; // Exit the loop once the smoothie plan is found
-        //     }
-        //   }
-        // }
-        const todaySmoothies = smoothiesData.find((smoothy) => {
-          let smoothieDate = new Date(smoothy.dateGenerated);
-          let smoothieDay = smoothieDate.getDate();
-          let smoothieMonth = smoothieDate.getMonth();
-          let smoothieDateInMilliseconds = smoothieDate.getTime();
-          let millisecondsDifference =
-            dateInMilliseconds - smoothieDateInMilliseconds;
-          let dayDifference = Math.floor(
-            millisecondsDifference / (1000 * 60 * 60 * 24)
-          );
-          return dayDifference >= 0 && dayDifference < 7;
-        });
-        console.log(todayMealPlan)
+      // Guard against unexpected shapes
+      const candidates = mealPlanData.filter(
+        (plan) => Array.isArray(plan) && plan[2] && plan[2].date
+      );
 
-        setMeal(todayMealPlan);
-        setSmoothies(todaySmoothies);
-      } catch (err) {
-        console.log(err);
-      }
+      const now = new Date();
+      const today = now.getDate();
+      const month = now.getMonth();
+      const nowMs = now.getTime();
+
+      const todayMealPlan = candidates.find((plan) => {
+        try {
+          const d = new Date(plan[2].date);
+          return d.getDate() === today && d.getMonth() === month;
+        } catch {
+          return false;
+        }
+      }) || null;
+
+      const weekSmoothie = (Array.isArray(smoothiesData) ? smoothiesData : []).find((s) => {
+        try {
+          if (!s?.dateGenerated) return false;
+          const d = new Date(s.dateGenerated);
+          const diffDays = Math.floor((nowMs - d.getTime()) / (1000 * 60 * 60 * 24));
+          return diffDays >= 0 && diffDays < 7;
+        } catch {
+          return false;
+        }
+      }) || null;
+
+      setMealForToday(todayMealPlan);
+      setSmoothieForWeek(weekSmoothie);
+      setDeriveLoading(false);
     };
-    fetchMealAndSmoothiePlan();
-  }, []);
+
+    try {
+      derive();
+    } catch (e) {
+      setError('Could not compute today’s plan.');
+      setMealForToday(null);
+      setSmoothieForWeek(null);
+      setDeriveLoading(false);
+    }
+  }, [homeData]);
+
+  const isBusy = loading || deriveLoading;
 
   return (
-    <View
-      style={[
-        styles.dropDownContainer,
-        { backgroundColor: innerBackgroundColoring },
-      ]}
-    >
-      {loading ? (
-        <View style={[styles.loaderContainer]}>
-          <ActivityIndicator color={innerTextColor} size={'large'} />
+    <View style={[styles.dropDownContainer, { backgroundColor: innerBackgroundColoring }]}>
+      {isBusy ? (
+        <View style={styles.loaderContainer}>
+          <ActivityIndicator color={innerTextColor} size="large" />
+          <Text style={{ color: innerTextColor, marginTop: 8 }}>Loading your plan…</Text>
+        </View>
+      ) : error ? (
+        <View style={styles.loaderContainer}>
+          <Text style={{ color: innerTextColor }}>{error}</Text>
+        </View>
+      ) : !mealForToday && !smoothieForWeek ? (
+        <View style={styles.loaderContainer}>
+          <Text style={{ color: innerTextColor }}>No plan available yet. Please check back later.</Text>
         </View>
       ) : (
         <>
@@ -159,7 +161,7 @@ const DisplayDropDown = ({
               isLight={isLight}
               dropDownIsActive={dropDownIsActive}
               setDropDownIsActive={setDropDownIsActive}
-              meal={meal[0]}
+              meal={Array.isArray(mealForToday) ? mealForToday[0] : mealForToday}
             />
           )}
           {dropDownIsActive.secondMeal && (
@@ -168,7 +170,7 @@ const DisplayDropDown = ({
               isLight={isLight}
               dropDownIsActive={dropDownIsActive}
               setDropDownIsActive={setDropDownIsActive}
-              meal={meal[1]}
+              meal={Array.isArray(mealForToday) ? mealForToday[1] : null}
             />
           )}
           {dropDownIsActive.weightLossDrink && (
@@ -177,7 +179,7 @@ const DisplayDropDown = ({
               isLight={isLight}
               dropDownIsActive={dropDownIsActive}
               setDropDownIsActive={setDropDownIsActive}
-              smoothies={smoothies}
+              smoothies={smoothieForWeek}
             />
           )}
           {dropDownIsActive.snacks && (
@@ -186,7 +188,7 @@ const DisplayDropDown = ({
               isLight={isLight}
               dropDownIsActive={dropDownIsActive}
               setDropDownIsActive={setDropDownIsActive}
-              meal={meal}
+              meal={mealForToday}
             />
           )}
           {!dropDownIsActive.snacks &&
@@ -210,6 +212,8 @@ const styles = StyleSheet.create({
   loaderContainer: {
     marginTop: 70,
     marginBottom: 70,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   dropDownContainer: {
     marginTop: 15,
@@ -218,20 +222,9 @@ const styles = StyleSheet.create({
     width: '90%',
     minHeight: 200,
     maxHeight: '100%',
-    flexDirection: 'column',
-    // justifyContent: 'space-between',
-    // gap: 5,
-    // alignItems: 'center',
     paddingHorizontal: 20,
     overflow: 'hidden',
     paddingVertical: 15,
-    // paddingTop:20,
-    // paddingBottom:20,
-  },
-  checkContainer: {
-    // display: 'flex',
-    // flexDirection: 'row',
-    // alignItems: 'center'
   },
 });
 

@@ -8,8 +8,10 @@ const TodayTasks = ({ textColor, innerTextColor, setTodaysTaskShow, activeFeatur
   const scaleAnim = useRef(new Animated.Value(1)).current;
   const navigation = useNavigation()
 
-  const { user, getHealthScore } = useContext(AuthContext);
+  const { user, getHealthScore, videoState, videoID } = useContext(AuthContext);
   const [healthData, setHealthData] = useState(null);
+
+  const percent = videoState?.[videoID]?.percent || 0;
 
   // 1️⃣ Fetch today's health score once on mount
   useEffect(() => {
@@ -52,17 +54,17 @@ const TodayTasks = ({ textColor, innerTextColor, setTodaysTaskShow, activeFeatur
         <FontAwesome6 name="arrow-right-long" size={18} color="white" />
       </Pressable>
       <View style={styles.tabsContainer}>
-        <Pressable onPress={()=> setActiveFeature('fasting')} android_ripple={styles.ripple} style={[styles.tasksTab, activeFeature === "fasting" && {borderBottomColor: "#f2a412",borderWidth: 3}]}>
+        {/* <Pressable onPress={()=> setActiveFeature('fasting')} android_ripple={styles.ripple} style={[styles.tasksTab, activeFeature === "fasting" && {borderBottomColor: "#f2a412",borderWidth: 3}]}>
           <Text style={{ color: innerTextColor, fontSize: 12, zIndex: 1 }}>
             Fasting: 4/16 hrs
           </Text>
           <View style={[styles.tabOverlay, { width: '25%' }]}></View>
-        </Pressable>
+        </Pressable> */}
         <Pressable onPress={()=> setActiveFeature('workout')} android_ripple={styles.ripple} style={[styles.tasksTab, activeFeature === "workout" && {borderBottomColor: "#f2a412",borderWidth: 3}]}>
           <Text style={{ color: innerTextColor, fontSize: 12, zIndex: 1 }}>
-            Workout: 50%
+            Workout: {percent}%
           </Text>
-          <View style={[styles.tabOverlay, { width: '50%' }]}></View>
+          <View style={[styles.tabOverlay, { width: `${percent}%` }]}></View>
         </Pressable>
         <Pressable
           onPress={() => setActiveFeature('mealplan')}
@@ -99,7 +101,7 @@ const styles = StyleSheet.create({
     marginTop: 15,
   },
   tasksTab: {
-    width: '32%',
+    width: '48%',
     height: 32,
     backgroundColor: 'white',
     borderRadius: 8,

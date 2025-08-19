@@ -1,11 +1,17 @@
-import { View, StyleSheet, Image } from 'react-native';
-import blackLogo from '../../../../assets/images/startLogo.png';
+import { View, StyleSheet } from 'react-native';
+import { Image } from 'expo-image';
+
+const CLOUDINARY_BASE = 'https://res.cloudinary.com/duuzix1zh/image/upload/v1726515713/startLogo_ku7f2l.png';
 
 const Logo = () => {
   return (
     <View style={styles.container}>
-      <Image source={blackLogo} style={styles.image} />
-      {/* <Text style={styles.title}>Fitness Space</Text> */}
+      <Image
+        source={{ uri: CLOUDINARY_BASE }}
+        style={styles.image}
+        transition={200}
+        cachePolicy='immutable'
+        />
     </View>
   );
 };

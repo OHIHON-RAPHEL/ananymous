@@ -14,7 +14,7 @@ const CalendarModal = ({
   textColor,
   backgroundColoring,
 }) => {
-  const { getMealByDate, getSmoothieByDate, getMealPlan,user } = useContext(AuthContext);
+  const { getMealByDate, getSmoothieByDate, getMealPlan,user, homeData } = useContext(AuthContext);
   const [meal, setMeal] = useState([]);
   const [smoothie, setSmoothie] = useState([]);
   const [firstDate, setFirstDate] = useState('')
@@ -22,11 +22,11 @@ const CalendarModal = ({
   useEffect(() => {
     const getDayMealSmoothie = async () => {
       try {
-        let id = user?._id
-        const selectedDay = new Date();
-        const dayMealData = await getMealByDate({ selectedDay, id });
-        const daySmoothieData = await getSmoothieByDate({ selectedDay, id });
-        const getMealPlanData = await getMealPlan(id)
+        // let id = user?._id
+        // const selectedDay = new Date();
+        const dayMealData = await homeData.mealByDate
+        const daySmoothieData = await homeData.smoothieByDate
+        const getMealPlanData = await homeData.mealPlan
         console.log(getMealPlanData[0][2]?.date)
         setFirstDate(getMealPlanData[0][2]?.date)
         setSmoothie(daySmoothieData.data);

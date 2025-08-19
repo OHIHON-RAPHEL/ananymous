@@ -1,11 +1,15 @@
 import { View, Text, StyleSheet, Image, Pressable } from 'react-native';
-import danger from '../../../../assets/images/danger.png';
-import clock from '../../../../assets/images/clock.png';
-import check from '../../../../assets/images/check.png';
-import { useContext } from 'react';
-import { AuthContext } from '../../../../utils/AuthContext';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import BottomNav from '../BottomNav';
+// import danger from '../../../../assets/images/danger.png';
+// import clock from '../../../../assets/images/clock.png';
+// import check from '../../../../assets/images/check.png';
+// import { useContext } from 'react';
+// import { AuthContext } from '../../../../utils/AuthContext';
+// import AsyncStorage from '@react-native-async-storage/async-storage';
+// import BottomNav from '../BottomNav';
+
+const CLOUDINARY_BASE_CHECK = 'https://res.cloudinary.com/duuzix1zh/image/upload/v1726515708/check_bq5rrh.png';
+const CLOUDINARY_BASE_CLOCK = 'https://res.cloudinary.com/duuzix1zh/image/upload/v1726515704/clock_g5n7xd.png';
+const CLOUDINARY_BASE_DANGER = 'https://res.cloudinary.com/duuzix1zh/image/upload/v1726515708/danger_msfaff.png';
 
 const Tab = ({ title, icon, innerTextColor, innerBackgroundColoring,activeFeature,setActiveFeature,feature }) => {
   return (
@@ -48,8 +52,8 @@ const Tasks = ({
   let workoutIcon;
   // fastingIcon = fasting ? clock : danger;
   // fastingIcon = doneFasting ? check : clock;
-  fastingIcon = doneFasting ? check : fasting ? clock : danger;
-  workoutIcon = videoEnded ? check : doneFasting ? clock : danger;
+  fastingIcon = doneFasting ? CLOUDINARY_BASE_CHECK : fasting ? CLOUDINARY_BASE_CLOCK : CLOUDINARY_BASE_DANGER;
+  workoutIcon = videoEnded ? CLOUDINARY_BASE_CHECK : doneFasting ? CLOUDINARY_BASE_CLOCK : CLOUDINARY_BASE_DANGER;
 
   // const { getMealPlan, setData } = useContext(AuthContext);
 

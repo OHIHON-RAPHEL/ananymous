@@ -1,14 +1,19 @@
-import { View, Text, StyleSheet, Image, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import React from 'react';
 import { Video } from 'expo-av';
-import goldenZestElixirImg from '../../../../assets/images/smoothiesImage.png'
+import { Image } from 'expo-image';
+// import goldenZestElixirImg from '../../../../assets/images/smoothiesImage.png';
 
-const remoteSource = 'https://res.cloudinary.com/dltwxrndj/video/upload/v1750801898/IMG_0906_ihwaug.mov';
+const CLOUDINARY_BASE =
+  'https://res.cloudinary.com/duuzix1zh/image/upload/v1755015067/smoothiesImage_bylytr.png';
+
+const remoteSource =
+  'https://res.cloudinary.com/dltwxrndj/video/upload/v1750801898/IMG_0906_ihwaug.mov';
 
 const Smoothie = ({ innerTextColor, smoothies }) => {
   return (
-      <View style={{ flex:1,gap: 5 }}>
-        {/* <View>
+    <View style={{ flex: 1, gap: 5 }}>
+      {/* <View>
             <Text
               style={[
                 styles.content,
@@ -96,33 +101,40 @@ const Smoothie = ({ innerTextColor, smoothies }) => {
               {smoothies.weightLossDrink.Benefits}.
             </Text>
           </View> */}
-        <View style={styles.mainMealContainer}>
-          <Image style={styles.mealImage} source={goldenZestElixirImg} alt='smoothie image' />
-          <View style={{ width: '50%', justifyContent: 'center' }}>
-            <Text style={{ fontFamily: 'PoppinsHeader', fontSize: 12 }}>
-              {smoothies?.weightLossDrink.name}
-            </Text>
-          </View>
-        </View>
-        <View style={{marginTop: 4}}>
-          <Text style={{ fontFamily: 'PoppinsHeader' }}>
-            Ingredients and preparation:
+      <View style={styles.mainMealContainer}>
+        <Image
+          source={{ uri: CLOUDINARY_BASE }}
+          style={styles.mealImage}
+          transition={200}
+          cachePolicy='immutable'
+        />
+        <View style={{ width: '50%', justifyContent: 'center' }}>
+          <Text style={{ fontFamily: 'PoppinsHeader', fontSize: 12 }}>
+            {smoothies?.weightLossDrink.name}
           </Text>
         </View>
-        <View style={styles.videoContainer}>
-          <Video
-            source={{ uri: remoteSource }}
-            rate={1.0}
-            volume={1.0}
-            isMuted={true}
-            resizeMode='cover'
-            shouldPlay
-            isLooping
-            style={styles.video}
-          />
-        </View>
-        <Text style={{ fontFamily: 'PoppinsHeader', fontSize: 12,marginTop: 3 }}>Note!! Don't add pineapple if you have ulcer</Text>
       </View>
+      <View style={{ marginTop: 4 }}>
+        <Text style={{ fontFamily: 'PoppinsHeader' }}>
+          Ingredients and preparation:
+        </Text>
+      </View>
+      <View style={styles.videoContainer}>
+        <Video
+          source={{ uri: remoteSource }}
+          rate={1.0}
+          volume={1.0}
+          isMuted={true}
+          resizeMode='cover'
+          shouldPlay
+          isLooping
+          style={styles.video}
+        />
+      </View>
+      <Text style={{ fontFamily: 'PoppinsHeader', fontSize: 12, marginTop: 3 }}>
+        Note!! Don't add pineapple if you have ulcer
+      </Text>
+    </View>
   );
 };
 
@@ -152,12 +164,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     marginTop: 1,
-    width: '100%'
+    width: '100%',
   },
   video: {
     width: '100%',
     height: 200,
-    borderRadius: 8
+    borderRadius: 8,
   },
 });
 

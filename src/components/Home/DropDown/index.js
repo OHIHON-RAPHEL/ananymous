@@ -164,13 +164,13 @@ const DropDown = ({
   );
 };
 
-const ErrorMsg = ({ innerTextColor }) => {
-  return (
-    <Text style={{ color: innerTextColor }}>
-      <Text style={{ color: 'red', fontSize: 17 }}>⚠</Text> No Meal Found{' '}
-    </Text>
-  );
-};
+// const ErrorMsg = ({ innerTextColor }) => {
+//   return (
+//     <Text style={{ color: innerTextColor }}>
+//       <Text style={{ color: 'red', fontSize: 17 }}>⚠</Text> No Meal Found{' '}
+//     </Text>
+//   );
+// };
 
 const styles = StyleSheet.create({
   container: {

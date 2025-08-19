@@ -5,13 +5,13 @@ import {
   StyleSheet,
   LayoutAnimation,
   Linking,
-  Image,
 } from 'react-native';
 // import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
 import { UIManager } from 'react-native';
 import { Platform } from "react-native"
 import { useState } from 'react';
 import CoachModal from './CoachModal';
+import { Image } from 'expo-image';
 
 if (
   Platform.OS === 'android' &&
@@ -46,7 +46,12 @@ const List = ({ name,role, innerTextColor,image,about,whatsapLink }) => {
         icon={icon}
         size={24}
       /> */}
-      <Image source={image} alt={name} style={styles.image} />
+      <Image
+              source={{ uri: image }}
+              style={styles.image}
+              transition={200}
+              cachePolicy='immutable'
+              />
       <View>
         <Text
           style={[

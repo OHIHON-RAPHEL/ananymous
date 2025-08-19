@@ -2,131 +2,211 @@ import {
   View,
   Text,
   StyleSheet,
-  FlatList,
-  Image,
-  Pressable,
   LayoutAnimation,
+  AppState,
 } from 'react-native';
-import React, { useCallback, useContext, useEffect, useState } from 'react';
-import YoutubeIframe from 'react-native-youtube-iframe';
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+  useRef,
+} from 'react';
+import YoutubeIframe, { PLAYER_STATES } from 'react-native-youtube-iframe';
 import { AuthContext } from '../../../../utils/AuthContext';
 
+const POLL_MS = 1000; // poll once per second
+
+const dayKeyOf = (d = new Date()) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(
+    d.getDate()
+  ).padStart(2, '0')}`;
+
 const YoutubeComponent = ({ textColor2 }) => {
-  const { getSuggestedWorkouts,user } = useContext(AuthContext);
-  const [videoIds, setVideoIds] = useState([]);
+  const {
+    videoState,
+    updateVideoProgress,
+    homeData,
+    setPercent,
+    videoID,
+    setVideoID,
+  } = useContext(AuthContext);
+  const [description, setDescription] = useState('');
+  const [playing, setPlaying] = useState(false);
 
-  // const videoIds = [
-  //   {
-  //     id: 1,
-  //     title: "Arms",
-  //     videoId: "https://m.youtube.com/watch?v=zXyfhoK-oKQ&pp=ygUuMzAgbWluIGJlbGx5IGZhdCB3b3Jrb3V0IGZvciBiZWdpbm5lcnMgIGZlbWFsZQ%3D%3D",
-  //   },
-  //   {
-  //     id: 2,
-  //     title: "Belly",
-  //     videoId: "https://m.youtube.com/watch?v=09UN3UCv3ds&pp=ygUuMjAgbWludXRlcyBnbHV0ZXMgd29ya291dCBmb3IgYmVnaW5lZXJzIHdvbWVuIA%3D%3D",
-  //   },
-  //   {
-  //     id: 3,
-  //     title: "Waist",
-  //     videoId: "https://m.youtube.com/watch?v=zXyfhoK-oKQ&pp=ygUuMzAgbWluIGJlbGx5IGZhdCB3b3Jrb3V0IGZvciBiZWdpbm5lcnMgIGZlbWFsZQ%3D%3D",
-  //   },
-  // ];
+  const playerRef = useRef(null);
+  const pollRef = useRef(null);
+  const durationRef = useRef(null);
+  const savedSecondsRef = useRef(0); // seconds to resume from
 
+  // pull workout & set videoID
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const id = user?._id
-        const workOutData = await getSuggestedWorkouts(id);
-        setVideoIds(workOutData.suggestedWorkouts);
-        console.log(workOutData.suggestedWorkouts);
-      } catch (error) {
-        console.log(error);
+    try {
+      const workout = homeData?.suggestedWorkouts?.suggestedWorkouts?.[0];
+      if (!workout) return;
+      const url = workout.videoUrls?.[0];
+      setDescription(workout.description || '');
+      if (url) {
+        const id = extractVideoId(url);
+        if (id) setVideoID(id);
       }
-    };
-    fetchData();
-  }, []);
+    } catch (e) {
+      console.log('Video init error', e);
+    }
+  }, [homeData, setVideoID]);
 
   const extractVideoId = (url) => {
-    const urlParams = new URL(url).searchParams;
-    return urlParams.get('v');
+    try {
+      const urlParams = new URL(url).searchParams;
+      return urlParams.get('v');
+    } catch {
+      const m = url && url.match(/youtu\.be\/([\w-]+)/i);
+      return m && m[1] ? m[1] : null;
+    }
   };
 
-  const [videoId, setVideoId] = useState();
-  const [playing, setPlaying] = useState(false);
-  const [previewIsActive, setPreviewIsActive] = useState({
-    1: true,
-    2: false,
-    3: false,
-  });
+  // When videoID changes, resume ONLY if the saved entry is for TODAY
+  useEffect(() => {
+    if (!videoID) return;
+    const entry = videoState?.[videoID];
+    const isToday = entry?.dayKey === dayKeyOf();
 
-  const onPreviewClick = useCallback((videoUrl, ID) => {
-    LayoutAnimation.configureNext(LayoutAnimation.Presets.spring);
-    setPreviewIsActive({
-      1: false,
-      2: false,
-      3: false,
-      [ID]: true,
+    if (isToday) {
+      savedSecondsRef.current = entry?.seconds || 0;
+      if (typeof setPercent === 'function') setPercent(entry?.percent || 0);
+    } else {
+      // old or missing data -> start fresh for today
+      savedSecondsRef.current = 0;
+      if (typeof setPercent === 'function') setPercent(0);
+    }
+  }, [videoID, videoState, setPercent]);
+
+  // Start/stop polling while playing
+  const startPolling = useCallback(() => {
+    if (pollRef.current || !playerRef.current || !videoID) return;
+
+    pollRef.current = setInterval(async () => {
+      try {
+        if (!playerRef.current) return;
+
+        const current = await playerRef.current.getCurrentTime?.();
+        if (!durationRef.current) {
+          const d = await playerRef.current.getDuration?.();
+          if (d && d > 0) durationRef.current = d;
+        }
+
+        if (current != null && durationRef.current && durationRef.current > 0) {
+          const percent = Math.max(
+            0,
+            Math.min(100, Math.round((current / durationRef.current) * 100))
+          );
+          savedSecondsRef.current = current;
+          // context updater stamps today's dayKey, so TTL is enforced
+          updateVideoProgress(videoID, { seconds: current, percent });
+          if (typeof setPercent === 'function') setPercent(percent);
+        }
+      } catch {}
+    }, POLL_MS);
+  }, [videoID, updateVideoProgress, setPercent]);
+
+  const stopPolling = useCallback(() => {
+    if (pollRef.current) {
+      clearInterval(pollRef.current);
+      pollRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => () => stopPolling(), [stopPolling]);
+
+  // Seek to today's saved second (if any) when player is ready
+  const onReady = useCallback(async () => {
+    try {
+      const d = await playerRef.current?.getDuration?.();
+      if (d) durationRef.current = d;
+
+      const resumeAt = savedSecondsRef.current || 0;
+      if (resumeAt > 0 && playerRef.current?.seekTo) {
+        await playerRef.current.seekTo(resumeAt, true);
+      }
+    } catch {}
+  }, []);
+
+  const onStateChanged = useCallback(
+    (state) => {
+      if (state === PLAYER_STATES.PLAYING || state === 'playing') {
+        setPlaying(true);
+        startPolling();
+      } else if (
+        state === PLAYER_STATES.PAUSED ||
+        state === PLAYER_STATES.ENDED ||
+        state === 'paused' ||
+        state === 'ended'
+      ) {
+        setPlaying(false);
+        if (state === PLAYER_STATES.ENDED || state === 'ended') {
+          // lock at 100% on end
+          if (videoID && durationRef.current) {
+            updateVideoProgress(videoID, {
+              seconds: durationRef.current,
+              percent: 100,
+            });
+            if (typeof setPercent === 'function') setPercent(100);
+          }
+        }
+        stopPolling();
+      }
+    },
+    [startPolling, stopPolling, updateVideoProgress, videoID, setPercent]
+  );
+
+  // Persist on background transition
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', async (status) => {
+      if (!videoID) return;
+      if (status !== 'active') {
+        let pct = 0;
+        try {
+          const cur = await playerRef.current?.getCurrentTime?.();
+          if (cur != null) savedSecondsRef.current = cur;
+          if (durationRef.current && durationRef.current > 0) {
+            pct = Math.max(
+              0,
+              Math.min(
+                100,
+                Math.round(
+                  (savedSecondsRef.current / durationRef.current) * 100
+                )
+              )
+            );
+          }
+        } catch {}
+        updateVideoProgress(videoID, {
+          seconds: savedSecondsRef.current || 0,
+          percent: pct,
+        });
+      }
     });
-    setVideoId(extractVideoId(videoUrl));
-    setPlaying(false); // Stop any currently playing video
-  }, []);
+    return () => sub.remove();
+  }, [videoID, updateVideoProgress]);
 
-  const onStateChanged = useCallback((state) => {
-    if (state === 'ended') {
-      setPlaying(false);
-    }
-    if (state === 'playing') {
-      setPlaying(true);
-    }
-  }, []);
+  const currentPercent = videoID ? videoState[videoID]?.percent || 0 : 0;
 
   return (
     <View>
-      {/* <FlatList
-        data={videoIds}
-        scrollEnabled={false}
-        contentContainerStyle={{
-          flexDirection: 'row',
-          marginTop: 10,
-          marginLeft: 15,
-        }}
-        numColumns={3}
-        renderItem={({ item }) => {
-          const { videoId, title, id: ID } = item;
-          const thumbnailUrl = `https://img.youtube.com/vi/${extractVideoId(
-            videoId
-          )}/hqdefault.jpg`;
-
-          return (
-            <Pressable
-              style={[
-                styles.youtubePreviewBackground,
-                previewIsActive[ID] ? styles.youtubePreviewIsActive : '',
-              ]}
-              onPress={() => onPreviewClick(videoId, ID)}
-              key={ID}
-            >
-              <Image
-                source={{ uri: thumbnailUrl }}
-                style={styles.youtubePreviewImage}
-              />
-              <Text style={styles.youtubePreviewTitle}>{title}</Text>
-            </Pressable>
-          );
-        }}
-        keyExtractor={(item) => item.id.toString()}
-      /> */}
       <View style={styles.youtubeBackground}>
-        <YoutubeIframe
-          width='100%'
-          height='100%'
-          play={playing}
-          videoId="CHEKaiiGjFw"
-          onChangeState={onStateChanged}
-        />
+        {videoID ? (
+          <YoutubeIframe
+            ref={playerRef}
+            width='100%'
+            height='100%'
+            play={playing}
+            videoId={videoID}
+            onReady={onReady}
+            onChangeState={onStateChanged}
+          />
+        ) : null}
       </View>
-      <Text style={[styles.message, { color: textColor2 }]}>Enjoy workout videos handpicked and endorsed by our expert Fitness Instructor</Text>
+      <Text style={[styles.message, { color: textColor2 }]}>{description}</Text>
     </View>
   );
 };
@@ -139,7 +219,7 @@ const styles = StyleSheet.create({
     // width: '92.5%',
     overflow: 'hidden',
     marginTop: 25,
-    marginHorizontal: 20
+    marginHorizontal: 20,
   },
   youtubePreviewBackground: {
     borderRadius: 8,

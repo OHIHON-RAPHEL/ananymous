@@ -1,21 +1,25 @@
 import { useEffect, useState } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  Image,
-  Pressable,
-  Keyboard,
-} from 'react-native';
-import belly from '../../../../../assets/images/belly.png';
-import waist from '../../../../../assets/images/waist.png';
-import thighs from '../../../../../assets/images/thighs.png';
-import arms from '../../../../../assets/images/arms.png';
-import face from '../../../../../assets/images/face.png';
-import shoulders from '../../../../../assets/images/shoulders.png';
-import glutes from '../../../../../assets/images/glutes.png';
-import loveAngles from '../../../../../assets/images/loveAngles.png';
-import general from '../../../../../assets/images/general.png';
+import { View, Text, StyleSheet, Pressable, Keyboard } from 'react-native';
+import { Image } from 'expo-image';
+
+const CLOUDINARY_BASE_BELLY =
+  'https://res.cloudinary.com/duuzix1zh/image/upload/v1726515703/belly_fmiccl.png';
+const CLOUDINARY_BASE_WAIST =
+  'https://res.cloudinary.com/duuzix1zh/image/upload/v1726515714/waist_w3dpqw.png';
+const CLOUDINARY_BASE_THIGHS =
+  'https://res.cloudinary.com/duuzix1zh/image/upload/v1726515713/thighs_batixd.png';
+const CLOUDINARY_BASE_ARMS =
+  'https://res.cloudinary.com/duuzix1zh/image/upload/v1726515704/arms_sijuzg.png';
+const CLOUDINARY_BASE_FACE =
+  'https://res.cloudinary.com/duuzix1zh/image/upload/v1726515709/face_w5jgvb.png';
+const CLOUDINARY_BASE_SHOULDERS =
+  'https://res.cloudinary.com/duuzix1zh/image/upload/v1726515712/shoulders_fyuwlt.png';
+const CLOUDINARY_BASE_GLUTES =
+  'https://res.cloudinary.com/duuzix1zh/image/upload/v1726515709/glutes_hytrsa.png';
+const CLOUDINARY_BASE_LOVEANGLES =
+  'https://res.cloudinary.com/duuzix1zh/image/upload/v1726515710/loveAngles_bfrug4.png';
+const CLOUDINARY_BASE_GENERAL =
+  'https://res.cloudinary.com/duuzix1zh/image/upload/v1726515710/general_drullw.png';
 
 const Tab = ({ src, title, active, setIsActive, name, questionAnswers }) => {
   return (
@@ -28,7 +32,6 @@ const Tab = ({ src, title, active, setIsActive, name, questionAnswers }) => {
             : 'white',
         },
       ]}
-      
       onPress={() => {
         // Toggle the active state for this tab
         setIsActive((prev) => ({
@@ -37,7 +40,12 @@ const Tab = ({ src, title, active, setIsActive, name, questionAnswers }) => {
         }));
       }}
     >
-      <Image style={styles.image} source={src} />
+      <Image
+        source={{ uri: src }}
+        style={styles.image}
+        transition={200}
+        cachePolicy='immutable'
+      />
       <Text style={styles.tabTitle}>{title}</Text>
     </Pressable>
   );
@@ -50,19 +58,24 @@ const Input = ({ questionAnswers, setQuestionAnswers }) => {
     face: questionAnswers.weightLossLocation?.includes('face') || false,
     thighs: questionAnswers.weightLossLocation?.includes('thighs') || false,
     arms: questionAnswers.weightLossLocation?.includes('arms') || false,
-    shoulders: questionAnswers.weightLossLocation?.includes('shoulders') || false,
+    shoulders:
+      questionAnswers.weightLossLocation?.includes('shoulders') || false,
     glutes: questionAnswers.weightLossLocation?.includes('glutes') || false,
-    loveAngles: questionAnswers.weightLossLocation?.includes('loveAngles') || false,
+    loveAngles:
+      questionAnswers.weightLossLocation?.includes('loveAngles') || false,
     general: questionAnswers.weightLossLocation?.includes('general') || false,
   }));
-  console.log(questionAnswers)
+  console.log(questionAnswers);
 
   useEffect(() => {
-    const activeTabs = Object.keys(isActive).filter(key => isActive[key]);
-    
+    const activeTabs = Object.keys(isActive).filter((key) => isActive[key]);
+
     // Only update if there's a difference
-    if (JSON.stringify(activeTabs) !== JSON.stringify(questionAnswers.weightLossLocation)) {
-      setQuestionAnswers(prev => ({
+    if (
+      JSON.stringify(activeTabs) !==
+      JSON.stringify(questionAnswers.weightLossLocation)
+    ) {
+      setQuestionAnswers((prev) => ({
         ...prev,
         weightLossLocation: activeTabs,
       }));
@@ -78,7 +91,7 @@ const Input = ({ questionAnswers, setQuestionAnswers }) => {
         <Tab
           title={'Belly'}
           name={'belly'}
-          src={belly}
+          src={CLOUDINARY_BASE_BELLY}
           active={isActive.belly}
           setIsActive={setIsActive}
           questionAnswers={questionAnswers}
@@ -86,7 +99,7 @@ const Input = ({ questionAnswers, setQuestionAnswers }) => {
         <Tab
           title={'Waist'}
           name={'waist'}
-          src={waist}
+          src={CLOUDINARY_BASE_WAIST}
           active={isActive.waist}
           setIsActive={setIsActive}
           questionAnswers={questionAnswers}
@@ -94,7 +107,7 @@ const Input = ({ questionAnswers, setQuestionAnswers }) => {
         <Tab
           title={'Face'}
           name={'face'}
-          src={face}
+          src={CLOUDINARY_BASE_FACE}
           active={isActive.face}
           setIsActive={setIsActive}
           questionAnswers={questionAnswers}
@@ -102,7 +115,7 @@ const Input = ({ questionAnswers, setQuestionAnswers }) => {
         <Tab
           title={'Thighs'}
           name={'thighs'}
-          src={thighs}
+          src={CLOUDINARY_BASE_THIGHS}
           active={isActive.thighs}
           setIsActive={setIsActive}
           questionAnswers={questionAnswers}
@@ -110,7 +123,7 @@ const Input = ({ questionAnswers, setQuestionAnswers }) => {
         <Tab
           title={'Arms'}
           name={'arms'}
-          src={arms}
+          src={CLOUDINARY_BASE_ARMS}
           active={isActive.arms}
           setIsActive={setIsActive}
           questionAnswers={questionAnswers}
@@ -118,7 +131,7 @@ const Input = ({ questionAnswers, setQuestionAnswers }) => {
         <Tab
           title={'Shoulders'}
           name={'shoulders'}
-          src={shoulders}
+          src={CLOUDINARY_BASE_SHOULDERS}
           active={isActive.shoulders}
           setIsActive={setIsActive}
           questionAnswers={questionAnswers}
@@ -126,7 +139,7 @@ const Input = ({ questionAnswers, setQuestionAnswers }) => {
         <Tab
           title={'Glutes+'}
           name={'glutes'}
-          src={glutes}
+          src={CLOUDINARY_BASE_GLUTES}
           active={isActive.glutes}
           setIsActive={setIsActive}
           questionAnswers={questionAnswers}
@@ -134,7 +147,7 @@ const Input = ({ questionAnswers, setQuestionAnswers }) => {
         <Tab
           title={'Love Angles'}
           name={'loveAngles'}
-          src={loveAngles}
+          src={CLOUDINARY_BASE_LOVEANGLES}
           active={isActive.loveAngles}
           setIsActive={setIsActive}
           questionAnswers={questionAnswers}
@@ -142,7 +155,7 @@ const Input = ({ questionAnswers, setQuestionAnswers }) => {
         <Tab
           title={'General'}
           name={'general'}
-          src={general}
+          src={CLOUDINARY_BASE_GENERAL}
           active={isActive.general}
           setIsActive={setIsActive}
           questionAnswers={questionAnswers}

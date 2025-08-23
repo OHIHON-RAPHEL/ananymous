@@ -5,19 +5,29 @@ import Axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { jwtDecode } from 'jwt-decode';
 import 'core-js/stable/atob';
+import {
+  getTodaySteps,
+  registerStepBackgroundTask,
+  setTodaySteps,
+} from './stepSync';
 
 export const AuthContext = createContext();
 
 const dayKeyOf = (d = new Date()) =>
-  `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(
+    d.getDate()
+  ).padStart(2, '0')}`;
 const storageKeyFor = (userId) => `videoState:${userId}`; // per-user key
+
+  const taskDoneKey = (uid, task, d = new Date()) =>
+  `taskDone:${uid}:${dayKeyOf(d)}:${task}`;
 
 export const AuthProvider = ({ children }) => {
   const [index, setIndex] = useState(0);
   const [userToken, setUserToken] = useState(null);
-  const [loading, setIsLoading] = useState(false);      // global loading used by many flows
+  const [loading, setIsLoading] = useState(false); // global loading used by many flows
   const [googleLoading, setGoogleLoading] = useState(false);
-  const [user, setUser] = useState(null);               // decoded token (should include _id)
+  const [user, setUser] = useState(null); // decoded token (should include _id)
   const [steps, setSteps] = useState(0);
 
   const [homeData, setHomeData] = useState(null);
@@ -35,7 +45,9 @@ export const AuthProvider = ({ children }) => {
     if (!userId) return;
     if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
     saveTimerRef.current = setTimeout(() => {
-      AsyncStorage.setItem(storageKeyFor(userId), JSON.stringify(next)).catch(() => {});
+      AsyncStorage.setItem(storageKeyFor(userId), JSON.stringify(next)).catch(
+        () => {}
+      );
     }, 300);
   };
 
@@ -47,6 +59,36 @@ export const AuthProvider = ({ children }) => {
     );
     return fresh;
   };
+
+  useEffect(() => {
+    let mounted = true;
+    (async () => {
+      // No user yet? reset in-memory steps and bail
+      if (!user?._id) {
+        setSteps(0);
+        return;
+      }
+
+      // 1) Register background fetch under this user (keeps syncing in BG)
+      await registerStepBackgroundTask(user._id);
+
+      // 2) Hydrate today's steps from AsyncStorage immediately
+      const persisted = await getTodaySteps(user._id);
+      if (mounted) setSteps(Number.isFinite(persisted) ? persisted : 0);
+    })();
+
+    return () => {
+      mounted = false;
+    };
+  }, [user?._id]);
+
+  useEffect(() => {
+    if (!user?._id) return;
+    const t = setTimeout(async () => {
+      try { await setTodaySteps(user._id, steps); } catch {}
+    }, 200);
+    return () => clearTimeout(t);
+  }, [steps, user?._id]);
 
   // load the *current user's* video progress on user change
   useEffect(() => {
@@ -63,7 +105,10 @@ export const AuthProvider = ({ children }) => {
         const fresh = purgeStaleVideoState(parsed);
         setVideoState(fresh);
         if (raw && JSON.stringify(parsed) !== JSON.stringify(fresh)) {
-          await AsyncStorage.setItem(storageKeyFor(user._id), JSON.stringify(fresh));
+          await AsyncStorage.setItem(
+            storageKeyFor(user._id),
+            JSON.stringify(fresh)
+          );
         }
         // (Optional) reset UI bits on user swap:
         setPercent(0);
@@ -75,27 +120,35 @@ export const AuthProvider = ({ children }) => {
   // schedule purge at next midnight (so a new day starts clean)
   useEffect(() => {
     const now = new Date();
-    const midnight = new Date(now);
-    midnight.setHours(24, 0, 0, 0);
+    const midnight = new Date(now); midnight.setHours(24, 0, 0, 0);
     const ms = midnight - now;
-    const t = setTimeout(() => {
-      setVideoState(prev => {
+    const t = setTimeout(async () => {
+      // purge video state like before
+      setVideoState((prev) => {
         const fresh = purgeStaleVideoState(prev);
         persistForUser(user?._id, fresh);
         return fresh;
       });
+      // refresh today’s steps baseline
+      if (user?._id) {
+        const freshSteps = await getTodaySteps(user._id);
+        setSteps(Number.isFinite(freshSteps) ? freshSteps : 0);
+      } else {
+        setSteps(0);
+      }
     }, ms);
     return () => clearTimeout(t);
-  }, [videoState, user?._id]); // re-schedule if state or user changes
+  }, [videoState, user?._id]);
+
 
   // single updater — stamps today's dayKey; persists per-user
   const updateVideoProgress = (videoId, { seconds, percent }) => {
     const today = dayKeyOf();
-    setVideoState(prev => {
+    setVideoState((prev) => {
       const prevEntry = prev[videoId] || {};
       const nextEntry = {
         seconds: seconds ?? prevEntry.seconds ?? 0,
-        percent:  percent ?? prevEntry.percent ?? 0,
+        percent: percent ?? prevEntry.percent ?? 0,
         dayKey: today,
         updatedAt: Date.now(),
       };
@@ -103,6 +156,16 @@ export const AuthProvider = ({ children }) => {
       if (user?._id) persistForUser(user._id, next);
       return next;
     });
+  };
+
+  const addSteps = (delta = 1) =>
+    setSteps((prev) => (typeof prev === 'number' ? prev + delta : delta));
+
+  const resetTodaySteps = async () => {
+    setSteps(0);
+    if (user?._id) {
+      try { await setTodaySteps(user._id, 0); } catch {}
+    }
   };
 
   // -------- Home data fetch --------
@@ -183,10 +246,20 @@ export const AuthProvider = ({ children }) => {
   // -------- Auth actions --------
   const signUp = async (userInput) => {
     try {
-      const { fullName: name, email, phoneNumber, password, passwordConfirm } = userInput;
+      const {
+        fullName: name,
+        email,
+        phoneNumber,
+        password,
+        passwordConfirm,
+      } = userInput;
       setIsLoading(true);
       const { data } = await Axios.post(`${BASE_URL}/users/signup`, {
-        name, email, phoneNumber, password, passwordConfirm,
+        name,
+        email,
+        phoneNumber,
+        password,
+        passwordConfirm,
       });
       AsyncStorage.setItem('temporaryUserData', JSON.stringify(data));
       setIsLoading(false);
@@ -202,7 +275,9 @@ export const AuthProvider = ({ children }) => {
     try {
       const { name, password, userId } = userInput;
       const { data } = await Axios.post(`${BASE_URL}/users/editProfile`, {
-        name, password, userId,
+        name,
+        password,
+        userId,
       });
       const decoded = jwtDecode(data.token);
       await AsyncStorage.setItem('userID', decoded._id);
@@ -219,20 +294,26 @@ export const AuthProvider = ({ children }) => {
       const { name, phoneNumber, email, password, otpCode } = userData;
       setIsLoading(true);
       const { data } = await Axios.post(`${BASE_URL}/users/otpVerify`, {
-        name, phoneNumber, email, password, otpCode,
+        name,
+        phoneNumber,
+        email,
+        password,
+        otpCode,
       });
       const decoded = jwtDecode(data.token);
       await AsyncStorage.setItem('userID', decoded._id);
-      setUser(decoded);                    // ✅ set user
+      setUser(decoded); // ✅ set user
       // setUserToken(data.token);            // ✅ set token
       await AsyncStorage.setItem('user', data.token);
       await AsyncStorage.setItem('userData', JSON.stringify(data));
-      await loadHomeData();                // fetch home data immediately
+      await loadHomeData(); // fetch home data immediately
       setIsLoading(false);
     } catch (err) {
       setIsLoading(false);
       console.log(err?.response?.data?.message || err.message);
-      throw new Error(err?.response?.data?.message || 'OTP verification failed');
+      throw new Error(
+        err?.response?.data?.message || 'OTP verification failed'
+      );
     }
   };
 
@@ -259,7 +340,7 @@ export const AuthProvider = ({ children }) => {
       await AsyncStorage.setItem('user', data.token);
       await AsyncStorage.setItem('userData', JSON.stringify(data));
       setIsLoading(false);
-      await loadHomeData();                // fetch home data immediately
+      await loadHomeData(); // fetch home data immediately
     } catch (err) {
       setIsLoading(false);
       console.log(err?.response?.data?.message || err.message);
@@ -270,26 +351,27 @@ export const AuthProvider = ({ children }) => {
   const logout = async () => {
     try {
       setIsLoading(true);
-      const prevUserId = user?._id;        // capture before clearing
+      const prevUserId = user?._id;
+
       const {
         data: { status },
       } = await Axios.get(`${BASE_URL}/users/logout`);
       if (status === 'success') {
-        // clear auth
         setUserToken(null);
         setUser(null);
         await AsyncStorage.removeItem('user');
         await AsyncStorage.removeItem('userID');
 
-        // clear in-memory video progress & UI
+        // existing clears…
         setVideoState({});
         setPercent(0);
         setVideoID('');
 
-        // optional: remove this user's stored progress entirely
-        if (prevUserId) {
-          await AsyncStorage.removeItem(storageKeyFor(prevUserId));
-        }
+        // ⬇️ NEW: reset in-memory steps (stored per-user values remain for when they log back in)
+        setSteps(0);
+
+        // (optional) if you want to nuke all stored steps for this user:
+        // await AsyncStorage.multiRemove(await AsyncStorage.getAllKeys()). // not recommended globally
       }
       setIsLoading(false);
     } catch (err) {
@@ -322,7 +404,9 @@ export const AuthProvider = ({ children }) => {
   };
   const getSmoothies = async (ID) => {
     try {
-      const { data } = await Axios.get(`${BASE_URL}/smoothies/getUserSmoothies/${ID}`);
+      const { data } = await Axios.get(
+        `${BASE_URL}/smoothies/getUserSmoothies/${ID}`
+      );
       return data.data[0];
     } catch (err) {
       throw new Error(err);
@@ -330,7 +414,10 @@ export const AuthProvider = ({ children }) => {
   };
   const initiatePlan = async ({ ID, amount }) => {
     try {
-      const { data } = await Axios.post(`${BASE_URL}/plans/initiatetransaction/${ID}`, { amount });
+      const { data } = await Axios.post(
+        `${BASE_URL}/plans/initiatetransaction/${ID}`,
+        { amount }
+      );
       return data;
     } catch (err) {
       throw new Error(err);
@@ -338,7 +425,10 @@ export const AuthProvider = ({ children }) => {
   };
   const updateUserData = async ({ email, profileData }) => {
     try {
-      const { data } = await Axios.post(`${BASE_URL}/users/addUserData`, { email, profileData });
+      const { data } = await Axios.post(`${BASE_URL}/users/addUserData`, {
+        email,
+        profileData,
+      });
       return data;
     } catch (err) {
       throw new Error(err);
@@ -346,7 +436,9 @@ export const AuthProvider = ({ children }) => {
   };
   const verifyPlan = async (ID) => {
     try {
-      const { data } = await Axios.post(`${BASE_URL}/plans/verifytransaction/${ID}`);
+      const { data } = await Axios.post(
+        `${BASE_URL}/plans/verifytransaction/${ID}`
+      );
       return data;
     } catch (err) {
       throw new Error(err);
@@ -355,7 +447,10 @@ export const AuthProvider = ({ children }) => {
   const getFastingPlan = async (ID) => {
     try {
       const token = 'fkwuf28f23fhjjds';
-      const { data } = await Axios.get(`${BASE_URL}/fastingplan/getfastingplan/${ID}`, { token });
+      const { data } = await Axios.get(
+        `${BASE_URL}/fastingplan/getfastingplan/${ID}`,
+        { token }
+      );
       return data;
     } catch (err) {
       throw new Error(err);
@@ -363,7 +458,10 @@ export const AuthProvider = ({ children }) => {
   };
   const hoursIntoFast = async ({ hoursUsed, ID }) => {
     try {
-      const { data } = await Axios.post(`${BASE_URL}/fastingplan/hoursIntoFast`, { hoursUsed, userId: ID });
+      const { data } = await Axios.post(
+        `${BASE_URL}/fastingplan/hoursIntoFast`,
+        { hoursUsed, userId: ID }
+      );
       return data;
     } catch (err) {
       throw new Error(err);
@@ -371,7 +469,10 @@ export const AuthProvider = ({ children }) => {
   };
   const getMealByDate = async ({ selectedDay, id }) => {
     try {
-      const { data } = await Axios.post(`${BASE_URL}/meals/getDateMeal`, { date: selectedDay, id });
+      const { data } = await Axios.post(`${BASE_URL}/meals/getDateMeal`, {
+        date: selectedDay,
+        id,
+      });
       return data;
     } catch (err) {
       throw new Error(err);
@@ -379,7 +480,10 @@ export const AuthProvider = ({ children }) => {
   };
   const getSmoothieByDate = async ({ selectedDay, id }) => {
     try {
-      const { data } = await Axios.post(`${BASE_URL}/smoothies/getDateSmoothie`, { date: selectedDay, id });
+      const { data } = await Axios.post(
+        `${BASE_URL}/smoothies/getDateSmoothie`,
+        { date: selectedDay, id }
+      );
       return data;
     } catch (err) {
       throw new Error(err);
@@ -387,7 +491,9 @@ export const AuthProvider = ({ children }) => {
   };
   const getSuggestedWorkouts = async (userId) => {
     try {
-      const { data } = await Axios.get(`${BASE_URL}/workouts/suggested-workouts/${userId}`);
+      const { data } = await Axios.get(
+        `${BASE_URL}/workouts/suggested-workouts/${userId}`
+      );
       return data;
     } catch (err) {
       throw new Error(err);
@@ -395,7 +501,9 @@ export const AuthProvider = ({ children }) => {
   };
   const getHealthScore = async (id) => {
     try {
-      const { data } = await Axios.get(`${BASE_URL}/healthscore/calculateHealthScore/${id}`);
+      const { data } = await Axios.get(
+        `${BASE_URL}/healthscore/calculateHealthScore/${id}`
+      );
       return data;
     } catch (err) {
       throw new Error(err);
@@ -403,7 +511,9 @@ export const AuthProvider = ({ children }) => {
   };
   const getHealthScoreDay = async (id) => {
     try {
-      const { data } = await Axios.get(`${BASE_URL}/healthscore/getHealthScoreDay/${id}`);
+      const { data } = await Axios.get(
+        `${BASE_URL}/healthscore/getHealthScoreDay/${id}`
+      );
       return data;
     } catch (err) {
       throw new Error(err);
@@ -411,23 +521,61 @@ export const AuthProvider = ({ children }) => {
   };
   const updateTask = async ({ task, id }) => {
     try {
-      const { data } = await Axios.post(`${BASE_URL}/healthscore/updateTask/${id}`, { task });
+      const { data } = await Axios.post(
+        `${BASE_URL}/healthscore/updateTask/${id}`,
+        { task }
+      );
       return data;
     } catch (err) {
       throw new Error(err);
     }
   };
+
+  const updateStepCount = async ({ countsCompleted, id}) => {
+    try {
+      const { data } = await Axios.post(
+        `${BASE_URL}/stepCounter/updateStepCount`,
+        { countsCompleted, userId: id }
+      );
+      return data;
+    } catch (err) {
+      throw new Error(err);
+    }
+  }
+
   const saveUploadedImages = async ({ formData }) => {
     try {
-      const { data } = await Axios.post(`${BASE_URL}/users/uploadImages`, formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-        transformRequest: (data, headers) => data,
-      });
+      const { data } = await Axios.post(
+        `${BASE_URL}/users/uploadImages`,
+        formData,
+        {
+          headers: { 'Content-Type': 'multipart/form-data' },
+          transformRequest: (data, headers) => data,
+        }
+      );
       return data;
     } catch (err) {
       throw new Error(err);
     }
   };
+
+  const completeTaskOnceToday = async (task) => {
+  try {
+    if (!user?._id) return false;
+    const key = taskDoneKey(user._id, task);
+    const already = await AsyncStorage.getItem(key);
+    if (already) return false; // already done today
+
+    // your existing API
+    await updateTask({ task, id: user._id });
+
+    await AsyncStorage.setItem(key, '1'); // remember for today
+    return true;
+  } catch (e) {
+    console.warn('completeTaskOnceToday failed:', e?.response?.data || e?.message || e);
+    return false;
+  }
+};
 
   return (
     <AuthContext.Provider
@@ -453,8 +601,11 @@ export const AuthProvider = ({ children }) => {
         loadHomeData,
 
         // other app state
-        index, setIndex,
-        steps, setSteps,
+        index,
+        setIndex,
+        steps,
+        setSteps,
+        addSteps, resetTodaySteps, // ⬅️ NEW exports
 
         // APIs
         getMealPlan,
@@ -479,6 +630,8 @@ export const AuthProvider = ({ children }) => {
         setPercent,
         videoID,
         setVideoID,
+        completeTaskOnceToday,   // ⬅️ add this
+        updateStepCount
       }}
     >
       {children}

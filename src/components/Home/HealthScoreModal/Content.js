@@ -1,142 +1,122 @@
-import {
-  View,
-  Text,
-  StyleSheet,
-  Linking,
-  Pressable,
-  TouchableOpacity,
-} from 'react-native';
+import React, { useContext, useEffect, useRef, useState } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, Alert } from 'react-native';
 import GradeTabs from './GradeTabs';
-import { useContext, useEffect, useState } from 'react';
-// import healthScore from '../../../../assets/images/healthScore.png';
 import { AuthContext } from '../../../../utils/AuthContext';
 import { FontAwesome } from '@expo/vector-icons';
 import { Image } from 'expo-image';
+import ViewShot, { captureRef } from 'react-native-view-shot';
+import * as Sharing from 'expo-sharing';
 
 const CLOUDINARY_BASE_HEALTH =
   'https://res.cloudinary.com/duuzix1zh/image/upload/v1726515710/healthScore_jpnrgg.png';
+
 const Content = ({
   innerTextColor,
   textColor,
   backgroundColoring,
   innerBackgroundColoring,
 }) => {
-  const { getHealthScore, user,homeData } = useContext(AuthContext);
+  const { steps, getHealthScore, user } = useContext(AuthContext);
 
-  const [grades, setGrades] = useState({
-    A: false,
-    B: false,
-    C: false,
-    D: false,
-    E: false,
-  });
-
+  const [grades, setGrades] = useState({ A:false, B:false, C:false, D:false, E:false });
   const [grade, setGrade] = useState('');
+  const cardRef = useRef(null);
 
   useEffect(() => {
-    const getHealthData = async () => {
+    const init = async () => {
       try {
-        let id = user?._id;
-        const healthScoreData = await homeData.healthScore;
-        setGrade(healthScoreData.grade);
+        const healthScoreData = await getHealthScore(user._id);
+        if (!healthScoreData) return;
         console.log(healthScoreData.grade);
-        setGrades((prevGrades) => ({
-          ...prevGrades,
-          [healthScoreData.grade]: true,
-        }));
-      } catch (error) {
-        console.log(error);
+        setGrade(healthScoreData.grade);
+        setGrades(prev => ({ ...prev, [healthScoreData.grade]: true }));
+      } catch (e) {
+        console.log(e);
       }
     };
-    getHealthData();
+    init();
   }, []);
 
-  const gradeMessages = {
-    A: `💯 I just scored an **A** on my health score in Fitness Space!
-Feeling amazing and right on track!
-Join me and see where you stand 💪🔥`,
+  const shareComponentAsImage = async () => {
+    try {
+      // capture to a temp PNG file (works in Expo Managed)
+      const uri = await captureRef(cardRef, {
+        format: 'png',
+        quality: 1,
+        result: 'tmpfile',
+      });
 
-    B: `🟩 I got a **B** on my health score today!
-Still smashing goals and getting stronger 💥
-Come track your progress with me on Fitness Space!`,
-
-    C: `✅ Health Score: **C** – I'm doing good but there's room to grow!
-Staying consistent and pushing forward 👊
-Try Fitness Space and check your own score!`,
-
-    D: `🟧 I got a **D** on my health score...
-Not where I want to be, but I'm staying committed 💪
-Join me on Fitness Space and let’s level up together!`,
-
-    E: `⚠️ My health score is an **E** today 😬
-Time to take things seriously and get back on track!
-Wanna keep me accountable? Try Fitness Space with me.`,
-
-    F: `🚨 Just scored an **F** on my health score.
-It's a wake-up call — time to turn this around 🧠💥
-Fitness Space is keeping me honest. Join me!`,
-  };
-
-  const message = gradeMessages[grade];
-
-  const shareOnWhatsApp = () => {
-    const url = `whatsapp://send?text=${encodeURIComponent(message)}`;
-    Linking.openURL(url).catch(() => {
-      alert('Make sure WhatsApp is installed on your device');
-    });
+      const available = await Sharing.isAvailableAsync();
+      if (!available) {
+        Alert.alert('Sharing not available', 'Native sharing is not available on this device.');
+        return;
+      }
+      await Sharing.shareAsync(uri, {
+        dialogTitle: 'Share your health snapshot',
+        mimeType: 'image/png',
+      });
+    } catch (err) {
+      console.log('Share error', err);
+      Alert.alert('Share failed', 'Could not create or share the image.');
+    }
   };
 
   return (
-    <View
+    <ViewShot
+      ref={cardRef}
+      collapsable={false}               // important for Android
       style={[styles.container, { backgroundColor: innerBackgroundColoring }]}
     >
       <Image
         source={{ uri: CLOUDINARY_BASE_HEALTH }}
         style={styles.image}
         transition={200}
-        cachePolicy='immutable'
+        cachePolicy="immutable"
       />
+
       <View style={styles.container2}>
-        <Text
-          style={[
-            styles.title,
-            {
-              color: innerTextColor,
-            },
-          ]}
-        >
+        <Text style={[styles.title, { color: innerTextColor }]}>
           Your Health Score
         </Text>
+
         <Text style={[styles.healthScoreText, { color: innerTextColor }]}>
           Follow your fitness plan consistently to improve your health score
         </Text>
+
+        {/* Added: Today’s Steps (keeps your layout) */}
+        
+
         <View style={styles.contents}>
           <GradeTabs innerTextColor={innerTextColor} grades={grades} />
         </View>
+        <View style={styles.stepsRow}>
+          <Text style={[styles.stepsLabel, { color: innerTextColor }]}>
+            Today’s Steps:
+          </Text>
+          <Text style={[styles.stepsValue, { color: innerTextColor }]}>
+            {Number(steps ?? 0).toLocaleString()} steps
+          </Text>
+        </View>
       </View>
+
       <View style={styles.shareContainer}>
-        <TouchableOpacity
-          onPress={shareOnWhatsApp}
-          style={styles.whatsappButton}
-        >
-          <FontAwesome name='whatsapp' size={20} color='#fff' />
-          <Text style={styles.buttonText}>Share on WhatsApp</Text>
+        <TouchableOpacity onPress={shareComponentAsImage} style={styles.whatsappButton}>
+          <FontAwesome name="share-alt" size={20} color="#fff" />
+          <Text style={styles.buttonText}>Share Snapshot</Text>
         </TouchableOpacity>
       </View>
-    </View>
+    </ViewShot>
   );
 };
 
+export default Content;
+
 const styles = StyleSheet.create({
   container: {
-    // width: '100%',
-    // height: '70%',
     borderTopRightRadius: 25,
     borderTopLeftRadius: 25,
-    // bottom: '-60%',
     bottom: 0,
     zIndex: 2,
-    backgroundColor: 'green',
     overflow: 'hidden',
   },
   container2: {
@@ -155,14 +135,29 @@ const styles = StyleSheet.create({
     marginTop: 3,
     marginLeft: 26,
   },
+  stepsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 8,
+    marginLeft: 26,
+  },
+  stepsLabel: {
+    fontFamily: 'Poppins',
+    fontSize: 12,
+    opacity: 0.85,
+    marginRight: 6,
+  },
+  stepsValue: {
+    fontFamily: 'PoppinsHeader',
+    fontSize: 13,
+  },
   contents: {
-    // height: '70%',
     marginTop: 25,
   },
   image: {
     zIndex: 2,
     width: '100%',
-    height: '40%'
+    height: '40%',
   },
   shareContainer: {
     marginTop: 20,
@@ -181,5 +176,3 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
 });
-
-export default Content;

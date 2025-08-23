@@ -1,52 +1,147 @@
+// StepCounter.jsx
 import React, { useEffect, useContext, useRef } from 'react';
 import { StyleSheet, Text, View, AppState } from 'react-native';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Accelerometer } from 'expo-sensors';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as Notifications from 'expo-notifications';
 import { AuthContext } from '../../../../utils/AuthContext';
+
+const MILESTONES = [
+  1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000,
+];
+
+const dayKeyOf = (d = new Date()) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(
+    d.getDate()
+  ).padStart(2, '0')}`;
+
+const storageKeyForMilestones = (userId) =>
+  `steps:milestones:${userId}:${dayKeyOf()}`;
 
 export default function StepCounter({
   innerTextColor = '#111',
   textColor = '#fff',
-  sensitivity = 0.25,          // lower = more sensitive (try 0.9–1.2)
-  minStepIntervalMs = 300,    // debounce between steps
-  sampleIntervalMs = 30       // sensor sample rate (ms)
+  sampleIntervalMs = 30,
+  kFactor = 3.2,
+  hysteresis = 0.15,
+  minStepIntervalMs = 280,
+  debug = false,
 }) {
-  const { steps = 0, setSteps } = useContext(AuthContext);
+  const {
+    user,
+    steps = 0,
+    addSteps,
+    updateStepCount,
+  } = useContext(AuthContext);
 
-  const lastStepTsRef = useRef(0);
-  const emaRef = useRef(null);        // baseline (magnitude EMA)
+  // ---- step detection refs (unchanged) ----
   const subRef = useRef(null);
   const appStateRef = useRef(AppState.currentState);
-  const wasBelowRef = useRef(true);   // for threshold crossing
 
-  // one stable handler used on every subscription
+  const calSamplesRef = useRef([]);
+  const calibratedRef = useRef(false);
+  const meanRef = useRef(0);
+  const stdRef = useRef(0);
+  const thresholdRef = useRef(1.2);
+
+  const armedRef = useRef(true);
+  const lastStepTsRef = useRef(0);
+
+  // ---- milestone tracking refs ----
+  const completedSetRef = useRef(new Set()); // milestones completed today
+  const processingRef = useRef(false); // re-entry guard while calling API
+
+  // Load today's completed milestones for this user
+  useEffect(() => {
+    (async () => {
+      completedSetRef.current = new Set();
+      if (!user?._id) return;
+      try {
+        const raw = await AsyncStorage.getItem(
+          storageKeyForMilestones(user._id)
+        );
+        if (raw) {
+          const arr = JSON.parse(raw);
+          if (Array.isArray(arr)) completedSetRef.current = new Set(arr);
+        }
+      } catch {}
+    })();
+  }, [user?._id]);
+
+  const persistCompleted = async () => {
+    if (!user?._id) return;
+    try {
+      await AsyncStorage.setItem(
+        storageKeyForMilestones(user._id),
+        JSON.stringify(Array.from(completedSetRef.current))
+      );
+    } catch {}
+  };
+
+  const magOf = (x, y, z) => Math.sqrt(x * x + y * y + z * z);
+
+  const startCalibration = () => {
+    calibratedRef.current = false;
+    calSamplesRef.current = [];
+    setTimeout(() => {
+      const arr = calSamplesRef.current;
+      if (arr.length < 10) {
+        calibratedRef.current = true;
+        thresholdRef.current = 1.25;
+        return;
+      }
+      const mean = arr.reduce((a, b) => a + b, 0) / arr.length;
+      const variance =
+        arr.reduce((a, b) => a + (b - mean) * (b - mean), 0) / arr.length;
+      const std = Math.sqrt(variance);
+      meanRef.current = mean;
+      stdRef.current = std;
+      thresholdRef.current = mean + kFactor * std;
+      calibratedRef.current = true;
+      if (debug) {
+        console.log('[StepCounter] Calibrated:', {
+          mean: mean.toFixed(3),
+          std: std.toFixed(3),
+          threshold: thresholdRef.current.toFixed(3),
+        });
+      }
+    }, 1000);
+  };
+
   const handleSample = ({ x, y, z }) => {
-    const mag = Math.sqrt(x * x + y * y + z * z); // total acceleration (g)
-    // build/update baseline (low-pass) and high-pass component
-    const alpha = 0.04; // higher = baseline adapts faster
-    if (emaRef.current == null) emaRef.current = mag;
-    else emaRef.current = (1 - alpha) * emaRef.current + alpha * mag;
+    const mag = magOf(x, y, z);
 
-    const high = mag - emaRef.current; // “impact” component
-
-    // Count only when crossing from below -> above threshold + debounce
-    const now = Date.now();
-    const crossedUp = wasBelowRef.current && high > sensitivity;
-    if (crossedUp && now - lastStepTsRef.current > minStepIntervalMs) {
-      lastStepTsRef.current = now;
-      setSteps && setSteps(prev => (typeof prev === 'number' ? prev + 1 : 1));
-      wasBelowRef.current = false;
+    if (!calibratedRef.current) {
+      calSamplesRef.current.push(mag);
       return;
     }
-    // track when we’re safely below again to allow next crossing
-    if (high < sensitivity * 0.5) wasBelowRef.current = true;
+
+    const now = Date.now();
+    const thr = thresholdRef.current;
+
+    if (armedRef.current) {
+      if (mag > thr && now - lastStepTsRef.current > minStepIntervalMs) {
+        lastStepTsRef.current = now;
+        armedRef.current = false;
+        addSteps?.(1);
+        if (debug)
+          console.log('[StepCounter] STEP', {
+            mag: mag.toFixed(3),
+            thr: thr.toFixed(3),
+          });
+      }
+    } else {
+      if (mag < thr - hysteresis) {
+        armedRef.current = true;
+      }
+    }
   };
 
   const subscribe = () => {
     Accelerometer.setUpdateInterval(sampleIntervalMs);
-    if (!subRef.current) {
+    if (!subRef.current)
       subRef.current = Accelerometer.addListener(handleSample);
-    }
   };
 
   const unsubscribe = () => {
@@ -56,38 +151,115 @@ export default function StepCounter({
     }
   };
 
+  // Sensor lifecycle
   useEffect(() => {
-    let appSub;
-
-    // Start sensor
+    startCalibration();
     subscribe();
 
-    // Pause/resume with app state
-    appSub = AppState.addEventListener('change', (state) => {
+    const appSub = AppState.addEventListener('change', (state) => {
       if (appStateRef.current === state) return;
       appStateRef.current = state;
-      if (state === 'active') subscribe();
-      else unsubscribe();
+      if (state === 'active') {
+        startCalibration();
+        subscribe();
+      } else {
+        unsubscribe();
+      }
     });
 
     return () => {
       unsubscribe();
       appSub && appSub.remove();
     };
-    // re-subscribe if these change
-  }, [sampleIntervalMs, minStepIntervalMs, sensitivity]);
+  }, [
+    sampleIntervalMs,
+    minStepIntervalMs,
+    kFactor,
+    hysteresis,
+    debug,
+    addSteps,
+  ]);
+
+  // === Milestone watcher ===
+  useEffect(() => {
+    if (!user?._id || !updateStepCount) return;
+    if (processingRef.current) return;
+
+    // Find any milestones newly reached that we haven't sent yet
+    const toSend = MILESTONES.filter(
+      (m) => steps >= m && !completedSetRef.current.has(m)
+    );
+    if (toSend.length === 0) return;
+
+    // process sequentially to avoid overlap
+    (async () => {
+      processingRef.current = true;
+      try {
+        for (const m of toSend) {
+          try {
+            const res = await updateStepCount({
+              countsCompleted: m,
+              id: user._id,
+            });
+            // mark as done locally
+            completedSetRef.current.add(m);
+            await persistCompleted();
+
+            const msg =
+              (res && (res.message || res?.data?.message)) ||
+              `Great job! You just reached ${m.toLocaleString()} steps 🎉`;
+
+            // local notification (immediate)
+            try {
+              await Notifications.scheduleNotificationAsync({
+                content: { title: 'Steps Milestone', body: msg },
+                trigger: null, // fire now
+              });
+            } catch (e) {
+              if (debug) console.log('Notification error', e?.message || e);
+            }
+          } catch (e) {
+            if (debug)
+              console.log(`updateStepCount(${m}) failed:`, e?.message || e);
+            // if API fails, do NOT mark as completed; it will retry when steps change again
+          }
+        }
+      } finally {
+        processingRef.current = false;
+      }
+    })();
+  }, [steps, user?._id, updateStepCount, debug]);
 
   return (
     <View style={styles.container}>
       <View style={styles.stepContainer}>
-        <Text style={{ textAlign: 'center', color: innerTextColor, fontSize: 11, fontWeight: 'bold' }}>
+        <Text
+          style={{
+            textAlign: 'center',
+            color: innerTextColor,
+            fontSize: 11,
+            fontWeight: 'bold',
+          }}
+        >
           {steps}
         </Text>
       </View>
       <View style={styles.legContainer}>
-        <Text style={{ color: textColor, fontSize: 11, fontFamily: 'PoppinsHeader' }}>10k</Text>
+        <Text
+          style={{
+            color: textColor,
+            fontSize: 11,
+            fontFamily: 'PoppinsHeader',
+          }}
+        >
+          10k
+        </Text>
         <View style={styles.iconContainer}>
-          <MaterialCommunityIcons name="shoe-print" size={15} style={{ color: textColor }} />
+          <MaterialCommunityIcons
+            name='shoe-print'
+            size={15}
+            style={{ color: textColor }}
+          />
         </View>
       </View>
     </View>

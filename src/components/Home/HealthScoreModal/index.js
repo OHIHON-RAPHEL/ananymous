@@ -77,10 +77,10 @@ const styles = StyleSheet.create({
   },
   modalContainer: {
     width: '100%',
-    height: '65%',
+    height: '70%',
     borderTopRightRadius: 50,
     borderTopLeftRadius: 50,
-    bottom: '-35%',
+    bottom: '-30%',
     bottom: 0,
     position: 'absolute',
     zIndex: 2,

@@ -1,17 +1,5 @@
-import {
-  View,
-  Text,
-  StyleSheet,
-  LayoutAnimation,
-  AppState,
-} from 'react-native';
-import React, {
-  useCallback,
-  useContext,
-  useEffect,
-  useState,
-  useRef,
-} from 'react';
+import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { View, Text, StyleSheet, AppState } from 'react-native';
 import YoutubeIframe, { PLAYER_STATES } from 'react-native-youtube-iframe';
 import { AuthContext } from '../../../../utils/AuthContext';
 
@@ -30,14 +18,17 @@ const YoutubeComponent = ({ textColor2 }) => {
     setPercent,
     videoID,
     setVideoID,
+    completeTaskOnceToday, // ⬅️ provided by AuthContext per earlier step
   } = useContext(AuthContext);
+
   const [description, setDescription] = useState('');
   const [playing, setPlaying] = useState(false);
 
   const playerRef = useRef(null);
   const pollRef = useRef(null);
   const durationRef = useRef(null);
-  const savedSecondsRef = useRef(0); // seconds to resume from
+  const savedSecondsRef = useRef(0);   // seconds to resume from
+  const workoutMarkedRef = useRef(false); // session guard for “workout” task
 
   // pull workout & set videoID
   useEffect(() => {
@@ -48,7 +39,11 @@ const YoutubeComponent = ({ textColor2 }) => {
       setDescription(workout.description || '');
       if (url) {
         const id = extractVideoId(url);
-        if (id) setVideoID(id);
+        if (id) {
+          setVideoID(id);
+          // reset per-session guard when a different video loads
+          workoutMarkedRef.current = false;
+        }
       }
     } catch (e) {
       console.log('Video init error', e);
@@ -101,13 +96,20 @@ const YoutubeComponent = ({ textColor2 }) => {
             Math.min(100, Math.round((current / durationRef.current) * 100))
           );
           savedSecondsRef.current = current;
-          // context updater stamps today's dayKey, so TTL is enforced
+
+          // Persist progress (context stamps today)
           updateVideoProgress(videoID, { seconds: current, percent });
           if (typeof setPercent === 'function') setPercent(percent);
+
+          // ⬇️ Once-per-day workout completion at 75%
+          if (!workoutMarkedRef.current && percent >= 75) {
+            workoutMarkedRef.current = true;       // session guard
+            completeTaskOnceToday && completeTaskOnceToday('workout'); // persisted daily guard in context
+          }
         }
       } catch {}
     }, POLL_MS);
-  }, [videoID, updateVideoProgress, setPercent]);
+  }, [videoID, updateVideoProgress, setPercent, completeTaskOnceToday]);
 
   const stopPolling = useCallback(() => {
     if (pollRef.current) {
@@ -143,8 +145,9 @@ const YoutubeComponent = ({ textColor2 }) => {
         state === 'ended'
       ) {
         setPlaying(false);
+
+        // If ended, force 100% + mark workout if not already
         if (state === PLAYER_STATES.ENDED || state === 'ended') {
-          // lock at 100% on end
           if (videoID && durationRef.current) {
             updateVideoProgress(videoID, {
               seconds: durationRef.current,
@@ -152,11 +155,16 @@ const YoutubeComponent = ({ textColor2 }) => {
             });
             if (typeof setPercent === 'function') setPercent(100);
           }
+          if (!workoutMarkedRef.current) {
+            workoutMarkedRef.current = true;
+            completeTaskOnceToday && completeTaskOnceToday('workout');
+          }
         }
+
         stopPolling();
       }
     },
-    [startPolling, stopPolling, updateVideoProgress, videoID, setPercent]
+    [startPolling, stopPolling, updateVideoProgress, videoID, setPercent, completeTaskOnceToday]
   );
 
   // Persist on background transition
@@ -189,16 +197,14 @@ const YoutubeComponent = ({ textColor2 }) => {
     return () => sub.remove();
   }, [videoID, updateVideoProgress]);
 
-  const currentPercent = videoID ? videoState[videoID]?.percent || 0 : 0;
-
   return (
     <View>
       <View style={styles.youtubeBackground}>
         {videoID ? (
           <YoutubeIframe
             ref={playerRef}
-            width='100%'
-            height='100%'
+            width="100%"
+            height="100%"
             play={playing}
             videoId={videoID}
             onReady={onReady}
@@ -216,36 +222,9 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     backgroundColor: 'gray',
     height: 200,
-    // width: '92.5%',
     overflow: 'hidden',
     marginTop: 25,
     marginHorizontal: 20,
-  },
-  youtubePreviewBackground: {
-    borderRadius: 8,
-    backgroundColor: 'black',
-    height: 56,
-    width: '27.5%',
-    overflow: 'hidden',
-    marginRight: '6%',
-  },
-  youtubePreviewIsActive: {
-    borderWidth: 2,
-    borderColor: '#E8A8FA',
-    borderStyle: 'solid',
-  },
-  youtubePreviewImage: {
-    opacity: 0.4,
-    width: '100%',
-    height: '100%',
-  },
-  youtubePreviewTitle: {
-    fontFamily: 'PoppinsHeader',
-    fontSize: 12.6,
-    color: 'white',
-    position: 'absolute',
-    bottom: 3,
-    left: 10,
   },
   message: {
     fontFamily: 'PoppinsHeader',

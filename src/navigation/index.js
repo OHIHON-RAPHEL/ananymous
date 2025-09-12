@@ -9,6 +9,7 @@ import {
 
 import { useContext, useRef, useEffect } from 'react';
 import { AuthContext, AuthProvider } from '../../utils/AuthContext';
+import { CopilotProvider } from 'react-native-copilot';
 
 // Screens & headers…
 import StartScreen from '../screens/StartScreen';
@@ -99,36 +100,12 @@ const Access = ({ index, setIndex }) => {
         options={{ header: () => <QuestionsHeader /> }}
       />
 
-      <Stack.Screen
-        name='generatingPlan'
-        component={GeneratingPlan}
-        options={{ header: () => null }}
-      />
-      <Stack.Screen
-        name='fitHome'
-        component={FitHome}
-        options={{ header: () => null }}
-      />
-      <Stack.Screen
-        name='mealPlans'
-        component={MealPlans}
-        options={{ header: () => null }}
-      />
-      <Stack.Screen
-        name='practiceFasting'
-        component={PracticeFasting}
-        options={{ header: () => null }}
-      />
-      <Stack.Screen
-        name='AiBibi'
-        component={AiBibi}
-        options={{ header: () => null }}
-      />
-      <Stack.Screen
-        name='UploadImages'
-        component={UploadImages}
-        options={{ header: () => null }}
-      />
+      <Stack.Screen name='generatingPlan' component={GeneratingPlan} options={{ header: () => null }} />
+      <Stack.Screen name='fitHome' component={FitHome} options={{ header: () => null }} />
+      <Stack.Screen name='mealPlans' component={MealPlans} options={{ header: () => null }} />
+      <Stack.Screen name='practiceFasting' component={PracticeFasting} options={{ header: () => null }} />
+      <Stack.Screen name='AiBibi' component={AiBibi} options={{ header: () => null }} />
+      <Stack.Screen name='UploadImages' component={UploadImages} options={{ header: () => null }} />
     </Stack.Navigator>
   );
 };
@@ -143,21 +120,9 @@ const AppContent = () => {
         headerShown: true,
       }}
     >
-      <Stack.Screen
-        name='Home'
-        component={HomeScreen}
-        options={{ header: () => null }}
-      />
-      <Stack.Screen
-        name='taskScreen'
-        component={TodayTasksScreen}
-        options={{ header: () => null }}
-      />
-      <Stack.Screen
-        name='UploadImages2'
-        component={UploadImageScreen}
-        options={{ header: () => null }}
-      />
+      <Stack.Screen name='Home' component={HomeScreen} options={{ header: () => null }} />
+      <Stack.Screen name='taskScreen' component={TodayTasksScreen} options={{ header: () => null }} />
+      <Stack.Screen name='UploadImages2' component={UploadImageScreen} options={{ header: () => null }} />
     </Stack.Navigator>
   );
 };
@@ -166,17 +131,15 @@ const Navigator = () => {
   const { index, setIndex, userToken, loadHomeData, homeLoading, homeData } =
     useContext(AuthContext);
 
-  // Ensure we call the loader ONCE per login (single-flight + TTL handle repeats)
   const loadedOnceForSession = useRef(false);
 
   useEffect(() => {
     if (!userToken) {
-      loadedOnceForSession.current = false; // reset on logout
+      loadedOnceForSession.current = false;
       return;
     }
     if (!loadedOnceForSession.current) {
       loadedOnceForSession.current = true;
-      // not forcing: will use TTL cache and single-flight internally
       loadHomeData();
     }
   }, [userToken, loadHomeData]);
@@ -184,11 +147,7 @@ const Navigator = () => {
   const showLoadingGate = userToken && (homeLoading || !homeData);
 
   return (
-    <NavigationContainer
-      detachInactiveScreens
-      // Optional: avoids re-mount churn when state changes quickly
-      documentTitle={{ enabled: false }}
-    >
+    <NavigationContainer detachInactiveScreens documentTitle={{ enabled: false }}>
       {userToken === null ? (
         <Access index={index} setIndex={setIndex} />
       ) : showLoadingGate ? (
@@ -203,7 +162,15 @@ const Navigator = () => {
 const AuthContextComponentLink = () => {
   return (
     <AuthProvider>
-      <Navigator />
+      <CopilotProvider
+        overlay="svg"
+        backdropColor="rgba(0,0,0,0.5)"
+        arrowColor="#000"
+        labels={{ previous: 'Back', next: 'Next', skip: 'Skip', finish: 'Done' }}
+        tooltipStyle={{ padding: 16 }}
+      >
+        <Navigator />
+      </CopilotProvider>
     </AuthProvider>
   );
 };

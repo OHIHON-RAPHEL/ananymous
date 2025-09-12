@@ -1,35 +1,40 @@
+// screens/HomeScreen.js
 import { StatusBar } from 'expo-status-bar';
+import React, {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useContext,
+} from 'react';
 import {
   View,
-  Text,
   StyleSheet,
-  Pressable,
   ScrollView,
   RefreshControl,
   UIManager,
-  LayoutAnimation,
   Animated,
+  Platform,
 } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useFocusEffect } from '@react-navigation/native';
+import { CopilotStep, walkthroughable, useCopilot } from 'react-native-copilot';
+import { AuthContext } from '../../utils/AuthContext';
+
 import HomeHeader from '../components/Home/HomeHeader';
 import HomeMessage from '../components/Home/HomeMessage';
-import { useCallback, useEffect, useState } from 'react';
 import Timer from '../components/Home/Timer';
 import StartFastingBtn from '../components/Home/StartFastingBtn';
 import DisplayDropDown from '../components/Home/DisplayDropDown';
-import SettingsModal from '../components/Home/MeModal';
 import HealthScoreModal from '../components/Home/HealthScoreModal';
 import CoachesModal from '../components/Home/CoachesModal';
 import CalendarModal from '../components/Home/CalendarModal';
 import MeModal from '../components/Home/MeModal';
 import YoutubeComponent from '../components/Home/YoutubeComponent';
-import { Platform } from 'react-native';
 import BottomNav from '../components/Home/BottomNav';
-import CalendarTabOne from '../components/Home/CheckCalendarComponents/CalendarTabOne';
-import CalendarTabTwo from '../components/Home/CheckCalendarComponents/CalendarTabTwo';
 import TodayTasks from '../components/Home/TodayTasks';
 import UpcomingTasks from '../components/Home/UpcomingTasks';
 import HealthScoreSnapshot from '../components/Home/HealthScoreSnapshot';
-import TodayTasksScreen from '../components/Home/TodayTasksScreen';
 import EditProfileModal from '../components/Home/MeModal/EditProfileModal';
 import CommunityModal from '../components/Home/CommunityModal';
 
@@ -39,68 +44,39 @@ if (
 ) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
 }
+
+const WalkthroughableView = walkthroughable(View);
+const HOME_TOUR_KEY_FOR = (uid) => `homeTourSeen:${uid || 'anon'}`;
+
 const HomeScreen = () => {
-  // Temporary Values
-  const opacityAnimation = new Animated.Value(0);
+  const { start, copilotEvents } = useCopilot();
+  const { user } = useContext(AuthContext);
 
-  //General Values
+  // ✅ persist the animated value across renders
+  const opacityAnimation = useRef(new Animated.Value(0)).current;
+
   const [isLight, setIsLight] = useState(false);
-  let textColor = isLight ? 'black' : 'white';
-  let textColor2 = isLight ? 'black' : '#A6A6A6';
-  let innerTextColor = isLight ? 'white' : 'black';
-  let backgroundColoring = isLight ? 'white' : 'black';
-  let innerBackgroundColoring = isLight ? 'black' : 'white';
-  const [refreshing, setRefreshing] = useState(false);
-  let [amountOfVideoEndedCounter, setAmountOfVideoEndedCounter] = useState(0);
-  const [todaysTaskShow, setTodaysTaskShow] = useState(false);
+  const textColor = isLight ? 'black' : 'white';
+  const textColor2 = isLight ? 'black' : '#A6A6A6';
+  const innerTextColor = isLight ? 'white' : 'black';
+  const backgroundColoring = isLight ? 'white' : 'black';
+  const innerBackgroundColoring = isLight ? 'black' : 'white';
 
+  const [refreshing, setRefreshing] = useState(false);
+  const [todaysTaskShow, setTodaysTaskShow] = useState(false);
   const [activeFeature, setActiveFeature] = useState('workout');
 
-  // Timer
-  // let [seconds, setSeconds] = useState(0);
-  // let [minutes, setMinutes] = useState(0);
-  // let [hours, setHours] = useState(8);
-  // let [countDown, setCountDown] = useState(3);
-  // const startTimer = useCallback(() => {
-  //   if (countDown === 0) return;
-  //   setPaused(false);
-  //   setIsRunning(true);
-  //   setFasting(true);
-  // });
-
-  // const restartTimer = useCallback(() => {
-  //   if (countDown === 0) return;
-
-  //   setPaused(true);
-  //   ////////
-  //   ///////////
-  //   ///////
-  //   // Don't forgot to return this to 288000
-  //   setCountDown(288000);
-  //   setIsRunning(false);
-  //   setFasting(false);
-  //   setDoneFasting(false);
-  // });
-
-  // const breakTimer = useCallback(() => {
-  //   if (countDown === 0) return;
-  //   setPaused(!paused);
-  // });
-
-  // Task checkers
-  let [countDown, setCountDown] = useState(0);
+  const [countDown, setCountDown] = useState(0);
   const [paused, setPaused] = useState(true);
   const [isRunning, setIsRunning] = useState(false);
   const [fasting, setFasting] = useState(false);
   const [doneFasting, setDoneFasting] = useState(false);
-  const [videoEnded, setVideoEnded] = useState(false);
   const [wasRunning, setWasRunning] = useState(false);
 
   const [message, setMessage] = useState(
     `Join 15,000+ users building a healthier lifestyle through daily habits that promote real weight loss and all-round wellness.`
   );
 
-  // Modals
   const [isSettingsModalVisible, setIsSettingsModalVisible] = useState(false);
   const [isCalendarModalVisible, setIsCalendarModalVisible] = useState(false);
   const [isHealthScoreModalVisible, setIsHealthScoreModalVisible] =
@@ -110,7 +86,6 @@ const HomeScreen = () => {
   const [isMeModalVisible, setIsMeModalVisible] = useState(false);
   const [editProfileModalShow, setEditProfileModalShow] = useState(false);
 
-  // DropDown
   const [dropDownIsActive, setDropDownIsActive] = useState({
     snacks: false,
     firstMeal: false,
@@ -118,36 +93,9 @@ const HomeScreen = () => {
     weightLossDrink: false,
   });
 
-  // Youtube
   const [playing, setPlaying] = useState(false);
-  // const [videoId, setVideoId] = useState();
-  // const [previewIsActive, setPreviewIsActive] = useState({
-  //   1: true,
-  //   2: false,
-  //   3: false,
-  // });
-
-  // const onPreviewClick = useCallback((videoID, ID) => {
-  //   LayoutAnimation.configureNext(LayoutAnimation.Presets.spring);
-  //   const defaultPreviewIsActiveValues = {
-  //     1: false,
-  //     2: false,
-  //     3: false,
-  //   };
-  //   setPreviewIsActive({
-  //     ...defaultPreviewIsActiveValues,
-  //     [ID]: true,
-  //   });
-  //   setVideoId(videoID);
-  // }, []);
-
   const onStateChanged = useCallback((state) => {
     if (state === 'ended') {
-      setAmountOfVideoEndedCounter(amountOfVideoEndedCounter++);
-      // onVideoEnded(
-      //   videoIds[amountOfVideoEndedCounter]?.videoId,
-      //   videoIds[amountOfVideoEndedCounter]?.id
-      // );
       setMessage(
         `Time to eat. Make sure to follow the Fitness Space Portion Control Guide and the Fitness Space Meal Plan Guide.`
       );
@@ -155,7 +103,21 @@ const HomeScreen = () => {
     if (state === 'playing') setPlaying(true);
   }, []);
 
-  // UseEffect
+  // ✅ fade content in once on mount
+  useEffect(() => {
+    Animated.timing(opacityAnimation, {
+      toValue: 1,
+      duration: 500,
+      useNativeDriver: true,
+    }).start();
+  }, [opacityAnimation]);
+
+  // (optional) if you want to re-fade on tab switch, use this instead:
+  // useEffect(() => {
+  //   opacityAnimation.setValue(0);
+  //   Animated.timing(opacityAnimation, { toValue: 1, duration: 400, useNativeDriver: true }).start();
+  // }, [activeFeature, opacityAnimation]);
+
   useEffect(() => {
     if (doneFasting)
       setMessage(
@@ -163,102 +125,109 @@ const HomeScreen = () => {
       );
   }, [doneFasting]);
 
-  useEffect(() => {
-    Animated.timing(opacityAnimation, {
-      toValue: 1,
-      duration: 500, // Adjust the duration as needed
-      useNativeDriver: true,
-    }).start();
-  }, [activeFeature]);
-
-  // useEffect(() => {
-  //   setHours(Math.floor((countDown / (1 * 60 * 60)) % 24));
-  //   setMinutes(Math.floor((countDown / 1 / 60) % 60));
-  //   setSeconds(Math.floor((countDown / 1) % 60));
-  // }, [countDown]);
-
-  // useEffect(() => {
-  //   let createdClock;
-  //   if (paused === false) {
-  //     createdClock = setInterval(() => {
-  //       setPaused((prev) => {
-  //         if (prev === true) {
-  //           clearInterval(createdClock);
-  //           return true;
-  //         }
-  //         return prev;
-  //       });
-  //       setCountDown((prev) => {
-  //         if (prev === 1) {
-  //           clearInterval(createdClock);
-  //           setIsRunning(false);
-  //           setPaused(true);
-  //           setFasting(false);
-  //           setDoneFasting(true);
-  //           return 288000;
-  //         }
-  //         if (
-  //           prev === 18000 ||
-  //           prev === 10800 ||
-  //           prev === 3600 ||
-  //           prev === 1800 ||
-  //           prev === 600
-  //         )
-  //           setMessage(
-  //             `200 other users started the intermittent fasting challenge from 8pm till 12pm.  56 users, including you, are still fasting 👏.`
-  //           );
-
-  //         return prev - 1;
-  //       });
-  //     }, 1000);
-  //   }
-  // }, [paused]);
-
-  // refresh
   const onRefresh = () => {
     setRefreshing(true);
-    setTimeout(() => {
-      setRefreshing(false);
-    }, 2000);
+    setTimeout(() => setRefreshing(false), 2000);
   };
+
+  // --------- First-time guided tour ----------
+  const [layoutReady, setLayoutReady] = useState(false);
+  const startedRef = useRef(false);
+
+  useEffect(() => {
+    const onStop = async () => {
+      try {
+        await AsyncStorage.setItem(HOME_TOUR_KEY_FOR(user?._id), '1');
+      } catch {}
+    };
+    copilotEvents.on('stop', onStop);
+    copilotEvents.on('skip', onStop);
+    return () => {
+      copilotEvents.off('stop', onStop);
+      copilotEvents.off('skip', onStop);
+    };
+  }, [copilotEvents, user?._id]);
+
+  useFocusEffect(
+    React.useCallback(() => {
+      let mounted = true;
+      (async () => {
+        if (!layoutReady || startedRef.current) return;
+        const seen = await AsyncStorage.getItem(HOME_TOUR_KEY_FOR(user?._id));
+        if (!seen && mounted) {
+          setTimeout(() => {
+            try {
+              start();
+              startedRef.current = true;
+            } catch {}
+          }, 250);
+        }
+      })();
+      return () => {
+        mounted = false;
+      };
+    }, [layoutReady, user?._id, start])
+  );
 
   return (
     <View
       style={{ height: '100%', position: 'relative', backgroundColor: 'black' }}
+      onLayout={() => setLayoutReady(true)}
     >
-      <HomeHeader
-        backgroundColoring={backgroundColoring}
-        textColor={textColor}
-        innerTextColor={innerTextColor}
-        isLight={isLight}
-        setIsSettingsModalVisible={setIsSettingsModalVisible}
-        isSettingsModalVisible={isSettingsModalVisible}
-      />
-        <ScrollView
-          // nestedScrollEnabled
-          refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-          }
-          style={[
-            styles.container,
-            {
-              backgroundColor: backgroundColoring,
-              // backgroundColor: isLight ? '#e3dee3' : 'black',
-            },
-          ]}
-        >
-          <HomeMessage
-            message={message}
+      {/* 1) Header */}
+      <CopilotStep
+        text='This is your header. Tap the menu to access settings, profile, and more.'
+        order={1}
+        name='header'
+      >
+        <WalkthroughableView>
+          <HomeHeader
+            backgroundColoring={backgroundColoring}
             textColor={textColor}
-            textColor2={textColor2}
-            setIsLight={setIsLight}
+            innerTextColor={innerTextColor}
             isLight={isLight}
+            setIsSettingsModalVisible={setIsSettingsModalVisible}
+            isSettingsModalVisible={isSettingsModalVisible}
           />
-          <Animated.View
-            style={[styles.tasksContainer, { opacity: opacityAnimation }]}
+        </WalkthroughableView>
+      </CopilotStep>
+
+      <ScrollView
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        }
+        style={[styles.container, { backgroundColor: backgroundColoring }]}
+      >
+        {/* 2) Motivational message */}
+        <CopilotStep
+          text='Daily motivation and guidance appear here.'
+          order={2}
+          name='message'
+        >
+          <WalkthroughableView>
+            <HomeMessage
+              message={message}
+              textColor={textColor}
+              textColor2={textColor2}
+              setIsLight={setIsLight}
+              isLight={isLight}
+            />
+          </WalkthroughableView>
+        </CopilotStep>
+
+        {/* ✅ Fade this whole section in (now stable) */}
+        <Animated.View
+          style={[styles.tasksContainer, { opacity: opacityAnimation }]}
+        >
+          <UpcomingTasks textColor={textColor} />
+
+          {/* 3) Main action area */}
+          <CopilotStep
+            text='Start workouts, track fasting, or view meals here.'
+            order={3}
+            name='mainAction'
           >
-            <UpcomingTasks textColor={textColor} />
-            <View style={styles.onTaskContainer}>
+            <WalkthroughableView style={styles.onTaskContainer}>
               {activeFeature === 'fasting' ? (
                 <View style={styles.timerBackground}>
                   <Timer
@@ -296,50 +265,54 @@ const HomeScreen = () => {
                   dropDownIsActive={dropDownIsActive}
                   setDropDownIsActive={setDropDownIsActive}
                 />
-              ) : // <YourScreen />
-              activeFeature === 'workout' ? (
+              ) : activeFeature === 'workout' ? (
                 <YoutubeComponent
                   playing={playing}
                   onStateChanged={onStateChanged}
                   textColor2={textColor2}
                 />
               ) : (
-                <View></View>
+                <View />
               )}
-            </View>
-            <TodayTasks
-              setTodaysTaskShow={setTodaysTaskShow}
-              textColor={textColor}
-              innerTextColor={innerTextColor}
-              activeFeature={activeFeature}
-              setActiveFeature={setActiveFeature}
-            />
-            <HealthScoreSnapshot
-              textColor={textColor}
-              innerTextColor={innerTextColor}
-              isCalendarModalVisible={isCalendarModalVisible}
-              setIsCalendarModalVisible={setIsCalendarModalVisible}
-            />
-          </Animated.View>
-          {/* <View style={styles.checkCalendarContainer}>
-          <Text style={[styles.checkCalendarText, { color: textColor }]}>
-            Check your calendar
-          </Text>
-        </View>
-        <View style={styles.calendarTabContainer}>
-          <CalendarTabOne
-            textColor={textColor}
-            innerTextColor={innerTextColor}
-          />
-          <CalendarTabTwo
-            textColor={textColor}
-            innerTextColor={innerTextColor}
-            isCalendarModalVisible={isCalendarModalVisible}
-            setIsCalendarModalVisible={setIsCalendarModalVisible}
-          />
-        </View> */}
-          {/* </ScrollView> */}
-        </ScrollView>
+            </WalkthroughableView>
+          </CopilotStep>
+
+          {/* 4) Today’s tasks & feature switcher */}
+          <CopilotStep
+            text='Switch between Workout, Fasting, and Meal Plan here. Complete your daily tasks below.'
+            order={4}
+            name='tasks'
+          >
+            <WalkthroughableView>
+              <TodayTasks
+                setTodaysTaskShow={setTodaysTaskShow}
+                textColor={textColor}
+                innerTextColor={innerTextColor}
+                activeFeature={activeFeature}
+                setActiveFeature={setActiveFeature}
+              />
+            </WalkthroughableView>
+          </CopilotStep>
+
+          {/* 5) Health score snapshot */}
+          <CopilotStep
+            text='Your health score snapshot. Tap to open the full breakdown.'
+            order={5}
+            name='healthScore'
+          >
+            <WalkthroughableView>
+              <HealthScoreSnapshot
+                textColor={textColor}
+                innerTextColor={innerTextColor}
+                isCalendarModalVisible={isCalendarModalVisible}
+                setIsCalendarModalVisible={setIsCalendarModalVisible}
+              />
+            </WalkthroughableView>
+          </CopilotStep>
+        </Animated.View>
+      </ScrollView>
+
+      {/* Modals & Bottom Nav */}
       <MeModal
         textColor={textColor}
         innerTextColor={innerTextColor}
@@ -387,8 +360,37 @@ const HomeScreen = () => {
         innerBackgroundColoring={innerBackgroundColoring}
         isLight={isLight}
       />
+
+      {/* 6) Bottom navigation */}
+      <CopilotStep
+        text='Use the bottom navigation for quick access to key areas.'
+        order={6}
+        name='bottomNav'
+      >
+        <WalkthroughableView>
+          <BottomNav
+            setIsCommunityModalVisible={setIsCommunityModalVisible}
+            isCommunityModalVisible={isCommunityModalVisible}
+            setIsHealthScoreModalVisible={setIsHealthScoreModalVisible}
+            isHealthScoreModalVisible={isHealthScoreModalVisible}
+            isMeModalVisible={isMeModalVisible}
+            setIsMeModalVisible={setIsMeModalVisible}
+            setTodaysTaskShow={setTodaysTaskShow}
+            isSettingsModalVisible={isSettingsModalVisible}
+            setIsSettingsModalVisible={setIsSettingsModalVisible}
+            isCoachesModalVisible={isCoachesModalVisible}
+            setIsCoachesModalVisible={setIsCoachesModalVisible}
+          />
+        </WalkthroughableView>
+      </CopilotStep>
+
+      <EditProfileModal
+        editProfileModalShow={editProfileModalShow}
+        setEditProfileModalShow={setEditProfileModalShow}
+      />
+
       <StatusBar
-        animated={true}
+        animated
         backgroundColor={
           isSettingsModalVisible
             ? 'rgba(0, 0, 0, 0.58)'
@@ -396,25 +398,7 @@ const HomeScreen = () => {
             ? 'white'
             : 'black'
         }
-        // backgroundColor={isLight ? '#e3dee3' : 'black'}
         style={isLight ? 'dark' : 'light'}
-      />
-      <BottomNav
-        setIsCommunityModalVisible={setIsCommunityModalVisible}
-        isCommunityModalVisible={isCommunityModalVisible}
-        setIsHealthScoreModalVisible={setIsHealthScoreModalVisible}
-        isHealthScoreModalVisible={isHealthScoreModalVisible}
-        isMeModalVisible={isMeModalVisible}
-        setIsMeModalVisible={setIsMeModalVisible}
-        setTodaysTaskShow={setTodaysTaskShow}
-        isSettingsModalVisible={isSettingsModalVisible}
-        setIsSettingsModalVisible={setIsSettingsModalVisible}
-        isCoachesModalVisible={isCoachesModalVisible}
-        setIsCoachesModalVisible={setIsCoachesModalVisible}
-      />
-      <EditProfileModal
-        editProfileModalShow={editProfileModalShow}
-        setEditProfileModalShow={setEditProfileModalShow}
       />
     </View>
   );
@@ -422,78 +406,22 @@ const HomeScreen = () => {
 
 const styles = StyleSheet.create({
   container: {
-    height: "100%",
+    height: '100%',
     paddingBottom: 40,
     marginTop: 10,
     overflow: 'hidden',
-    // height: 200,
-    // backgroundColor: 'red'
   },
   tasksContainer: {
     marginTop: 10,
     overflow: 'scroll',
-    height: '93%'
-    // height: 800,
-    // backgroundColor: 'red'
+    height: '93%',
   },
   timerBackground: {
     borderRadius: 12,
     height: 183,
     width: '90%',
     overflow: 'hidden',
-  },
-  fullCalendarContainer: {
-    display: 'flex',
-    flexDirection: 'row',
-    marginTop: 20,
-    marginLeft: 12,
-    gap: 7,
-    padding: 10,
-    alignItems: 'center',
-    // width: "50%",
-    // backgroundColor: 'red'
-  },
-  fullCalenderText: {
-    fontSize: 15,
-    fontFamily: 'PoppinsHeader',
-  },
-  HomeTabs: {
-    flexDirection: 'row',
-    marginTop: 20,
-    marginBottom: 30,
-    width: '100%',
-    justifyContent: 'space-between',
-    marginHorizontal: 20,
-    backgroundColor: 'red',
-  },
-  scrollContainer: {
-    flexDirection: 'row',
-    width: '100%',
-    paddingBottom: 40,
-  },
-  checkCalendarContainer: {
-    marginTop: 30,
-    paddingHorizontal: 20,
-  },
-  checkCalendarText: {
-    color: 'white',
-    fontSize: 22,
-    fontWeight: '600',
-    fontFamily: 'PoppinsHeader',
-  },
-  calendarTabContainer: {
-    width: '100%',
-    height: 170,
-    paddingHorizontal: 20,
-    display: 'flex',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: 95,
-    marginTop: 15,
-  },
-  ripple: {
-    color: 'black',
-    borderless: false,
+    alignSelf: 'center',
   },
   onTaskContainer: {
     minHeight: 275,

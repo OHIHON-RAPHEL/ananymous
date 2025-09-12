@@ -7,6 +7,7 @@ import {
   Pressable,
   Image,
   StyleSheet,
+  Button,
 } from "react-native";
 import AntDesign from "@expo/vector-icons/AntDesign";
 
@@ -62,13 +63,14 @@ const EditProfileModal = ({ editProfileModalShow, setEditProfileModalShow }) => 
           </View>
 
           {/* Change Favorite Meals */}
-          <Text style={styles.sectionTitle}>Change favourite meals</Text>
+          {/* <Text style={styles.sectionTitle}>Change favourite meals</Text>
           <TextInput
             placeholder="Replace a favorite meal"
             style={styles.favMealInput}
             value={favoriteMeal}
             onChangeText={setFavoriteMeal}
-          />
+          /> */}
+          {/* <Button>done</Button> */}
         </View>
       </View>
     </Modal>

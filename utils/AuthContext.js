@@ -13,6 +13,26 @@ import {
 
 export const AuthContext = createContext();
 
+// --- helpers for stale-user detection & safe storage cleanup ---
+const isStaleUserError = (err) => {
+  const status = err?.response?.status;
+  const code = err?.response?.data?.code || err?.response?.data?.error;
+  return status === 401 || status === 403 || status === 404 || code === 'USER_NOT_FOUND';
+};
+
+const removeUserScopedKeys = async (uid) => {
+  if (!uid) return;
+  try {
+    const keys = await AsyncStorage.getAllKeys();
+    const toRemove = keys.filter((k) =>
+      k === `videoState:${uid}` ||
+      k.startsWith(`taskDone:${uid}:`)
+    );
+    if (toRemove.length) await AsyncStorage.multiRemove(toRemove);
+  } catch {}
+};
+
+
 const dayKeyOf = (d = new Date()) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(
     d.getDate()
@@ -170,42 +190,46 @@ export const AuthProvider = ({ children }) => {
 
   // -------- Home data fetch --------
   const loadHomeData = async () => {
-    try {
-      setHomeLoading(true);
-      const userId = await AsyncStorage.getItem('userID');
-      const selectedDayISO = new Date().toISOString(); // ✅ send ISO string
-      // Fetch multiple APIs in parallel
-      const [
-        mealPlan,
-        smoothies,
-        healthScore,
-        mealByDate,
-        smoothieByDate,
-        suggestedWorkouts,
-      ] = await Promise.all([
-        getMealPlan(userId),
-        getSmoothies(userId),
-        getHealthScore(userId),
-        getMealByDate({ selectedDay: selectedDayISO, id: userId }),
-        getSmoothieByDate({ selectedDay: selectedDayISO, id: userId }),
-        getSuggestedWorkouts(userId),
-      ]);
-      const nextHomeData = {
-        mealPlan,
-        smoothies,
-        healthScore,
-        mealByDate,
-        smoothieByDate,
-        suggestedWorkouts,
-      };
-      setHomeData(nextHomeData);
-    } catch (err) {
-      console.error('Error loading home data:', err);
-      setHomeData(null);
-    } finally {
-      setHomeLoading(false);
+  try {
+    setHomeLoading(true);
+    const userId = await AsyncStorage.getItem('userID');
+    const selectedDayISO = new Date().toISOString();
+
+    const [
+      mealPlan,
+      smoothies,
+      healthScore,
+      mealByDate,
+      smoothieByDate,
+      suggestedWorkouts,
+    ] = await Promise.all([
+      getMealPlan(userId),
+      getSmoothies(userId),
+      getHealthScore(userId),
+      getMealByDate({ selectedDay: selectedDayISO, id: userId }),
+      getSmoothieByDate({ selectedDay: selectedDayISO, id: userId }),
+      getSuggestedWorkouts(userId),
+    ]);
+
+    setHomeData({
+      mealPlan,
+      smoothies,
+      healthScore,
+      mealByDate,
+      smoothieByDate,
+      suggestedWorkouts,
+    });
+  } catch (err) {
+    console.error('Error loading home data:', err?.response?.data || err.message);
+    setHomeData(null);
+    if (isStaleUserError(err)) {
+      try { await logout(); } catch {}
     }
-  };
+  } finally {
+    setHomeLoading(false);
+  }
+};
+
 
   // -------- Auth bootstrap --------
   useEffect(() => {
@@ -349,37 +373,83 @@ export const AuthProvider = ({ children }) => {
   };
 
   const logout = async () => {
+  try {
+    setIsLoading(true);
+    const prevUserId = user?._id;
+
+    // Try server logout but don't block local cleanup if it fails
     try {
-      setIsLoading(true);
-      const prevUserId = user?._id;
-
-      const {
-        data: { status },
-      } = await Axios.get(`${BASE_URL}/users/logout`);
-      if (status === 'success') {
-        setUserToken(null);
-        setUser(null);
-        await AsyncStorage.removeItem('user');
-        await AsyncStorage.removeItem('userID');
-
-        // existing clears…
-        setVideoState({});
-        setPercent(0);
-        setVideoID('');
-
-        // ⬇️ NEW: reset in-memory steps (stored per-user values remain for when they log back in)
-        setSteps(0);
-
-        // (optional) if you want to nuke all stored steps for this user:
-        // await AsyncStorage.multiRemove(await AsyncStorage.getAllKeys()). // not recommended globally
+      const { data: { status } = {} } = await Axios.get(`${BASE_URL}/users/logout`);
+      if (status !== 'success') {
+        // proceed anyway
       }
-      setIsLoading(false);
-    } catch (err) {
-      setIsLoading(false);
-      console.log(err?.message || err);
-      throw new Error('Logout failed');
+    } catch {}
+
+    // Clear tokens + user
+    setUserToken(null);
+    setUser(null);
+
+    // Remove auth + misc caches
+    await AsyncStorage.multiRemove([
+      'user',
+      'userID',
+      'userData',
+      'temporaryUserData',
+    ]);
+
+    // Remove per-user keys (video state, taskDone:* for that uid)
+    await removeUserScopedKeys(prevUserId);
+
+    // In-memory resets
+    setVideoState({});
+    setPercent(0);
+    setVideoID('');
+    setSteps(0); // in-memory; persistent steps are per-day and per-user
+
+    setIsLoading(false);
+  } catch (err) {
+    setIsLoading(false);
+    console.log(err?.message || err);
+    throw new Error('Logout failed');
+  }
+};
+
+// Keep a live ref to logout so the interceptor always calls the latest
+const logoutRef = useRef(logout);
+useEffect(() => { logoutRef.current = logout; }, [logout]);
+
+useEffect(() => {
+  // Add Authorization header automatically
+  const reqId = Axios.interceptors.request.use(async (config) => {
+    try {
+      // prefer memory token; fallback to storage
+      const token = userToken || (await AsyncStorage.getItem('user'));
+      if (token) {
+        config.headers = config.headers || {};
+        config.headers.Authorization = `Bearer ${token}`;
+      }
+    } catch {}
+    return config;
+  });
+
+  // Auto-logout on stale user responses
+  const resId = Axios.interceptors.response.use(
+    (res) => res,
+    async (error) => {
+      if (isStaleUserError(error)) {
+        try { await logoutRef.current?.(); } catch {}
+      }
+      return Promise.reject(error);
     }
+  );
+
+  return () => {
+    Axios.interceptors.request.eject(reqId);
+    Axios.interceptors.response.eject(resId);
   };
+}, [userToken]);
+
+
 
   const forgotPassword = async ({ email }) => {
     try {

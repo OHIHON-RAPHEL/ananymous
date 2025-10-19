@@ -1,16 +1,36 @@
-import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { View, Text, StyleSheet, AppState } from 'react-native';
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  AppState,
+  useWindowDimensions,
+} from 'react-native';
 import YoutubeIframe, { PLAYER_STATES } from 'react-native-youtube-iframe';
 import { AuthContext } from '../../../../utils/AuthContext';
-
-const POLL_MS = 1000; // poll once per second
 
 const dayKeyOf = (d = new Date()) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(
     d.getDate()
   ).padStart(2, '0')}`;
 
-const YoutubeComponent = ({ textColor2 }) => {
+const DEFAULT_AR = 16 / 9; // default aspect ratio
+const MAX_W = 560; // cap for large tablets
+const H_PADDING = 24; // used when self-sizing (no parent width)
+
+const YoutubeComponent = ({
+  textColor2,
+  style, // optional: if parent sets explicit size, we'll fill it
+  aspectRatio = DEFAULT_AR,
+  maxWidth = MAX_W,
+  horizontalPadding = H_PADDING,
+}) => {
   const {
     videoState,
     updateVideoProgress,
@@ -18,17 +38,45 @@ const YoutubeComponent = ({ textColor2 }) => {
     setPercent,
     videoID,
     setVideoID,
-    completeTaskOnceToday, // ⬅️ provided by AuthContext per earlier step
+    completeTaskOnceToday,
   } = useContext(AuthContext);
 
+  const { width: screenW } = useWindowDimensions();
+
+  // ----- sizing: two modes -----
+  // 1) Controlled (parent provides width/height in 'style'): we just fill 100%.
+  // 2) Self-sized: compute numeric width/height from screen width & aspect ratio.
+  const [measuredParent, setMeasuredParent] = useState({ w: 0, h: 0 });
+  const parentGaveSize =
+    (style && (style.width || style.height)) ||
+    (Array.isArray(style) && style.some((s) => s && (s.width || s.height)));
+
+  const selfWidth = Math.min(screenW - horizontalPadding * 2, maxWidth);
+  const selfHeight = Math.round(selfWidth / aspectRatio);
+
+  const numericWidth = parentGaveSize
+    ? measuredParent.w || selfWidth
+    : selfWidth;
+
+  const numericHeight = parentGaveSize
+    ? measuredParent.h ||
+      Math.round((measuredParent.w || selfWidth) / aspectRatio)
+    : selfHeight;
+
+  // ----- player state -----
   const [description, setDescription] = useState('');
   const [playing, setPlaying] = useState(false);
 
   const playerRef = useRef(null);
   const pollRef = useRef(null);
   const durationRef = useRef(null);
-  const savedSecondsRef = useRef(0);   // seconds to resume from
-  const workoutMarkedRef = useRef(false); // session guard for “workout” task
+  const savedSecondsRef = useRef(0);
+  const workoutMarkedRef = useRef(false);
+
+  const POLL_MS = 1000;
+  const MIN_WRITE_EVERY_MS = 2500;
+  const lastWriteAtRef = useRef(0);
+  const prevPercentRef = useRef(-1);
 
   // pull workout & set videoID
   useEffect(() => {
@@ -41,7 +89,6 @@ const YoutubeComponent = ({ textColor2 }) => {
         const id = extractVideoId(url);
         if (id) {
           setVideoID(id);
-          // reset per-session guard when a different video loads
           workoutMarkedRef.current = false;
         }
       }
@@ -60,7 +107,7 @@ const YoutubeComponent = ({ textColor2 }) => {
     }
   };
 
-  // When videoID changes, resume ONLY if the saved entry is for TODAY
+  // resume for today
   useEffect(() => {
     if (!videoID) return;
     const entry = videoState?.[videoID];
@@ -70,13 +117,11 @@ const YoutubeComponent = ({ textColor2 }) => {
       savedSecondsRef.current = entry?.seconds || 0;
       if (typeof setPercent === 'function') setPercent(entry?.percent || 0);
     } else {
-      // old or missing data -> start fresh for today
       savedSecondsRef.current = 0;
       if (typeof setPercent === 'function') setPercent(0);
     }
   }, [videoID, videoState, setPercent]);
 
-  // Start/stop polling while playing
   const startPolling = useCallback(() => {
     if (pollRef.current || !playerRef.current || !videoID) return;
 
@@ -89,22 +134,31 @@ const YoutubeComponent = ({ textColor2 }) => {
           const d = await playerRef.current.getDuration?.();
           if (d && d > 0) durationRef.current = d;
         }
+        if (current == null || !durationRef.current || durationRef.current <= 0)
+          return;
 
-        if (current != null && durationRef.current && durationRef.current > 0) {
-          const percent = Math.max(
-            0,
-            Math.min(100, Math.round((current / durationRef.current) * 100))
-          );
-          savedSecondsRef.current = current;
+        const percent = Math.max(
+          0,
+          Math.min(100, Math.round((current / durationRef.current) * 100))
+        );
+        savedSecondsRef.current = current;
 
-          // Persist progress (context stamps today)
+        const now = Date.now();
+        const percentChanged =
+          Math.abs(percent - (prevPercentRef.current ?? -1)) >= 1;
+        const writeDue =
+          now - (lastWriteAtRef.current || 0) >= MIN_WRITE_EVERY_MS;
+
+        if (percentChanged && writeDue) {
+          prevPercentRef.current = percent;
+          lastWriteAtRef.current = now;
+
           updateVideoProgress(videoID, { seconds: current, percent });
           if (typeof setPercent === 'function') setPercent(percent);
 
-          // ⬇️ Once-per-day workout completion at 75%
           if (!workoutMarkedRef.current && percent >= 75) {
-            workoutMarkedRef.current = true;       // session guard
-            completeTaskOnceToday && completeTaskOnceToday('workout'); // persisted daily guard in context
+            workoutMarkedRef.current = true;
+            completeTaskOnceToday && completeTaskOnceToday('workout');
           }
         }
       } catch {}
@@ -120,7 +174,6 @@ const YoutubeComponent = ({ textColor2 }) => {
 
   useEffect(() => () => stopPolling(), [stopPolling]);
 
-  // Seek to today's saved second (if any) when player is ready
   const onReady = useCallback(async () => {
     try {
       const d = await playerRef.current?.getDuration?.();
@@ -130,6 +183,14 @@ const YoutubeComponent = ({ textColor2 }) => {
       if (resumeAt > 0 && playerRef.current?.seekTo) {
         await playerRef.current.seekTo(resumeAt, true);
       }
+
+      if (durationRef.current && durationRef.current > 0) {
+        const initialPct = Math.round((resumeAt / durationRef.current) * 100);
+        prevPercentRef.current = initialPct;
+      } else {
+        prevPercentRef.current = 0;
+      }
+      lastWriteAtRef.current = 0;
     } catch {}
   }, []);
 
@@ -146,7 +207,6 @@ const YoutubeComponent = ({ textColor2 }) => {
       ) {
         setPlaying(false);
 
-        // If ended, force 100% + mark workout if not already
         if (state === PLAYER_STATES.ENDED || state === 'ended') {
           if (videoID && durationRef.current) {
             updateVideoProgress(videoID, {
@@ -164,10 +224,17 @@ const YoutubeComponent = ({ textColor2 }) => {
         stopPolling();
       }
     },
-    [startPolling, stopPolling, updateVideoProgress, videoID, setPercent, completeTaskOnceToday]
+    [
+      startPolling,
+      stopPolling,
+      updateVideoProgress,
+      videoID,
+      setPercent,
+      completeTaskOnceToday,
+    ]
   );
 
-  // Persist on background transition
+  // persist on background
   useEffect(() => {
     const sub = AppState.addEventListener('change', async (status) => {
       if (!videoID) return;
@@ -198,39 +265,57 @@ const YoutubeComponent = ({ textColor2 }) => {
   }, [videoID, updateVideoProgress]);
 
   return (
-    <View>
-      <View style={styles.youtubeBackground}>
-        {videoID ? (
+    <View
+      style={[
+        styles.container,
+        style, // let parent pass borderRadius/margins/etc.
+      ]}
+      onLayout={(e) => {
+        if (parentGaveSize) {
+          const { width: w, height: h } = e.nativeEvent.layout || {};
+          setMeasuredParent({ w, h });
+        }
+      }}
+    >
+      {videoID ? (
+        <View style={styles.playerFrame}>
           <YoutubeIframe
             ref={playerRef}
-            width="100%"
-            height="100%"
+            width={numericWidth}
+            height={numericHeight}
             play={playing}
             videoId={videoID}
             onReady={onReady}
             onChangeState={onStateChanged}
+            webViewStyle={styles.webViewClip} // keeps rounded corners on iOS webview
           />
-        ) : null}
-      </View>
-      <Text style={[styles.message, { color: textColor2 }]}>{description}</Text>
+        </View>
+      ) : null}
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  youtubeBackground: {
+  container: {
+    // If parent doesn't size us, we self-size with numericWidth/height
+    alignSelf: 'center',
     borderRadius: 12,
-    backgroundColor: 'gray',
-    height: 200,
     overflow: 'hidden',
-    marginTop: 25,
-    marginHorizontal: 20,
+    backgroundColor: 'gray',
+    marginTop: 20,
+    // no margins here — handle from parent layout
+  },
+  playerFrame: {
+    // wrapper for potential overlays later
+  },
+  webViewClip: {
+    borderRadius: 12,
+    overflow: 'hidden',
   },
   message: {
     fontFamily: 'PoppinsHeader',
     fontSize: 13,
     marginTop: 10,
-    marginHorizontal: 20,
   },
 });
 

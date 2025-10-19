@@ -1,4 +1,3 @@
-// screens/HomeScreen.js
 import { StatusBar } from 'expo-status-bar';
 import React, {
   useCallback,
@@ -21,6 +20,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { CopilotStep, walkthroughable, useCopilot } from 'react-native-copilot';
 import { AuthContext } from '../../utils/AuthContext';
 
+// COMPONENT IMPORTS
 import HomeHeader from '../components/Home/HomeHeader';
 import HomeMessage from '../components/Home/HomeMessage';
 import Timer from '../components/Home/Timer';
@@ -37,6 +37,8 @@ import UpcomingTasks from '../components/Home/UpcomingTasks';
 import HealthScoreSnapshot from '../components/Home/HealthScoreSnapshot';
 import EditProfileModal from '../components/Home/MeModal/EditProfileModal';
 import CommunityModal from '../components/Home/CommunityModal';
+import { useWindowDimensions } from 'react-native';
+import PaywallOverlay from '../components/common/PaywallOverlay';
 
 if (
   Platform.OS === 'android' &&
@@ -49,30 +51,22 @@ const WalkthroughableView = walkthroughable(View);
 const HOME_TOUR_KEY_FOR = (uid) => `homeTourSeen:${uid || 'anon'}`;
 
 const HomeScreen = () => {
-  const { start, copilotEvents } = useCopilot();
-  const { user } = useContext(AuthContext);
+  const { start, copilotEvents, update } = useCopilot(); // ✅ v3 hook API
+  const { accessStatus, fetchAccessStatus, initiatePlan, user } =
+    useContext(AuthContext);
+  const { height: H, width: W } = useWindowDimensions();
 
-  // ✅ persist the animated value across renders
   const opacityAnimation = useRef(new Animated.Value(0)).current;
-
   const [isLight, setIsLight] = useState(false);
-  const textColor = isLight ? 'black' : 'white';
-  const textColor2 = isLight ? 'black' : '#A6A6A6';
-  const innerTextColor = isLight ? 'white' : 'black';
-  const backgroundColoring = isLight ? 'white' : 'black';
-  const innerBackgroundColoring = isLight ? 'black' : 'white';
-
   const [refreshing, setRefreshing] = useState(false);
   const [todaysTaskShow, setTodaysTaskShow] = useState(false);
   const [activeFeature, setActiveFeature] = useState('workout');
-
   const [countDown, setCountDown] = useState(0);
   const [paused, setPaused] = useState(true);
   const [isRunning, setIsRunning] = useState(false);
   const [fasting, setFasting] = useState(false);
   const [doneFasting, setDoneFasting] = useState(false);
   const [wasRunning, setWasRunning] = useState(false);
-
   const [message, setMessage] = useState(
     `Join 15,000+ users building a healthier lifestyle through daily habits that promote real weight loss and all-round wellness.`
   );
@@ -103,21 +97,43 @@ const HomeScreen = () => {
     if (state === 'playing') setPlaying(true);
   }, []);
 
-  // ✅ fade content in once on mount
+  const fetchAccessStatusRef = useRef(fetchAccessStatus);
+  useEffect(() => {
+    fetchAccessStatusRef.current = fetchAccessStatus;
+  }, [fetchAccessStatus]);
+
+  useFocusEffect(
+    useCallback(() => {
+      let cancelled = false;
+      (async () => {
+        try {
+          await fetchAccessStatusRef.current?.();
+        } catch {}
+      })();
+      return () => {
+        cancelled = true;
+      };
+    }, [])
+  );
+
+  const handleSubscribeNow = async () => {
+    try {
+      // Your existing subscription initializer
+      await initiatePlan({ ID: user?._id });
+      // optionally refetch access after user returns
+    } catch (e) {}
+  };
+
+  // Smooth fade-in animation
   useEffect(() => {
     Animated.timing(opacityAnimation, {
       toValue: 1,
       duration: 500,
       useNativeDriver: true,
     }).start();
-  }, [opacityAnimation]);
+  }, []);
 
-  // (optional) if you want to re-fade on tab switch, use this instead:
-  // useEffect(() => {
-  //   opacityAnimation.setValue(0);
-  //   Animated.timing(opacityAnimation, { toValue: 1, duration: 400, useNativeDriver: true }).start();
-  // }, [activeFeature, opacityAnimation]);
-
+  // Update message after fasting
   useEffect(() => {
     if (doneFasting)
       setMessage(
@@ -130,7 +146,7 @@ const HomeScreen = () => {
     setTimeout(() => setRefreshing(false), 2000);
   };
 
-  // --------- First-time guided tour ----------
+  // -------- Guided tour logic --------
   const [layoutReady, setLayoutReady] = useState(false);
   const startedRef = useRef(false);
 
@@ -169,141 +185,131 @@ const HomeScreen = () => {
     }, [layoutReady, user?._id, start])
   );
 
+  // Refresh Copilot overlay after layout is ready
+  useEffect(() => {
+    if (layoutReady) update?.();
+  }, [layoutReady, update]);
+
+  // -----------------------------------
+
   return (
-    <View
-      style={{ height: '100%', position: 'relative', backgroundColor: 'black' }}
-      onLayout={() => setLayoutReady(true)}
-    >
-      {/* 1) Header */}
-      <CopilotStep
-        text='This is your header. Tap the menu to access settings, profile, and more.'
-        order={1}
-        name='header'
-      >
-        <WalkthroughableView>
-          <HomeHeader
-            backgroundColoring={backgroundColoring}
-            textColor={textColor}
-            innerTextColor={innerTextColor}
-            isLight={isLight}
-            setIsSettingsModalVisible={setIsSettingsModalVisible}
-            isSettingsModalVisible={isSettingsModalVisible}
-          />
-        </WalkthroughableView>
-      </CopilotStep>
+    <View style={styles.screen} onLayout={() => setLayoutReady(true)}>
+      <HomeHeader
+        backgroundColoring={isLight ? 'white' : 'black'}
+        textColor={isLight ? 'black' : 'white'}
+        innerTextColor={isLight ? 'white' : 'black'}
+        isLight={isLight}
+        setIsSettingsModalVisible={setIsSettingsModalVisible}
+        isSettingsModalVisible={isSettingsModalVisible}
+      />
 
       <ScrollView
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }
-        style={[styles.container, { backgroundColor: backgroundColoring }]}
+        style={[
+          styles.container,
+          { backgroundColor: isLight ? 'white' : 'black' },
+        ]}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
       >
-        {/* 2) Motivational message */}
-        <CopilotStep
-          text='Daily motivation and guidance appear here.'
-          order={2}
-          name='message'
-        >
-          <WalkthroughableView>
-            <HomeMessage
-              message={message}
-              textColor={textColor}
-              textColor2={textColor2}
-              setIsLight={setIsLight}
-              isLight={isLight}
-            />
-          </WalkthroughableView>
-        </CopilotStep>
+        <HomeMessage
+          message={message}
+          textColor={isLight ? 'black' : 'white'}
+          textColor2={isLight ? 'black' : '#A6A6A6'}
+          setIsLight={setIsLight}
+          isLight={isLight}
+        />
 
-        {/* ✅ Fade this whole section in (now stable) */}
         <Animated.View
           style={[styles.tasksContainer, { opacity: opacityAnimation }]}
         >
-          <UpcomingTasks textColor={textColor} />
+          <UpcomingTasks textColor={isLight ? 'black' : 'white'} />
 
-          {/* 3) Main action area */}
-          <CopilotStep
-            text='Start workouts, track fasting, or view meals here.'
-            order={3}
-            name='mainAction'
-          >
-            <WalkthroughableView style={styles.onTaskContainer}>
-              {activeFeature === 'fasting' ? (
-                <View style={styles.timerBackground}>
-                  <Timer
-                    textColor={textColor}
-                    countDown={countDown}
-                    setCountDown={setCountDown}
-                    paused={paused}
-                    setPaused={setPaused}
-                    setIsRunning={setIsRunning}
-                    setFasting={setFasting}
-                    setDoneFasting={setDoneFasting}
-                    setMessage={setMessage}
-                    wasRunning={wasRunning}
-                    setWasRunning={setWasRunning}
-                  />
-                  <StartFastingBtn
-                    isLight={isLight}
-                    paused={paused}
-                    isRunning={isRunning}
-                    countDown={countDown}
-                    setCountDown={setCountDown}
-                    setPaused={setPaused}
-                    setIsRunning={setIsRunning}
-                    setFasting={setFasting}
-                    setDoneFasting={setDoneFasting}
-                    wasRunning={wasRunning}
-                    setWasRunning={setWasRunning}
-                  />
-                </View>
-              ) : activeFeature === 'mealplan' ? (
-                <DisplayDropDown
-                  innerTextColor={innerTextColor}
-                  innerBackgroundColoring={innerBackgroundColoring}
-                  isLight={isLight}
-                  dropDownIsActive={dropDownIsActive}
-                  setDropDownIsActive={setDropDownIsActive}
-                />
-              ) : activeFeature === 'workout' ? (
-                <YoutubeComponent
-                  playing={playing}
-                  onStateChanged={onStateChanged}
-                  textColor2={textColor2}
-                />
-              ) : (
-                <View />
-              )}
-            </WalkthroughableView>
-          </CopilotStep>
+          {/* Main action section */}
+          {activeFeature === 'fasting' ? (
+            <View style={styles.timerBackground}>
+              <Timer
+                textColor={isLight ? 'black' : 'white'}
+                countDown={countDown}
+                setCountDown={setCountDown}
+                paused={paused}
+                setPaused={setPaused}
+                setIsRunning={setIsRunning}
+                setFasting={setFasting}
+                setDoneFasting={setDoneFasting}
+                setMessage={setMessage}
+                wasRunning={wasRunning}
+                setWasRunning={setWasRunning}
+              />
+              <StartFastingBtn
+                isLight={isLight}
+                paused={paused}
+                isRunning={isRunning}
+                countDown={countDown}
+                setCountDown={setCountDown}
+                setPaused={setPaused}
+                setIsRunning={setIsRunning}
+                setFasting={setFasting}
+                setDoneFasting={setDoneFasting}
+                wasRunning={wasRunning}
+                setWasRunning={setWasRunning}
+              />
+            </View>
+          ) : activeFeature === 'mealplan' ? (
+            <DisplayDropDown
+              innerTextColor={isLight ? 'white' : 'black'}
+              innerBackgroundColoring={isLight ? 'black' : 'white'}
+              isLight={isLight}
+              dropDownIsActive={dropDownIsActive}
+              setDropDownIsActive={setDropDownIsActive}
+            />
+          ) : activeFeature === 'workout' ? (
+            <View
+              style={{
+                aspectRatio: 16 / 9,
+                borderRadius: 12,
+                overflow: 'hidden',
+              }}
+            >
+              <YoutubeComponent
+                playing={playing}
+                onStateChanged={onStateChanged}
+                textColor2={isLight ? 'black' : '#A6A6A6'}
+              />
+            </View>
+          ) : (
+            <View />
+          )}
 
-          {/* 4) Today’s tasks & feature switcher */}
+          {/* ✅ TOOLTIP 1: TASKS PAGE */}
           <CopilotStep
-            text='Switch between Workout, Fasting, and Meal Plan here. Complete your daily tasks below.'
-            order={4}
+            text='Tick your daily activities page to earn health score points.'
+            order={1}
             name='tasks'
           >
             <WalkthroughableView>
               <TodayTasks
                 setTodaysTaskShow={setTodaysTaskShow}
-                textColor={textColor}
-                innerTextColor={innerTextColor}
+                textColor={isLight ? 'black' : 'white'}
+                innerTextColor={isLight ? 'white' : 'black'}
                 activeFeature={activeFeature}
                 setActiveFeature={setActiveFeature}
               />
             </WalkthroughableView>
           </CopilotStep>
 
-          {/* 5) Health score snapshot */}
+          {/* ✅ TOOLTIP 2: HEALTH SCORE */}
           <CopilotStep
-            text='Your health score snapshot. Tap to open the full breakdown.'
-            order={5}
+            text='This is your Health Score, a summary of your current health status for the day. Complete health tasks to improve your score.'
+            order={2}
             name='healthScore'
           >
             <WalkthroughableView>
               <HealthScoreSnapshot
-                textColor={textColor}
-                innerTextColor={innerTextColor}
+                textColor={isLight ? 'black' : 'white'}
+                innerTextColor={isLight ? 'white' : 'black'}
                 isCalendarModalVisible={isCalendarModalVisible}
                 setIsCalendarModalVisible={setIsCalendarModalVisible}
               />
@@ -312,119 +318,120 @@ const HomeScreen = () => {
         </Animated.View>
       </ScrollView>
 
-      {/* Modals & Bottom Nav */}
-      <MeModal
-        textColor={textColor}
-        innerTextColor={innerTextColor}
-        backgroundColoring={backgroundColoring}
-        innerBackgroundColoring={innerBackgroundColoring}
-        isLight={isLight}
-        isSettingsModalVisible={isSettingsModalVisible}
-        setIsSettingsModalVisible={setIsSettingsModalVisible}
-        editProfileModalShow={editProfileModalShow}
-        setEditProfileModalShow={setEditProfileModalShow}
-      />
-      <CalendarModal
-        textColor={textColor}
-        innerTextColor={innerTextColor}
-        backgroundColoring={backgroundColoring}
-        innerBackgroundColoring={innerBackgroundColoring}
-        isLight={isLight}
-        isCalendarModalVisible={isCalendarModalVisible}
-        setIsCalendarModalVisible={setIsCalendarModalVisible}
-      />
-      <HealthScoreModal
-        textColor={textColor}
-        innerTextColor={innerTextColor}
-        backgroundColoring={backgroundColoring}
-        innerBackgroundColoring={innerBackgroundColoring}
-        isLight={isLight}
-        isHealthScoreModalVisible={isHealthScoreModalVisible}
-        setIsHealthScoreModalVisible={setIsHealthScoreModalVisible}
-      />
-      <CoachesModal
-        textColor={textColor}
-        innerTextColor={innerTextColor}
-        backgroundColoring={backgroundColoring}
-        innerBackgroundColoring={innerBackgroundColoring}
-        isLight={isLight}
-        isCoachesModalVisible={isCoachesModalVisible}
-        setIsCoachesModalVisible={setIsCoachesModalVisible}
-      />
-      <CommunityModal
-        isCommunityModalVisible={isCommunityModalVisible}
-        setIsCommunityModalVisible={setIsCommunityModalVisible}
-        textColor={textColor}
-        innerTextColor={innerTextColor}
-        backgroundColoring={backgroundColoring}
-        innerBackgroundColoring={innerBackgroundColoring}
-        isLight={isLight}
-      />
-
-      {/* 6) Bottom navigation */}
+      {/* ✅ TOOLTIP 3: COMMUNITY MODAL */}
       <CopilotStep
-        text='Use the bottom navigation for quick access to key areas.'
-        order={6}
-        name='bottomNav'
+        text='Join our support communities and hit your goals faster. Share wins and get answers to your questions.'
+        order={3}
+        name='community'
       >
         <WalkthroughableView>
-          <BottomNav
-            setIsCommunityModalVisible={setIsCommunityModalVisible}
+          <CommunityModal
             isCommunityModalVisible={isCommunityModalVisible}
-            setIsHealthScoreModalVisible={setIsHealthScoreModalVisible}
-            isHealthScoreModalVisible={isHealthScoreModalVisible}
-            isMeModalVisible={isMeModalVisible}
-            setIsMeModalVisible={setIsMeModalVisible}
-            setTodaysTaskShow={setTodaysTaskShow}
-            isSettingsModalVisible={isSettingsModalVisible}
-            setIsSettingsModalVisible={setIsSettingsModalVisible}
+            setIsCommunityModalVisible={setIsCommunityModalVisible}
+            textColor={isLight ? 'black' : 'white'}
+            innerTextColor={isLight ? 'white' : 'black'}
+            backgroundColoring={isLight ? 'white' : 'black'}
+            innerBackgroundColoring={isLight ? 'black' : 'white'}
+            isLight={isLight}
+          />
+        </WalkthroughableView>
+      </CopilotStep>
+
+      {/* ✅ TOOLTIP 4: COACHES MODAL */}
+      <CopilotStep
+        text="Get personal guidance! Chat directly with a fitness coach on WhatsApp for tailored advice and to get your questions answered. Don't go it alone!"
+        order={4}
+        name='coaches'
+      >
+        <WalkthroughableView>
+          <CoachesModal
+            textColor={isLight ? 'black' : 'white'}
+            innerTextColor={isLight ? 'white' : 'black'}
+            backgroundColoring={isLight ? 'white' : 'black'}
+            innerBackgroundColoring={isLight ? 'black' : 'white'}
+            isLight={isLight}
             isCoachesModalVisible={isCoachesModalVisible}
             setIsCoachesModalVisible={setIsCoachesModalVisible}
           />
         </WalkthroughableView>
       </CopilotStep>
 
+      {/* MODALS + NAV */}
+      <MeModal
+        textColor={isLight ? 'black' : 'white'}
+        innerTextColor={isLight ? 'white' : 'black'}
+        backgroundColoring={isLight ? 'white' : 'black'}
+        innerBackgroundColoring={isLight ? 'black' : 'white'}
+        {...{
+          isLight,
+          isSettingsModalVisible,
+          setIsSettingsModalVisible,
+          editProfileModalShow,
+          setEditProfileModalShow,
+        }}
+      />
+      <CalendarModal
+        textColor={isLight ? 'black' : 'white'}
+        innerTextColor={isLight ? 'white' : 'black'}
+        backgroundColoring={isLight ? 'white' : 'black'}
+        innerBackgroundColoring={isLight ? 'black' : 'white'}
+        {...{ isLight, isCalendarModalVisible, setIsCalendarModalVisible }}
+      />
+      <HealthScoreModal
+        textColor={isLight ? 'black' : 'white'}
+        innerTextColor={isLight ? 'white' : 'black'}
+        backgroundColoring={isLight ? 'white' : 'black'}
+        innerBackgroundColoring={isLight ? 'black' : 'white'}
+        {...{
+          isLight,
+          isHealthScoreModalVisible,
+          setIsHealthScoreModalVisible,
+        }}
+      />
       <EditProfileModal
-        editProfileModalShow={editProfileModalShow}
-        setEditProfileModalShow={setEditProfileModalShow}
+        textColor={isLight ? 'black' : 'white'}
+        innerTextColor={isLight ? 'white' : 'black'}
+        backgroundColoring={isLight ? 'white' : 'black'}
+        innerBackgroundColoring={isLight ? 'black' : 'white'}
+        {...{ editProfileModalShow, setEditProfileModalShow }}
+      />
+      <BottomNav
+        setIsCommunityModalVisible={setIsCommunityModalVisible}
+        setIsHealthScoreModalVisible={setIsHealthScoreModalVisible}
+        setIsMeModalVisible={setIsMeModalVisible}
+        setTodaysTaskShow={setTodaysTaskShow}
+        setIsSettingsModalVisible={setIsSettingsModalVisible}
+        setIsCoachesModalVisible={setIsCoachesModalVisible}
       />
 
       <StatusBar
         animated
-        backgroundColor={
-          isSettingsModalVisible
-            ? 'rgba(0, 0, 0, 0.58)'
-            : isLight
-            ? 'white'
-            : 'black'
-        }
+        backgroundColor={isLight ? 'white' : 'black'}
         style={isLight ? 'dark' : 'light'}
       />
+
+      {accessStatus?.locked && (
+        <PaywallOverlay
+          reason={accessStatus?.paywallReason}
+          daysLeft={accessStatus?.daysLeft}
+          onSubscribe={handleSubscribeNow}
+        />
+      )}
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    height: '100%',
-    paddingBottom: 40,
-    marginTop: 10,
-    overflow: 'hidden',
-  },
-  tasksContainer: {
-    marginTop: 10,
-    overflow: 'scroll',
-    height: '93%',
-  },
+  screen: { flex: 1, backgroundColor: 'black' },
+  container: { flex: 1 },
+  scrollContent: { flexGrow: 1, paddingBottom: 40, paddingTop: 10 },
+  tasksContainer: { marginTop: 10 },
   timerBackground: {
     borderRadius: 12,
     height: 183,
     width: '90%',
     overflow: 'hidden',
     alignSelf: 'center',
-  },
-  onTaskContainer: {
-    minHeight: 275,
   },
 });
 

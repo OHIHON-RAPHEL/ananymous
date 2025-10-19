@@ -10,6 +10,7 @@ import React from 'react';
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 // import communityImg from '../../../../assets/images/communityImage.png';
 import { Image } from 'expo-image';
+import AntDesign from '@expo/vector-icons/AntDesign';
 
 const CLOUDINARY_BASE_COMMUNITY =
   'https://res.cloudinary.com/duuzix1zh/image/upload/v1755009960/communityImage_ahxr45.png';
@@ -87,6 +88,15 @@ const CommunityModal = ({
               cachePolicy='immutable'
             />
           </View>
+          <Pressable
+            onPress={() => setIsCommunityModalVisible(false)}
+            style={styles.closeBtn}
+            android_ripple={{ color: '#ddd', borderless: true }}
+            hitSlop={10}
+          >
+            <AntDesign name='closecircle' size={26} color='white' />
+          </Pressable>
+
           <View style={{ marginHorizontal: 25 }}>
             <View>
               <Text
@@ -159,10 +169,8 @@ const styles = StyleSheet.create({
   modalContainer: {
     width: '100%',
     height: '70%',
-    borderTopRightRadius: 50,
-    borderTopLeftRadius: 50,
-    borderbottomRightRadius: 20,
-    borderbottomLeftRadius: 20,
+    borderTopRightRadius: 20,
+    borderTopLeftRadius: 20,
     position: 'absolute',
     overflow: 'hidden',
     // bottom: '-25%',
@@ -252,5 +260,24 @@ const styles = StyleSheet.create({
   imageContainer: {
     width: '100%',
     height: '47%',
+  },
+  closeBtn: {
+    position: 'absolute',
+    top: 12,
+    right: 12,
+    zIndex: 5,
+
+    // optional: pill background to improve contrast on images
+    backgroundColor: 'rgba(255,255,255,0.9)',
+    borderRadius: 16,
+    padding: 2,
+
+    // Android elevation for visibility
+    elevation: 3,
+    // iOS shadow
+    shadowColor: '#000',
+    shadowOpacity: 0.15,
+    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 2 },
   },
 });

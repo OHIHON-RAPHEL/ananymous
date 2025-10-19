@@ -10,7 +10,7 @@ const JoinPrivateClassBtn = ({ verified, textColor, backgroundColoring }) => {
   const activatePrivateClassPlan = async () => {
     try {
       let ID = user?._id
-      const planData = await initiatePlan({ ID, amount: 10000 });
+      const planData = await initiatePlan({ ID });
       console.log(planData.message);
       Linking.openURL(planData.data.authorization_url);
     } catch (err) {
